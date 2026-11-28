@@ -1,15 +1,13 @@
-[gd_scene load_steps=45 format=3]
+[gd_scene format=3 uid="uid://bv7gqh5m48tb4"]
 
-[ext_resource type="Script" path="res://scripts/world/AiRange.cs" id="1"]
-
-[sub_resource type="StandardMaterial3D" id="mat_stone"]
-albedo_color = Color(0.62, 0.6, 0.56, 1)
-
-[sub_resource type="StandardMaterial3D" id="mat_accent"]
-albedo_color = Color(0.7, 0.55, 0.35, 1)
+[ext_resource type="Script" uid="uid://dkj08rrm2qtkc" path="res://scripts/world/AiRange.cs" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world/foliage_volume.tscn" id="2_kuyyy"]
 
 [sub_resource type="BoxShape3D" id="shape_1"]
 size = Vector3(3, 0.18, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat_stone"]
+albedo_color = Color(0.62, 0.6, 0.56, 1)
 
 [sub_resource type="BoxMesh" id="mesh_2"]
 size = Vector3(3, 0.18, 0.3)
@@ -58,6 +56,9 @@ size = Vector3(3, 1.44, 0.3)
 
 [sub_resource type="BoxShape3D" id="shape_17"]
 size = Vector3(3, 1.44, 3)
+
+[sub_resource type="StandardMaterial3D" id="mat_accent"]
+albedo_color = Color(0.7, 0.55, 0.35, 1)
 
 [sub_resource type="BoxMesh" id="mesh_18"]
 size = Vector3(3, 1.44, 3)
@@ -134,263 +135,264 @@ size = Vector3(2.4, 0.3, 8)
 [sub_resource type="BoxMesh" id="mesh_42"]
 size = Vector3(2.4, 0.3, 8)
 
-[node name="AiRange" type="Node3D"]
+[node name="AiRange" type="Node3D" unique_id=415094690]
 script = ExtResource("1")
 
-[node name="FootIkCourse" type="Node3D" parent="."]
+[node name="FootIkCourse" type="Node3D" parent="." unique_id=37052393]
 
-[node name="StairsUp" type="Node3D" parent="FootIkCourse"]
+[node name="StairsUp" type="Node3D" parent="FootIkCourse" unique_id=42939240]
 
-[node name="Step1" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.09, -4.15)
+[node name="Step1" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=751582275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.09, -4.15)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step1"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step1" unique_id=797023433]
 shape = SubResource("shape_1")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step1"]
-mesh = SubResource("mesh_2")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step1" unique_id=1129807335]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_2")
 
-[node name="Step2" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.18, -4.45)
+[node name="Step2" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=1565029991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.18, -4.45)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step2"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step2" unique_id=1212158109]
 shape = SubResource("shape_3")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step2"]
-mesh = SubResource("mesh_4")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step2" unique_id=1560579481]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_4")
 
-[node name="Step3" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.27, -4.75)
+[node name="Step3" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=993212507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.27, -4.75)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step3"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step3" unique_id=464971745]
 shape = SubResource("shape_5")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step3"]
-mesh = SubResource("mesh_6")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step3" unique_id=2114127631]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_6")
 
-[node name="Step4" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.36, -5.05)
+[node name="Step4" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=391297300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.36, -5.05)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step4"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step4" unique_id=863577241]
 shape = SubResource("shape_7")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step4"]
-mesh = SubResource("mesh_8")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step4" unique_id=79919523]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_8")
 
-[node name="Step5" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.45, -5.35)
+[node name="Step5" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=1406314881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.45, -5.35)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step5"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step5" unique_id=1077783540]
 shape = SubResource("shape_9")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step5"]
-mesh = SubResource("mesh_10")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step5" unique_id=1089605944]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_10")
 
-[node name="Step6" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.54, -5.65)
+[node name="Step6" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=1183797393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.54, -5.65)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step6"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step6" unique_id=2111828352]
 shape = SubResource("shape_11")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step6"]
-mesh = SubResource("mesh_12")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step6" unique_id=1848724571]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_12")
 
-[node name="Step7" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.63, -5.95)
+[node name="Step7" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=963679598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.63, -5.95)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step7"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step7" unique_id=1542175477]
 shape = SubResource("shape_13")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step7"]
-mesh = SubResource("mesh_14")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step7" unique_id=1741766137]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_14")
 
-[node name="Step8" type="StaticBody3D" parent="FootIkCourse/StairsUp"]
-position = Vector3(20, 0.72, -6.25)
+[node name="Step8" type="StaticBody3D" parent="FootIkCourse/StairsUp" unique_id=1125889324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.72, -6.25)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step8"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsUp/Step8" unique_id=257611256]
 shape = SubResource("shape_15")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step8"]
-mesh = SubResource("mesh_16")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsUp/Step8" unique_id=1880870644]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_16")
 
-[node name="Landing" type="Node3D" parent="FootIkCourse"]
+[node name="Landing" type="Node3D" parent="FootIkCourse" unique_id=1054933939]
 
-[node name="Landing" type="StaticBody3D" parent="FootIkCourse/Landing"]
-position = Vector3(20, 0.72, -7.9)
+[node name="Landing" type="StaticBody3D" parent="FootIkCourse/Landing" unique_id=1873836910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.72, -7.9)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Landing/Landing"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Landing/Landing" unique_id=1019614518]
 shape = SubResource("shape_17")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Landing/Landing"]
-mesh = SubResource("mesh_18")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Landing/Landing" unique_id=1102889920]
 material_override = SubResource("mat_accent")
+mesh = SubResource("mesh_18")
 
-[node name="Label" type="Label3D" parent="FootIkCourse/Landing"]
-position = Vector3(20, 2.2, -7.9)
+[node name="Label" type="Label3D" parent="FootIkCourse/Landing" unique_id=2141584199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 2.2, -7.9)
+pixel_size = 0.004
 billboard = 1
 no_depth_test = true
-pixel_size = 0.004
 text = "STAIRS 0.18 m rise"
 font_size = 96
 
-[node name="StairsDown" type="Node3D" parent="FootIkCourse"]
+[node name="StairsDown" type="Node3D" parent="FootIkCourse" unique_id=1410372199]
 
-[node name="Step1" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.72, -9.55)
+[node name="Step1" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=981891214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.72, -9.55)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step1"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step1" unique_id=523836865]
 shape = SubResource("shape_19")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step1"]
-mesh = SubResource("mesh_20")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step1" unique_id=461498491]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_20")
 
-[node name="Step2" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.63, -9.85)
+[node name="Step2" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=1163438017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.63, -9.85)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step2"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step2" unique_id=497419429]
 shape = SubResource("shape_21")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step2"]
-mesh = SubResource("mesh_22")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step2" unique_id=308544592]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_22")
 
-[node name="Step3" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.54, -10.15)
+[node name="Step3" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=1858342480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.54, -10.15)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step3"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step3" unique_id=1065092963]
 shape = SubResource("shape_23")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step3"]
-mesh = SubResource("mesh_24")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step3" unique_id=1700296802]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_24")
 
-[node name="Step4" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.45, -10.45)
+[node name="Step4" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=1218434800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.45, -10.45)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step4"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step4" unique_id=759031654]
 shape = SubResource("shape_25")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step4"]
-mesh = SubResource("mesh_26")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step4" unique_id=1564832535]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_26")
 
-[node name="Step5" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.36, -10.75)
+[node name="Step5" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=406553365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.36, -10.75)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step5"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step5" unique_id=1717678592]
 shape = SubResource("shape_27")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step5"]
-mesh = SubResource("mesh_28")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step5" unique_id=640333128]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_28")
 
-[node name="Step6" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.27, -11.05)
+[node name="Step6" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=782642893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.27, -11.05)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step6"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step6" unique_id=627186579]
 shape = SubResource("shape_29")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step6"]
-mesh = SubResource("mesh_30")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step6" unique_id=1223703531]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_30")
 
-[node name="Step7" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.18, -11.35)
+[node name="Step7" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=513179276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.18, -11.35)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step7"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step7" unique_id=798926381]
 shape = SubResource("shape_31")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step7"]
-mesh = SubResource("mesh_32")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step7" unique_id=2001799211]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_32")
 
-[node name="Step8" type="StaticBody3D" parent="FootIkCourse/StairsDown"]
-position = Vector3(20, 0.09, -11.65)
+[node name="Step8" type="StaticBody3D" parent="FootIkCourse/StairsDown" unique_id=1430554283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.09, -11.65)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step8"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/StairsDown/Step8" unique_id=27217559]
 shape = SubResource("shape_33")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step8"]
-mesh = SubResource("mesh_34")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/StairsDown/Step8" unique_id=875666610]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_34")
 
-[node name="Curb" type="Node3D" parent="FootIkCourse"]
+[node name="Curb" type="Node3D" parent="FootIkCourse" unique_id=568217349]
 
-[node name="Curb" type="StaticBody3D" parent="FootIkCourse/Curb"]
-position = Vector3(20, 0.1, -17)
+[node name="Curb" type="StaticBody3D" parent="FootIkCourse/Curb" unique_id=1688783702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.1, -17)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Curb/Curb"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Curb/Curb" unique_id=1015183703]
 shape = SubResource("shape_35")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Curb/Curb"]
-mesh = SubResource("mesh_36")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Curb/Curb" unique_id=934368997]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_36")
 
-[node name="Label" type="Label3D" parent="FootIkCourse/Curb"]
-position = Vector3(20, 1.2, -17)
+[node name="Label" type="Label3D" parent="FootIkCourse/Curb" unique_id=2095035449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.2, -17)
+pixel_size = 0.004
 billboard = 1
 no_depth_test = true
-pixel_size = 0.004
 text = "CURB 0.2 m"
 font_size = 96
 
-[node name="Ledge" type="Node3D" parent="FootIkCourse"]
+[node name="Ledge" type="Node3D" parent="FootIkCourse" unique_id=667617600]
 
-[node name="Ledge" type="StaticBody3D" parent="FootIkCourse/Ledge"]
-position = Vector3(20, 0.45, -21)
+[node name="Ledge" type="StaticBody3D" parent="FootIkCourse/Ledge" unique_id=772634518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.45, -21)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Ledge/Ledge"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Ledge/Ledge" unique_id=1446895734]
 shape = SubResource("shape_37")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Ledge/Ledge"]
-mesh = SubResource("mesh_38")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Ledge/Ledge" unique_id=989302791]
 material_override = SubResource("mat_accent")
+mesh = SubResource("mesh_38")
 
-[node name="Label" type="Label3D" parent="FootIkCourse/Ledge"]
-position = Vector3(20, 1.8, -21)
+[node name="Label" type="Label3D" parent="FootIkCourse/Ledge" unique_id=284521134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.8, -21)
+pixel_size = 0.004
 billboard = 1
 no_depth_test = true
-pixel_size = 0.004
 text = "LEDGE 0.9 m"
 font_size = 96
 
-[node name="Ramps" type="Node3D" parent="FootIkCourse"]
+[node name="Ramps" type="Node3D" parent="FootIkCourse" unique_id=927630541]
 
-[node name="Ramp15" type="StaticBody3D" parent="FootIkCourse/Ramps"]
-position = Vector3(17.5, 0.8904, -29.9025)
-rotation = Vector3(0.2618, 0, 0)
+[node name="Ramp15" type="StaticBody3D" parent="FootIkCourse/Ramps" unique_id=2051188387]
+transform = Transform3D(1, 0, 0, 0, 0.9659257, -0.25881964, 0, 0.25881964, 0.9659257, 17.5, 0.8904, -29.9025)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Ramps/Ramp15"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Ramps/Ramp15" unique_id=513573215]
 shape = SubResource("shape_39")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Ramps/Ramp15"]
-mesh = SubResource("mesh_40")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Ramps/Ramp15" unique_id=1538507433]
 material_override = SubResource("mat_stone")
+mesh = SubResource("mesh_40")
 
-[node name="Ramp30" type="StaticBody3D" parent="FootIkCourse/Ramps"]
-position = Vector3(22.5, 1.8701, -29.5391)
-rotation = Vector3(0.5236, 0, 0)
+[node name="Ramp30" type="StaticBody3D" parent="FootIkCourse/Ramps" unique_id=1946535817]
+transform = Transform3D(1, 0, 0, 0, 0.8660248, -0.5000011, 0, 0.5000011, 0.8660248, 22.5, 1.8701, -29.5391)
 
-[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Ramps/Ramp30"]
+[node name="Shape" type="CollisionShape3D" parent="FootIkCourse/Ramps/Ramp30" unique_id=538261874]
 shape = SubResource("shape_41")
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Ramps/Ramp30"]
-mesh = SubResource("mesh_42")
+[node name="Mesh" type="MeshInstance3D" parent="FootIkCourse/Ramps/Ramp30" unique_id=911891061]
 material_override = SubResource("mat_accent")
+mesh = SubResource("mesh_42")
 
-[node name="Label" type="Label3D" parent="FootIkCourse/Ramps"]
-position = Vector3(20, 4.5, -26)
+[node name="Label" type="Label3D" parent="FootIkCourse/Ramps" unique_id=16514593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4.5, -26)
+pixel_size = 0.004
 billboard = 1
 no_depth_test = true
-pixel_size = 0.004
 text = "SLOPES 15 / 30 deg"
 font_size = 96
+
+[node name="FoliageVolume" parent="." unique_id=458542817 instance=ExtResource("2_kuyyy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.874003, 0, -12.874763)
