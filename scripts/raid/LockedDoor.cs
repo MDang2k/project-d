@@ -78,7 +78,7 @@ public partial class LockedDoor : StaticBody3D
 		var message = result switch
 		{
 			UnlockResult.Opened => GameText.Get("lock.opened", Title),
-			UnlockResult.MissingKey => GameText.Get("lock.needs", GameText.ItemName(KeyId)),
+			UnlockResult.MissingKey => KeyId == "" ? GameText.Get("lock.needs_code") : GameText.Get("lock.needs", GameText.ItemName(KeyId)),
 			_ => null,
 		};
 		if (message is not null)

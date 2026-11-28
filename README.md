@@ -128,3 +128,7 @@ In a raid: **F1** debug menu (god mode, noclip, heal, give an item by id, telepo
 ## Throwables
 
 Spec: [throwables](docs/superpowers/specs/weapons/throwables-design.md). Build steps 1 to 5 are in (stun, tear gas, molotov, thermite that burns doors open, thrown flares, the burning status; bots throw frags and smoke and dodge grenades; dev flag `--aithrow`; smoke blocks AI and player vision; bottle and rock draw AI to where they land): all five frags (M67, F-1, RGD-5, egg, M24 stick) and the MK3 concussion; Strength raises throw speed. The M67 (`frag_grenade`, Allied QM or the F1 give list). Bind it to a quick-use slot (hover it in the inventory and press 4 to 7), press the key to take it in hand, hold left mouse to pull the pin and throw overhand, hold right mouse for an underhand lob, press reload to cook it. Dev flag `--throwgrenade=cookSeconds` (a negative number sets one off 2 m from the nearest bot). Not yet: placing thermite with interact, gas masks, grenade kicks, real recordings.
+
+## Maps
+
+Raid maps are built from layout data: `python tools/maps/make_<map>.py` writes `data/maps/<id>.layout.json`, and `godot --headless --path . -s res://scripts/tools/GenerateMap.cs -- <id>` validates it and writes the graybox scene. Playable: map 1, Border Strip. In progress: Kreuzdorf (open `scenes/maps/kreuzdorf.tscn`; not reachable from the hub yet).

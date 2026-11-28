@@ -130,7 +130,7 @@ public static class MapDresser
 			Tree(body, size, rng);
 		else if (name.StartsWith("pylon") || name == "relay_mast")
 			Mast(body, size, name == "relay_mast");
-		else if (name.StartsWith("queue") || name.StartsWith("boxcar"))
+		else if (name.StartsWith("queue") || name.StartsWith("boxcar") || name.StartsWith("car_"))
 			Vehicle(body, size, burnt: false);
 		else if (name.StartsWith("convoy"))
 			Vehicle(body, size, burnt: true);
@@ -278,6 +278,46 @@ public static class MapDresser
 		}
 	}
 
+	/// <summary>
+	/// Beyond the playable map: flat ground that the fog swallows, so the map does not end in a visible edge. It is a ring
+	/// around the map's ground, never under it, so trenches, rivers and other cuts stay open. A map without graybox ground
+	/// gets one plane well below it.
+	/// </summary>
+	private static void AddFarGround(Node parent)
+	{
+		const float far = 1500f;
+		var material = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.33f, 0.24f), Roughness = 1f };
+		void Plane(float x0, float z0, float x1, float z1, float y)
+			=> parent.AddChild(new MeshInstance3D
+			{
+				Mesh = new PlaneMesh { Size = new Vector2(x1 - x0, z1 - z0) },
+				Position = new Vector3((x0 + x1) / 2f, y, (z0 + z1) / 2f),
+				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+				MaterialOverride = material,
+			});
+
+		var min = new Vector2(float.MaxValue, float.MaxValue);
+		var max = new Vector2(float.MinValue, float.MinValue);
+		foreach (var body in parent.GetNodeOrNull("Graybox/Geometry/Ground")?.GetChildren().OfType<StaticBody3D>() ?? Enumerable.Empty<StaticBody3D>())
+		{
+			var size = BoxSize(body);
+			var at = new Vector2(body.Position.X, body.Position.Z);
+			var half = new Vector2(size.X, size.Z) / 2f;
+			min = min.Min(at - half);
+			max = max.Max(at + half);
+		}
+		if (min.X > max.X)
+		{
+			Plane(-far, -far, far, far, -3f);
+			return;
+		}
+		// the cuts are holes in the ground boxes, but they lie inside these bounds
+		Plane(-far, -far, far, min.Y, -0.05f);
+		Plane(-far, max.Y, far, far, -0.05f);
+		Plane(-far, min.Y, min.X, max.Y, -0.05f);
+		Plane(max.X, min.Y, far, max.Y, -0.05f);
+	}
+
 	// ---- sky, light, fog
 
 	/// <summary>Overcast cold-war sky, soft sun with short shadows, light fog that also hides the edge of the map, and a far ground plane.</summary>
@@ -321,14 +361,6 @@ public static class MapDresser
 				FogSkyAffect = 1f,
 			},
 		});
-		// beyond the playable map: flat ground that the fog swallows, so the map does not end in a visible edge
-		parent.AddChild(new MeshInstance3D
-		{
-			Name = "FarGround",
-			Mesh = new PlaneMesh { Size = new Vector2(3000f, 3000f) },
-			Position = new Vector3(0f, -0.1f, 0f),
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-			MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.33f, 0.24f), Roughness = 1f },
-		});
+		AddFarGround(parent);
 	}
 }

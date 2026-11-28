@@ -2,7 +2,7 @@
 
 Date: 2026-10-20
 
-Status: approved design, not implemented. Outer-ring starter map and the zone's medical loot hub (`docs/superpowers/specs/maps/world-map-transits-design.md`). Follows `docs/superpowers/specs/maps/raid-map-standard-design.md` (pipeline: `data/maps/kreuzdorf.layout.json` -> generated graybox -> hand scene). Numbers marked **(tune)**.
+Status: approved design. Build step 1 built (`tools/maps/make_kreuzdorf.py` writes `data/maps/kreuzdorf.layout.json`, validator clean; generated graybox; `scenes/maps/kreuzdorf.tscn` and `data/raid/kreuzdorf.tres` run a raid with looters and bandits, 25 min). Not built: hub deployment and transits (registry still closed), the flood, the boss, lock keys and the three knowledge documents, quest content, the hospital basement (the graybox generator cannot put floors below grade), water. Outer-ring starter map and the zone's medical loot hub (`docs/superpowers/specs/maps/world-map-transits-design.md`). Follows `docs/superpowers/specs/maps/raid-map-standard-design.md` (pipeline: `data/maps/kreuzdorf.layout.json` -> generated graybox -> hand scene). Numbers marked **(tune)**.
 
 ## Intent
 

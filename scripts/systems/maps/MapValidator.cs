@@ -264,9 +264,9 @@ public static class MapValidator
 		foreach (var lockMarker in l.OfType("lock"))
 		{
 			var key = lockMarker.Prop("key");
-			if (key == "")
+			if (key == "" && lockMarker.Prop("code") == "")
 				fail("markers", $"lock '{lockMarker.Id}' has no key or code");
-			else if (!gives.Contains(key))
+			else if (key != "" && !gives.Contains(key))
 				fail("markers", $"lock '{lockMarker.Id}' needs '{key}' but no marker gives it");
 		}
 	}
