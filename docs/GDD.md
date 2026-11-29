@@ -56,7 +56,7 @@ The central plot device.
 | Allied PMC | Western contractors, NATO gear | Friendly if player chose Allied, else hostile |
 | Soviet PMC | Eastern contractors, Warsaw Pact gear | Friendly if player chose Soviet, else hostile |
 | Zombies (post-slice) | Fallout victims, melee, swarm, sound-driven | Hostile to all humans |
-| Aliens (late story) | TBD | Hostile to all |
+| Die Wächter (late story) | Hunter packs drawn by carried Ewigstein and the rare tall Hüter; frost wounds, fire is the counter (`docs/superpowers/specs/ai/waechter-design.md`) | Hostile to all |
 
 ## 4. Core loop
 
@@ -439,4 +439,4 @@ Zombies; grenades; malfunctions; full gunsmithing; medium maps; story missions; 
 - ~~Paper maps as an in-raid item?~~ Resolved: `docs/superpowers/specs/maps/paper-maps-chance-extracts-design.md` (one map item per raid map, shows your position and every extract).
 - ~~Chance-based extraction points?~~ Resolved: same spec (rolled at raid start, seen on site through a cue).
 - ~~Economy: prices, sell rates, insurance cost.~~ Resolved: `docs/superpowers/specs/economy/economy-balance-design.md` (the catalog is the price scale; targets in standard loadouts).
-- Alien design.
+- ~~Alien design.~~ Resolved: `docs/superpowers/specs/ai/waechter-design.md` (hunters and Hüter, frost wounds, fire as the counter).

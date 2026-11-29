@@ -40,6 +40,22 @@ _Avoid_: bandit group, looter squad
 Whether one faction attacks another before reputation or raid events change anything; raid standing and nemeses can make an otherwise friendly character hostile.
 _Avoid_: enemy faction, relation
 
+**Wächter**:
+The alien jailers who built the prison under the zone and return in Act 3, hostile to everyone (faction id `waechter`); the story specs call them "the Wardens".
+_Avoid_: aliens, Warden (for one kind)
+
+**Hunter**:
+The small, fast kind of Wächter that moves in packs and is drawn to carried Ewigstein.
+_Avoid_: drone, hound
+
+**Hüter**:
+The tall, slow kind of Wächter with a frost shell that only fire breaks; at most one per raid.
+_Avoid_: Warden, boss, big one
+
+**Frost**:
+A per-body-part status from Wächter hits and the Hüter's aura that slows and weakens but never kills; it wears off over minutes, faster near heat.
+_Avoid_: freeze, cold damage
+
 ## Persistence
 
 **Profile**:
