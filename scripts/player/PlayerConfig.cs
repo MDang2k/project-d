@@ -47,11 +47,11 @@ public partial class PlayerConfig : Resource
 
 	[ExportGroup("Stances")]
 	[Export] public float StandHeight { get; set; } = 1.8f;
-	[Export] public float CrouchHeight { get; set; } = 1.2f;
+	[Export] public float CrouchHeight { get; set; } = 1.4f;
 	[Export] public float ProneHeight { get; set; } = 0.6f;
 	[Export] public float CapsuleRadius { get; set; } = 0.3f;
 	[Export] public float StandEyeHeight { get; set; } = 1.65f;
-	[Export] public float CrouchEyeHeight { get; set; } = 1.1f;
+	[Export] public float CrouchEyeHeight { get; set; } = 1.25f;
 	[Export] public float ProneEyeHeight { get; set; } = 0.4f;
 	/// <summary>Eye height change speed in m/s.</summary>
 	[Export] public float EyeHeightSpeed { get; set; } = 4f;

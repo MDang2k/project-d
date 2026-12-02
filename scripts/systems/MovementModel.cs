@@ -24,8 +24,8 @@ public sealed record MovementTuning(
 	public static MovementTuning Default => new(
 		WalkSpeed: 2.8f, SprintSpeed: 5.2f, CrouchSpeed: 1.6f, CrouchSprintSpeed: 3.0f, ProneSpeed: 0.7f,
 		Acceleration: 10f, Deceleration: 14f, AirControl: 0.2f,
-		StandHeight: 1.8f, CrouchHeight: 1.2f, ProneHeight: 0.6f,
-		StandEyeHeight: 1.65f, CrouchEyeHeight: 1.1f, ProneEyeHeight: 0.4f);
+		StandHeight: 1.8f, CrouchHeight: 1.4f, ProneHeight: 0.6f,
+		StandEyeHeight: 1.65f, CrouchEyeHeight: 1.25f, ProneEyeHeight: 0.4f);
 }
 
 /// <summary>Speed selection and horizontal inertia. Pure logic, no nodes.</summary>
