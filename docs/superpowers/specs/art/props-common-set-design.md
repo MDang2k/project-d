@@ -70,9 +70,11 @@ Status: approved design, not implemented. Decisions from the brainstorm of 2026-
 
 ## 3. The list
 
-**Naming and folders (Claude's call, following the pipeline's categories):** vehicles are `vehicle_<name>` in `assets/models/vehicles/`; everything else is `prop_common_<name>` in `assets/models/props/common/`; sources under `assets/source/<category>/`. Variants are separate files on other palette swatches (`_a`, `_b`) or states (`_burnt`, `_broken`); no new materials except the sign texture (section 5).
+**Naming and folders (Claude's call, following the pipeline's categories):** vehicles are `vehicle_<name>` in `assets/models/vehicles/`; everything else is `prop_common_<name>` in `assets/models/props/common/`; sources under `assets/source/<category>/`. Variants are separate files on other palette swatches (`_a`, `_b`) or states (`_burnt`, `_broken`); no new materials except the sign texture (section 5) and vehicle glass (see Vehicles).
 
 ### Vehicles (layout, box collision)
+
+**Vehicle construction (designer, 2026-12-03):** one connected frame (pillars, belt and roof rails, roof) with a separate transparent pane per window, an open interior (floor, seats, dash, steering wheel) and a visible underbody (floor pan, chassis rails, axles, differential, driveshaft, exhaust, tank, springs). Glass is the one non-palette material: a single `glass` material, alpha blended (glTF `BLEND`), shared by every pane. Vehicles are built by `tools/build_vehicles.py` and `tools/vehicle_parts.py`; previews are Cycles renders (`_preview`, `_preview_side`, `_preview_low`).
 
 | Id | What | Kind | Variants | Budget (tris) |
 |---|---|---|---|---|
