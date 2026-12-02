@@ -292,7 +292,7 @@ def render(path, direction, bounds):
     bpy.data.objects.remove(cam)
 
 
-def finish(out_id, folder):
+def finish(out_id, folder, hero=(1, -1.25, .65)):
     """Saves the .blend, exports the .glb, renders the preview, prints the asset note numbers."""
     src_dir = os.path.join(ROOT, "assets", "source", folder)
     out_dir = os.path.join(ROOT, "assets", "models", folder)
@@ -306,7 +306,7 @@ def finish(out_id, folder):
     for o in bpy.data.objects:
         if o.name.endswith("-colonly"):
             o.hide_render = True
-    render(os.path.join(src_dir, out_id + "_preview.png"), (1, -1.25, .65), (lo, hi))
+    render(os.path.join(src_dir, out_id + "_preview.png"), hero, (lo, hi))
     render(os.path.join(src_dir, out_id + "_preview_side.png"), (1, 0, 0), (lo, hi))
     size = hi - lo
     print("BUILT", out_id, "tris", tris, "footprint %.2f x %.2f x %.2f" % (size.x, size.y, size.z),
