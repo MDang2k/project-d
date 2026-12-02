@@ -17,18 +17,18 @@ What it does, in a throwaway scene state (the .blend is never saved):
   first-person camera) plus the Palm_L / Palm_R markers on the hand bones; outfit kind: the Allied_ / Soviet_ parts;
 - no animations (the game animates the skeleton itself).
 
-Palm marker convention (pipeline spec, grip convention): in Godot space local +Y points out of the back of the hand,
-local -Z runs from pinky to index (forward, the thumb side), X = Y x Z. With the arms hanging, the back of the hand
-faces outward, so +Y is outward (away from the body) and +Z is backward. The point sits PALM_ALONG metres down the
-fingers and PALM_DEPTH metres in from the back-of-hand axis, toward the palm (values taken from the old body).
+The palm markers and their convention are in tools/palm.py.
 """
 import sys
 
-import bpy
-import mathutils
+import os
 
-PALM_ALONG = 0.064
-PALM_DEPTH = 0.045
+import bpy
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from slim import original_bones, slim_meshes, slim_rig
+from palm import add_palm_markers
+
 RENAME = {"Head": "HeadMesh"}
 
 out_dir, side, kind = sys.argv[sys.argv.index("--") + 1:][:3]
@@ -80,31 +80,12 @@ for o in parts:
     made.append(n)
     o.hide_set(True)
 
-markers = []
-if kind == "body":
-    for s, sign in (("L", -1.0), ("R", 1.0)):
-        bone = rig.data.bones["Hand_" + s]
-        rest = rig.matrix_world @ bone.matrix_local
-        head = rest.translation
-        fingers = (rest.to_3x3() @ mathutils.Vector((0, 1, 0))).normalized()
-        out_dir_v = mathutils.Vector((sign, 0, 0))
-        outward = (out_dir_v - fingers * fingers.dot(out_dir_v)).normalized()
-        back = mathutils.Vector((0, -1, 0))  # Blender -Y is Godot +Z
-        x = outward.cross(back)
-        basis = mathutils.Matrix((x, outward, back)).transposed()
-        if "Palm_" + s in bpy.data.objects:  # a leftover marker would force the suffix .001 on the new one
-            bpy.data.objects["Palm_" + s].name = "Palm_" + s + "__src"
-        e = bpy.data.objects.new("Palm_" + s, None)
-        coll.objects.link(e)
-        e.empty_display_type = "ARROWS"
-        e.empty_display_size = 0.03
-        e.parent = rig
-        e.parent_type = "BONE"
-        e.parent_bone = "Hand_" + s
-        pos = head + fingers * PALM_ALONG - outward * PALM_DEPTH
-        e.matrix_world = mathutils.Matrix.Translation(pos) @ basis.to_4x4()
-        markers.append(e)
-        bpy.context.view_layer.update()
+# every mesh is made; now slim them, then move the joints to match
+bones = original_bones(rig)
+slim_meshes(made, bones)
+slim_rig(rig, bones)
+
+markers = add_palm_markers(rig, coll) if kind == "body" else []
 
 bpy.ops.object.select_all(action="DESELECT")
 for n in made + markers:

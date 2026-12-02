@@ -1,6 +1,6 @@
 """Builds the AK (ak_type) and its furniture parts, traced from the designer's side-view reference.
 
-Run from the repo root:  blender -b --python tools/build_ak.py
+Run from the repo root:  blender -b --python tools/build_ak.py [-- body|handguard|stock|mag]
 Writes assets/source/{weapons,parts}/<id>.blend, assets/models/{weapons,parts}/<id>.glb and preview renders.
 Rebuilding overwrites hand edits in the .blend files.
 
@@ -9,6 +9,7 @@ P() turns them into Blender space (+Y forward, Z up, origin by the pistol grip a
 """
 import math
 import os
+import sys
 
 import bmesh
 import bpy
@@ -515,13 +516,14 @@ def empty(name, pos, rot=(0, 0, 0), **props):
     return e
 
 
-# GripRight: the FAL's marker, with the AK's grip rake. GripLeft: same hand pose as the FAL under the handguard.
-GRIP_R_POS, GRIP_R_ROT = (0.0, -0.023, -0.025), (math.pi / 2, math.radians(23), math.pi / 2)
-GRIP_L_ROT = (0.0, math.radians(-135), 0.0)
+# GripRight: the FAL's marker, with the AK's grip rake.
+GRIP_R_POS, GRIP_R_ROT = (0.0, -0.023, -0.025), (math.pi / 2, math.radians(-0.1), math.pi / 2)
+# the left hand as the designer posed it at the hip (2026-12-02); aiming offsets it, see PlayerConfig
+GRIP_L_ROT = (math.radians(-15.711), math.radians(165.411), math.radians(33.475))
 BORE_PY = 102
 HANDGUARD_AT = (0.0, *P(699, BORE_PY))
 STOCK_AT = (0.0, *P(352, 124))
-GRIP_L_AT = (0.0, P(800, BORE_PY)[0], P(800, BORE_PY)[1] + 0.008)
+GRIP_L_AT = (-0.0503, 0.2524, 0.0397)
 
 
 def weapon_markers():
@@ -617,15 +619,28 @@ def previews():
     render(base + "_open.png", (1, -0.9, 0.5), 0.95, (1600, 900), (0, mid_y, mid_z + 0.03))
 
 
-export("body", "ak_type", "weapons", (0, 0, 0), weapon_markers)
-export("handguard", "ak_handguard_std", "parts", HANDGUARD_AT, lambda: (
-    empty("Attach", (0, 0, 0)),
-    empty("GripLeft", Vector(GRIP_L_AT) - Vector(HANDGUARD_AT), GRIP_L_ROT, grip_pose="wrap")))
-export("stock", "ak_stock_std", "parts", STOCK_AT, lambda: empty("Attach", (0, 0, 0)))
-MAG_AT = (0.0, *P(578, 148))
-export("mag", "ak_mag", "parts", MAG_AT, lambda: (
-    empty("Attach", (0, 0, 0)),
-    empty("Magazine", V(0, *mag_point(3, .5)) - Vector(MAG_AT))))
-render(os.path.join(ROOT, "assets", "source", "parts", "ak_mag_preview.png"), (1, -0.7, 0.3), 0.27, (768, 768),
-       (0, 0.03, -0.085))
-previews()
+def main(only):
+    """Exports the rifle and its parts; "-- handguard" (or other group names) rebuilds just those."""
+    if not only or "body" in only:
+        export("body", "ak_type", "weapons", (0, 0, 0), weapon_markers)
+    if not only or "handguard" in only:
+        export("handguard", "ak_handguard_std", "parts", HANDGUARD_AT, lambda: (
+            empty("Attach", (0, 0, 0)),
+            empty("GripLeft", Vector(GRIP_L_AT) - Vector(HANDGUARD_AT), GRIP_L_ROT, grip_pose="wrap"),
+            # where a flashlight clamps on: the right side of the wood
+            empty("Light", V(0.0245, 800, 112) - Vector(HANDGUARD_AT))))
+    if not only or "stock" in only:
+        export("stock", "ak_stock_std", "parts", STOCK_AT, lambda: empty("Attach", (0, 0, 0)))
+    if not only or "mag" in only:
+        mag_at = (0.0, *P(578, 148))
+        export("mag", "ak_mag", "parts", mag_at, lambda: (
+            empty("Attach", (0, 0, 0)),
+            empty("Magazine", V(0, *mag_point(3, .5)) - Vector(mag_at))))
+        render(os.path.join(ROOT, "assets", "source", "parts", "ak_mag_preview.png"), (1, -0.7, 0.3), 0.27, (768, 768),
+               (0, 0.03, -0.085))
+    if not only:
+        previews()
+
+
+if __name__ == "__main__":
+    main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])

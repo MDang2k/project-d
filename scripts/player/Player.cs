@@ -1268,19 +1268,26 @@ public partial class Player : CharacterBody3D, IPerceivable
 			_lastReloadPhase = phase;
 		}
 		_reloadTilt = Mathf.MoveToward(_reloadTilt, phase == ReloadPhase.None ? 0f : pose.Tilt, 6f * delta);
+		// aiming moves the support hand and elbow to their own pose
+		var aimed = Mathf.SmoothStep(0f, 1f, _aim.Amount);
+		_body.SetAimAmount(aimed);
+		var support = phase == ReloadPhase.None && clip is null ? aimed : 0f;
+		var held = grip + _cfg.AdsSupportHandOffset * support;
 		var goal = clip?.LeftPos ?? (phase == ReloadPhase.None
-			? grip
+			? held
 			: ReloadPose.HandPosition(pose, _reloadPose, grip, weapon.MagWellPoint, weapon.ChargingPoint));
 		var k = 1f - Mathf.Exp(-delta / 0.04f);
 		_handPos = _handPos.Lerp(goal, k);
-		if (phase == ReloadPhase.None && _handPos.DistanceTo(grip) < 0.002f)
-			_handPos = grip;
+		if (phase == ReloadPhase.None && _handPos.DistanceTo(held) < 0.002f)
+			_handPos = held;
 		weapon.LeftHandAction.Position = _handPos;
-		weapon.LeftHandAction.Quaternion = clip?.LeftRot ?? weapon.GripLeft.Quaternion;
+		weapon.LeftHandAction.Quaternion = clip?.LeftRot
+			?? Quaternion.Identity.Slerp(_cfg.AdsSupportHandTurn.Normalized(), support) * weapon.GripLeft.Quaternion;
 
 		_rightPos = _rightPos.Lerp(clip?.RightPos ?? weapon.GripRight.Position, k);
 		weapon.RightHandAction.Position = _rightPos;
-		weapon.RightHandAction.Quaternion = clip?.RightRot ?? weapon.GripRight.Quaternion;
+		weapon.RightHandAction.Quaternion = clip?.RightRot
+			?? Quaternion.Identity.Slerp(_cfg.AdsGripHandTurn.Normalized(), support) * weapon.GripRight.Quaternion;
 		weapon.SetReloadVisual(phase, c.PhaseProgress);
 
 		if (clip is { PivotPos: not null } or { PivotRot: not null })

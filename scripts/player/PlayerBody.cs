@@ -26,6 +26,7 @@ public partial class PlayerBody : Node3D
 	private Node3D _head = null!;
 	private Node3D _weaponParent = null!;
 	private TwoBoneIK3D _ik = null!;
+	private Marker3D _elbowHintLeft = null!;
 	private HandPoseModifier _hands = null!;
 	/// <summary>Palm point in hand-bone space (model's Palm_L / Palm_R); identity on the placeholder.</summary>
 	private Transform3D _palmL = Transform3D.Identity, _palmR = Transform3D.Identity;
@@ -95,10 +96,14 @@ public partial class PlayerBody : Node3D
 		_skel.AddChild(_footIk);
 		_footIk.Setup(_skel, FootIkTuning.Default);
 		BuildArmIk(head);
-		_hands = new HandPoseModifier { Name = "HandPose", ForearmTwistShare = cfg.ForearmTwistShare, PalmLeft = _palmL, PalmRight = _palmR };
+		_hands = new HandPoseModifier { Name = "HandPose", ForearmTwistShare = cfg.ForearmTwistShare, ForearmRollShare = cfg.ForearmRollShare, PalmLeft = _palmL, PalmRight = _palmR };
 		_skel.AddChild(_hands); // after ArmIK: modifiers run in child order
 		_hands.Setup(_skel, _handPoses);
 	}
+
+	/// <summary>0 at the hip, 1 down the sights: the support elbow swings out of the way while aiming.</summary>
+	public void SetAimAmount(float amount)
+		=> _elbowHintLeft.Position = _cfg.ElbowHintLeft.Lerp(_cfg.AdsElbowHintLeft, amount);
 
 	/// <summary>Removes the held weapon; the arms hang down, hands relaxed.</summary>
 	public void ClearHeldItem()
@@ -170,33 +175,43 @@ public partial class PlayerBody : Node3D
 		var sideId = side.ToString().ToLowerInvariant();
 		// The overlapping-boxes body and its Solidify outfit (tools/export_characters.py) come as a pair per side;
 		// without both, the earlier skinned body is used. The AI looters still use the earlier body.
-		var body = LoadCharacter($"boxes_body_{sideId}");
-		var outfit = body is null ? null : LoadCharacter($"boxes_outfit_{sideId}");
-		if (body is null || outfit is null)
+		// The smooth-limbed rebuild (tools/export_smooth.py) comes first for the sides that have it; it may still have no
+		// outfit of its own, and is then worn bare.
+		var body = LoadCharacter($"smooth_body_{sideId}");
+		var outfit = body is null ? null : LoadCharacter($"smooth_outfit_{sideId}");
+		if (body is null)
 		{
-			body?.Free();
-			outfit?.Free();
-			body = LoadCharacter("player_body");
-			outfit = LoadCharacter($"player_outfit_{sideId}");
-		}
-		if (body is null || outfit is null)
-		{
-			body?.Free();
-			outfit?.Free();
-			return null;
+			body = LoadCharacter($"boxes_body_{sideId}");
+			outfit = body is null ? null : LoadCharacter($"boxes_outfit_{sideId}");
+			if (body is null || outfit is null)
+			{
+				body?.Free();
+				outfit?.Free();
+				body = LoadCharacter("player_body");
+				outfit = LoadCharacter($"player_outfit_{sideId}");
+			}
+			if (body is null || outfit is null)
+			{
+				body?.Free();
+				outfit?.Free();
+				return null;
+			}
 		}
 		AddChild(body);
 		var skel = (Skeleton3D)body.FindChildren("*", "Skeleton3D", true, false)[0];
-		var outfitSkel = outfit.FindChildren("*", "Skeleton3D", true, false)[0];
-		foreach (var child in outfitSkel.GetChildren())
+		if (outfit is not null)
 		{
-			child.Owner = null;
-			foreach (var sub in child.FindChildren("*", "", true, false))
-				sub.Owner = null;
-			outfitSkel.RemoveChild(child);
-			skel.AddChild(child);
+			var outfitSkel = outfit.FindChildren("*", "Skeleton3D", true, false)[0];
+			foreach (var child in outfitSkel.GetChildren())
+			{
+				child.Owner = null;
+				foreach (var sub in child.FindChildren("*", "", true, false))
+					sub.Owner = null;
+				outfitSkel.RemoveChild(child);
+				skel.AddChild(child);
+			}
+			outfit.Free();
 		}
-		outfit.Free();
 
 		foreach (var node in skel.FindChildren("*", "MeshInstance3D", true, false))
 		{
@@ -300,7 +315,7 @@ public partial class PlayerBody : Node3D
 	private void BuildArmIk(Node3D head)
 	{
 		var poleR = new Marker3D { Name = "ElbowHintRight", Position = _cfg.ElbowHintRight };
-		var poleL = new Marker3D { Name = "ElbowHintLeft", Position = _cfg.ElbowHintLeft };
+		var poleL = _elbowHintLeft = new Marker3D { Name = "ElbowHintLeft", Position = _cfg.ElbowHintLeft };
 		head.AddChild(poleR);
 		head.AddChild(poleL);
 

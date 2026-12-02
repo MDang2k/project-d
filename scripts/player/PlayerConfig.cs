@@ -120,15 +120,25 @@ public partial class PlayerConfig : Resource
 	/// <summary>How far the whole body (hips and up) sits behind the camera when not prone.</summary>
 	[Export] public float BodyBack { get; set; } = 0.1f;
 	/// <summary>Share of the wrist roll the ForearmTwist bones take while holding a weapon (0 = all in the wrist).</summary>
-	[Export] public float ForearmTwistShare { get; set; } = 0.7f;
+	[Export] public float ForearmTwistShare { get; set; } = 0.5f;
+	/// <summary>Share of the wrist roll the whole forearm takes first (rigs with twist bones only).</summary>
+	[Export] public float ForearmRollShare { get; set; } = 0.333f;
 	/// <summary>How far the hanging arms (no weapon) tilt out from the body so they clear the torso, degrees.</summary>
 	[Export] public float ArmHangOutDeg { get; set; } = 10f;
 	/// <summary>Held item position relative to the head (camera pitch node).</summary>
-	[Export] public Vector3 HeldItemOffset { get; set; } = new(0.04f, -0.22f, -0.18f);
+	[Export] public Vector3 HeldItemOffset { get; set; } = new(0.111f, -0.22f, -0.177f);
 	[Export] public Vector3 GripRightOffset { get; set; } = new(0f, -0.04f, 0.12f);
 	[Export] public Vector3 GripLeftOffset { get; set; } = new(0f, -0.03f, -0.15f);
 	[Export] public Vector3 ElbowHintRight { get; set; } = new(0.45f, -0.55f, 0.05f);
-	[Export] public Vector3 ElbowHintLeft { get; set; } = new(-0.1f, -1f, 0f);
+	[Export] public Vector3 ElbowHintLeft { get; set; } = new(-0.4417f, -0.9547f, -0.2009f);
+	/// <summary>Left elbow hint while aiming, blended in with the sights (designer pose 2026-11-29).</summary>
+	[Export] public Vector3 AdsElbowHintLeft { get; set; } = new(-1.1179f, -0.3535f, -0.2699f);
+	/// <summary>How the support hand moves off the weapon's grip marker while aiming, weapon space.</summary>
+	[Export] public Vector3 AdsSupportHandOffset { get; set; } = new(0.0228f, -0.0107f, 0.0055f);
+	/// <summary>How the support hand turns from the grip marker's rotation while aiming, weapon space.</summary>
+	[Export] public Quaternion AdsSupportHandTurn { get; set; } = new(0.1275f, 0.1061f, -0.0856f, 0.9824f);
+	/// <summary>How the firing hand turns from the grip marker's rotation while aiming, weapon space.</summary>
+	[Export] public Quaternion AdsGripHandTurn { get; set; } = new(0.0583f, -0.0181f, 0.0819f, 0.9948f);
 
 	[ExportGroup("Handling")]
 	[Export] public float HipFovDeg { get; set; } = 75f;
@@ -136,7 +146,7 @@ public partial class PlayerConfig : Resource
 	/// <summary>Mouse sensitivity multiplier at full ADS.</summary>
 	[Export] public float AdsSensitivityMult { get; set; } = 0.55f;
 	/// <summary>Distance of the rear sight from the eye at full ADS, metres.</summary>
-	[Export] public float AdsEyeRelief { get; set; } = 0.18f;
+	[Export] public float AdsEyeRelief { get; set; } = 0.394f;
 	/// <summary>Eye relief for optics without their own value (animation spec s2.3, tune).</summary>
 	[Export] public float AdsEyeReliefOptic { get; set; } = 0.22f;
 	/// <summary>Camera view bob: 0 off, 1 default, up to 1.5 (animation spec s4.6).</summary>

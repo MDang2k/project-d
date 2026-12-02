@@ -16,6 +16,12 @@ public partial class HandPoseModifier : SkeletonModifier3D
 	/// <summary>Share of the hand's roll about the forearm axis copied onto ForearmTwist_* (wrist half of the forearm).</summary>
 	public float ForearmTwistShare { get; set; } = 0.7f;
 
+	/// <summary>
+	/// Share of a held hand's roll that the whole forearm takes first, on rigs with twist bones: the elbow, the twist
+	/// bone and the wrist then each carry part of it, so no blended ring is turned far enough to pinch.
+	/// </summary>
+	public float ForearmRollShare { get; set; } = 1f / 3f;
+
 	/// <summary>Grip-aligned targets (set while holding a weapon); null leaves the hand as the IK left it.</summary>
 	public Node3D? TargetLeft { get; set; }
 	public Node3D? TargetRight { get; set; }
@@ -58,6 +64,10 @@ public partial class HandPoseModifier : SkeletonModifier3D
 			return;
 		Apply(skel, PoseLeft);
 		Apply(skel, PoseRight);
+		if (_twistL >= 0)
+			RollForearm(skel, _handL, TargetLeft);
+		if (_twistR >= 0)
+			RollForearm(skel, _handR, TargetRight);
 		Align(skel, _handL, TargetLeft);
 		Align(skel, _handR, TargetRight);
 		Twist(skel, _handL, _twistL, TargetLeft is null ? 0f : ForearmTwistShare);
@@ -75,6 +85,28 @@ public partial class HandPoseModifier : SkeletonModifier3D
 	/// <summary>Palm point in hand-bone space (model's Palm_L / Palm_R); its frame follows the grip convention.</summary>
 	public Transform3D PalmLeft { get; set; } = Transform3D.Identity;
 	public Transform3D PalmRight { get; set; } = Transform3D.Identity;
+
+	/// <summary>
+	/// Turns the forearm about its own length by a share of the roll the hand is about to take. The hand and elbow stay
+	/// where the IK put them; <see cref="Align"/> then gives the hand the same final rotation as before.
+	/// </summary>
+	private void RollForearm(Skeleton3D skel, int hand, Node3D? target)
+	{
+		if (hand < 0 || target is null || !IsInstanceValid(target) || ForearmRollShare <= 0f)
+			return;
+		var forearm = skel.GetBoneParent(hand);
+		var palm = hand == _handL ? PalmLeft : PalmRight;
+		var want = (skel.GlobalTransform.AffineInverse() * target.GlobalTransform).Basis.Orthonormalized()
+			* palm.Basis.Orthonormalized().Inverse();
+		var parent = skel.GetBoneGlobalPose(forearm).Basis.Orthonormalized();
+		var rest = skel.GetBoneRest(hand);
+		var q = (parent.Inverse() * want).GetRotationQuaternion() * rest.Basis.GetRotationQuaternion().Inverse();
+		if (q.W < 0f)
+			q = -q; // the short way round
+		var axis = rest.Origin.Normalized();
+		var roll = 2f * Mathf.Atan2(new Vector3(q.X, q.Y, q.Z).Dot(axis), q.W);
+		skel.SetBonePoseRotation(forearm, skel.GetBonePoseRotation(forearm) * new Quaternion(axis, roll * ForearmRollShare));
+	}
 
 	/// <summary>Sets the hand's rotation so its palm frame matches the target's (grip convention, pipeline spec).</summary>
 	private void Align(Skeleton3D skel, int hand, Node3D? target)

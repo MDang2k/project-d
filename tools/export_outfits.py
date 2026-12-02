@@ -13,11 +13,14 @@ texture, which the game assigns by material name) and no animations.
 """
 import os
 import shutil
+import sys
 
 import bpy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(ROOT, "assets", "models", "characters")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from slim import original_bones, slim_meshes, slim_rig  # noqa: E402
 
 # new pieces: collection "Piece_<key>" -> exported name
 PIECES = {
@@ -129,10 +132,12 @@ bpy.context.view_layer.update()
 
 out = bpy.data.collections.new("EXPORT")
 bpy.context.scene.collection.children.link(out)
+# make every part's mesh first, while the rig is as designed
+built = {}
 for name, objects in parts.items():
     assert objects, f"{name}: no parts"
     dg = bpy.context.evaluated_depsgraph_get()
-    made = []
+    made = built[name] = []
     for o in objects:
         mesh = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
         n = bpy.data.objects.new(o.name + "__x", mesh)
@@ -145,6 +150,14 @@ for name, objects in parts.items():
                 n.vertex_groups.new(name=group.name)
         made.append(n)
 
+# then slim them all and move the joints to match
+bpy.context.view_layer.update()
+bones = original_bones(rig)
+for made in built.values():
+    slim_meshes(made, bones)
+slim_rig(rig, bones)
+
+for name, made in built.items():
     bpy.ops.object.select_all(action="DESELECT")
     for n in made:
         n.select_set(True)
