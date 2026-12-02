@@ -68,6 +68,7 @@ Each spec has a detailed "Implementation status" table.
 - **Save parts refactor:** the [spec](docs/superpowers/specs/architecture/save-parts-design.md) is written, not built (do first: fixes a stash leak on load).
 - **Raid end refactor:** the [spec](docs/superpowers/specs/architecture/raid-end-design.md) is written, not built (after save parts, before faction rules).
 - **Inventory transfer and found in raid:** the [spec](docs/superpowers/specs/architecture/inventory-transfer-design.md) is written, not built (after raid end; ground pickups now count as found).
+- **Props common set:** the [spec](docs/superpowers/specs/art/props-common-set-design.md) is written, not built (about 85 outdoor props for every map, three gameplay props; models by the model designer).
 - **Launchers and incendiaries:** the [spec](docs/superpowers/specs/weapons/launchers-incendiaries-design.md) is written, not built (M202, RPO, M79, 40 mm underbarrels and rounds, incendiary grenades; waits for catalog rows).
 - **Die Wächter:** the [spec](docs/superpowers/specs/ai/waechter-design.md) is written, not built (Act 3 aliens; after the Hollowed, the lock meter and the launchers and incendiaries spec).
 - **Facial animation:** the [spec](docs/superpowers/specs/animation/facial-animation-design.md) is written, not built (after the Plünderer merge; needs the face atlas and a bare face panel on the body textures).

@@ -13,7 +13,7 @@ Low-poly but attractive, in the spirit of BattleBit Remastered: simple readable 
 - **Shapes:** chunky, bevelled-by-geometry silhouettes; read at a glance at 30 m; detail suggested by a few cuts, not dense geometry.
 - **Shading (designer decision 2026-11-11):** smooth shading with sharp edges marked (auto-smooth / smooth by angle about 30°, plus manual sharp edges where a crease must read). Large planes stay crisp and chunky; curved parts (barrels, helmets, magazines) read rounder. Not flat-per-face: every hard edge duplicates vertices, and per-face flat shading triples them.
 - **Surfaces:** flat colours from one shared palette texture (UV islands placed on palette swatches). Optional: a small shared grime/wear overlay. No per-asset hand-painted textures in the first pass.
-- **Characters (exception, designer decision 2026-10-24):** BattleBit-style cuboid bodies (box head, rectangular torso, blocky stiff limbs) with small per-outfit pixel-art textures (64-128 px, nearest filtering) for faces, fabric shading, seams, pockets and insignia. Faces are simple and visible (box head, minimal pixel face). Weapons, parts, props and kit stay palette-only.
+- **Characters (exception, designer decision 2026-10-24):** BattleBit-style cuboid bodies (box head, rectangular torso, blocky stiff limbs) with small per-outfit pixel-art textures (64-128 px, nearest filtering) for faces, fabric shading, seams, pockets and insignia. Faces are simple and visible (box head, minimal pixel face). Weapons, parts, props and kit stay palette-only, except lettering on signs, boards, posters and phone boxes: one shared 256 px sign texture with nearest filtering, a second material on those props only (props common set spec, 2026-12-02).
 - **Printed items (exception, designer decision 2026-11-05):** small printed items (ammo boxes, packets) may use a shared pixel-art label atlas like characters (128 px, nearest filtering, e.g. `assets/textures/items/ammo_boxes.png`), with invented unreadable text and no real logos; everything else stays palette-only.
 - **Palette (starting swatches, tune):** olive drab, field grey, khaki, faded green, rust brown, gunmetal, worn steel, wood brown, concrete grey, brick red, dirty white, black rubber, faded red (red cross, warning signs), canvas tan, Ewigstein frost (pale grey-blue, unlit, low saturation). One swatch row per family so variants are a UV shift.
 - **Brass/gold family (added 2026-11-04):** column 0, rows 3-5 of `palette.png` (base 176,141,62; dark 122,96,40; light 214,180,96) for brass casings, gold jewellery and brass fittings; all other cells unchanged.
@@ -89,7 +89,7 @@ Markers are Blender **empties** with exact names; they export as nodes and the g
 - Maps are generated as grayboxes from layout JSON (raid map standard); art replaces graybox pieces in the hand scene.
 - Kit pieces snap to a **1 m grid** **(tune)**; wall height 3 m per floor; standard door opening 1 x 2.1 m; window sill 0.9 m (restable for weapon resting); stair rise 0.18 m.
 - Each piece has a separate simple collision mesh named with Godot's `-col` (static) or `-colonly` suffix; box shapes preferred.
-- Kit families by map theme: military compound (map 1, Falkenberg), village (Kreuzdorf), border (Border Strip), industrial and rail (Rail Yard), forest and radio station (Hochwald), lab interior (The Labs). Shared pieces (fences, sandbags, crates, barrels, vehicles) live in a common family.
+- Kit families by map theme: military compound (map 1, Falkenberg), village (Kreuzdorf), border (Border Strip), industrial and rail (Rail Yard), forest and radio station (Hochwald), lab interior (The Labs). Shared pieces (fences, sandbags, crates, barrels, vehicles) live in a common family: since 2026-12-02 the props common set (`docs/superpowers/specs/art/props-common-set-design.md`), ids `prop_common_<name>` and `vehicle_<name>`.
 
 ## 6. Files, naming, import
 
@@ -113,8 +113,9 @@ Markers are Blender **empties** with exact names; they export as nodes and the g
 4. Character base mesh on the game rig, then faction outfits (looters, bandits, Allied PMC, Soviet PMC).
 5. Slice armor and gear: flak vests T1/T2, prototype vest T4, steel helmets T1/T2, light and field rigs, satchel, field pack, secure pouch.
 6. Loot containers (crate, locker, weapons crate) and the most common slice items (meds, food, ammo boxes, banknotes).
-7. Map 1 kit: fence and gate, watchtower, barracks module, checkpoint booth, bunker portal, sandbags, crates, barrels, truck, crashed vehicle.
-8. Ewigstein shard and the two canisters.
+7. The props common set (`docs/superpowers/specs/art/props-common-set-design.md`), designer's request 2026-12-02.
+8. Map 1 kit (reuses the common set's drums, crates, truck and wrecks): fence and gate, watchtower, barracks module, checkpoint booth, bunker portal, sandbags, crates, barrels, truck, crashed vehicle.
+9. Ewigstein shard and the two canisters.
 
 Everything else follows the catalog Phase column: `Slice` rows before `Post-slice`, `Late` last.
 

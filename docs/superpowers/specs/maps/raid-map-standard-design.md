@@ -14,7 +14,7 @@ Every raid map carries the full extraction loop (risky entry, gathering, rising 
   - `size`, `sizeClass`, `raidMinutes`.
   - `zones[]`: rectangle, `type` (perimeter, transit, poi, core, boss, deposit), `lootTier`.
   - `buildings[]`: footprint, floors (height each), wall openings (doors, windows with sill height), simple interior walls, stairs, `enterable`.
-  - `props[]`: cover pieces by kind (low wall, sandbags, vehicle, crate stack, fence segment), position, rotation, size.
+  - `props[]`: cover pieces by kind (low wall, sandbags, vehicle, crate stack, fence segment), position, rotation, size. Since 2026-12-02 (`docs/superpowers/specs/art/props-common-set-design.md`): optional `model` (a prop model id) and `collision` (`box` default, or `model` for the model's own boxes), and the kind `object`; the layout's top-level `seed` fixes model picks and scatter per map; marker type `dressing` (area plus zone) scatters small clutter.
   - `terrain[]`: cuts (trenches, tunnels) and raised mounds with heights.
   - `routes[]`: named polylines (main routes between spawns, POIs and extracts) used by the validator.
   - `markers[]`: every gameplay marker (section 5) with type, id and properties.
