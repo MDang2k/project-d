@@ -30,6 +30,7 @@ public partial class FootIkModifier : SkeletonModifier3D
 	private float _footHeight;
 	private float _drop;
 	private float _weight;
+	private float _crouch;
 	private bool _ready;
 
 	/// <summary>Set by PlayerBody: false while airborne, mantling or prone.</summary>
@@ -37,6 +38,14 @@ public partial class FootIkModifier : SkeletonModifier3D
 
 	/// <summary>Where Pose() put the hips this frame; the pelvis drop is applied on top of it.</summary>
 	public Vector3 HipsBase { get; set; }
+
+	/// <summary>0..1, set by PlayerBody: how crouched the stance is. Crouched, the feet stand flat under the hips and
+	/// the knees bend forward, whatever the clip's legs do (its crouch folds the knees the wrong way on this rig).</summary>
+	public float CrouchWeight { get; set; }
+
+	private readonly Vector3[] _restAnkle = new Vector3[2];
+	private readonly Quaternion[] _restFoot = new Quaternion[2];
+	private Quaternion _restHips;
 
 	public FootProbe[] Probes { get; } = new FootProbe[2];
 
@@ -63,6 +72,13 @@ public partial class FootIkModifier : SkeletonModifier3D
 		if (_hips < 0 || Array.Exists(_thigh, b => b < 0) || Array.Exists(_shin, b => b < 0) || Array.Exists(_foot, b => b < 0))
 			return;
 		_footHeight = skel.GetBoneGlobalRest(_foot[0]).Origin.Y; // ankle height above the sole when standing at rest
+		_restHips = skel.GetBoneGlobalRest(_hips).Basis.GetRotationQuaternion();
+		for (var i = 0; i < 2; i++)
+		{
+			var rest = skel.GetBoneGlobalRest(_foot[i]);
+			_restAnkle[i] = rest.Origin;
+			_restFoot[i] = rest.Basis.GetRotationQuaternion();
+		}
 		HipsBase = skel.GetBonePosePosition(_hips);
 		_ready = true;
 	}
@@ -73,7 +89,8 @@ public partial class FootIkModifier : SkeletonModifier3D
 		if (skel is null || !_ready)
 			return;
 		var delta = (float)deltaD;
-		_weight = Mathf.MoveToward(_weight, Planting ? 1f : 0f, _t.BlendSpeed * delta);
+		_crouch = Math.Clamp(CrouchWeight, 0f, 1f);
+		_weight =Mathf.MoveToward(_weight, Planting ? 1f : 0f, _t.BlendSpeed * delta);
 		skel.SetBonePosePosition(_hips, HipsBase);
 
 		// the animated state, before anything is changed
@@ -108,8 +125,8 @@ public partial class FootIkModifier : SkeletonModifier3D
 			var probe = Probes[i];
 			var offset = probe.Hit ? Math.Clamp(probe.GroundY, -_t.MaxOffset, _t.MaxOffset) : 0f;
 			var sole = LegIk.SoleHeight(AnkleLocal[i].Y - _footHeight, _t.PlantBand);
-			planted[i] = 1f - Math.Clamp(sole / (_t.PlantBand * 2f), 0f, 1f);
-			targets[i] = new Vector3(AnkleLocal[i].X, offset + _footHeight + sole, AnkleLocal[i].Z);
+			planted[i] = Mathf.Lerp(1f - Math.Clamp(sole / (_t.PlantBand * 2f), 0f, 1f), 1f, _crouch);
+			targets[i] = LegIk.CrouchTarget(AnkleLocal[i], new Vector3(_restAnkle[i].X, _footHeight, _restAnkle[i].Z), offset, sole, _crouch);
 		}
 
 		// lower the pelvis when the lower foot would be out of reach
@@ -132,6 +149,9 @@ public partial class FootIkModifier : SkeletonModifier3D
 			var pole = shin[i].Origin - lowered - (hip + (foot[i].Origin - lowered)) * 0.5f;
 			if (pole.LengthSquared() < 1e-6f)
 				pole = hipsRot * Vector3.Forward;
+			// crouched, the knees go forward
+			if (_crouch > 0f)
+				pole = pole.Normalized().Lerp(hipsRot * Vector3.Forward, _crouch);
 			var (knee, ankle) = LegIk.TwoBone(hip, targets[i], l1, l2, pole);
 
 			var thighDes = new Basis(new Quaternion((shin[i].Origin - thigh[i].Origin).Normalized(), (knee - hip).Normalized())
@@ -139,7 +159,9 @@ public partial class FootIkModifier : SkeletonModifier3D
 			var shinDes = new Basis(new Quaternion((foot[i].Origin - shin[i].Origin).Normalized(), (ankle - knee).Normalized())
 				* shin[i].Basis.GetRotationQuaternion());
 			var tilt = LegIk.GroundTilt(Probes[i].Hit ? Probes[i].Normal : Vector3.Up, _t.MaxTiltDeg, planted[i]);
-			var footDes = new Basis(tilt * foot[i].Basis.GetRotationQuaternion());
+			// crouched the sole lies flat, the way the standing rest foot does under the pelvis
+			var flat = hipsRot * _restHips.Inverse() * _restFoot[i];
+			var footDes = new Basis(tilt * foot[i].Basis.GetRotationQuaternion().Slerp(flat, _crouch));
 
 			var thighQ = thighDes.GetRotationQuaternion();
 			var shinQ = shinDes.GetRotationQuaternion();

@@ -36,6 +36,10 @@ func test_posed_hold_is_in_the_config() -> void:
 	# the left hand's aim offset from the designer's second posing (2026-12-02)
 	assert_almost_eq((config.get("AdsSupportHandOffset") as Vector3).x, 0.0228, 0.0005)
 	assert_almost_eq((config.get("AdsElbowHintLeft") as Vector3).y, -0.3535, 0.0005)
+	# the smooth rig's hips rest 0.80 m under the 1.65 m eyes: feet on the floor when standing
+	assert_almost_eq(config.get("TorsoToEyeHeight") as float, 0.85, 0.0005)
+	# iron sights zoom a little while aiming
+	assert_almost_eq(config.get("AdsIronZoom") as float, 1.2, 0.0005)
 
 # --- character rebuild (design doc art/character-rebuild-design.md) ---
 

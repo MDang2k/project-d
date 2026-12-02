@@ -106,8 +106,9 @@ public partial class PlayerConfig : Resource
 	[Export] public float MantleStaminaCost { get; set; } = 15f;
 
 	[ExportGroup("Body (placeholder)")]
-	/// <summary>Hips-to-eye distance when upright; keeps the head under the camera.</summary>
-	[Export] public float TorsoToEyeHeight { get; set; } = 0.70f;
+	/// <summary>Hips-to-eye distance when upright; keeps the head under the camera and the feet on the floor
+	/// (the smooth Allied rig: hips rest 0.80 m, eyes 1.65 m).</summary>
+	[Export] public float TorsoToEyeHeight { get; set; } = 0.85f;
 	[Export] public float UpperArmLength { get; set; } = 0.32f;
 	[Export] public float ForearmLength { get; set; } = 0.30f;
 	[Export] public float ProneHipsHeight { get; set; } = 0.15f;
@@ -143,6 +144,9 @@ public partial class PlayerConfig : Resource
 	[ExportGroup("Handling")]
 	[Export] public float HipFovDeg { get; set; } = 75f;
 	[Export] public float AdsFovDeg { get; set; } = 58f;
+	/// <summary>Zoom while aiming a weapon without a magnifying optic (iron sights, red dot): the aim FOV is
+	/// AdsFovDeg / this. Makes up for the sights sitting further from the eye.</summary>
+	[Export] public float AdsIronZoom { get; set; } = 1.2f;
 	/// <summary>Mouse sensitivity multiplier at full ADS.</summary>
 	[Export] public float AdsSensitivityMult { get; set; } = 0.55f;
 	/// <summary>Distance of the rear sight from the eye at full ADS, metres.</summary>

@@ -644,6 +644,26 @@ public class LegIkTests
 	}
 
 	[Fact]
+	public void CrouchTargetMovesTheFootFlatOntoTheGroundUnderTheHips()
+	{
+		var animated = new Vector3(0.2f, 0.55f, -0.3f);
+		var rest = new Vector3(0.11f, 0.105f, 0.02f);
+		// not crouched: the animated spot, sole at the given height above the ground
+		var free = LegIk.CrouchTarget(animated, rest, 0.1f, 0.4f, 0f);
+		Assert.Equal(0.2f, free.X, 4);
+		Assert.Equal(-0.3f, free.Z, 4);
+		Assert.Equal(0.1f + 0.105f + 0.4f, free.Y, 4);
+		// fully crouched: the standing foot position, ankle at foot height above the ground, however high the clip put it
+		var crouched = LegIk.CrouchTarget(animated, rest, 0.1f, 0.4f, 1f);
+		Assert.Equal(rest.X, crouched.X, 4);
+		Assert.Equal(rest.Z, crouched.Z, 4);
+		Assert.Equal(0.1f + 0.105f, crouched.Y, 4);
+		// halfway is in between, and the weight is clamped
+		Assert.Equal((0.2f + 0.11f) / 2f, LegIk.CrouchTarget(animated, rest, 0f, 0f, 0.5f).X, 4);
+		Assert.Equal(crouched.Y, LegIk.CrouchTarget(animated, rest, 0.1f, 0.4f, 3f).Y, 4);
+	}
+
+	[Fact]
 	public void PelvisDropIsClamped()
 	{
 		Assert.Equal(0f, LegIk.PelvisDrop(-0.1f, 0.25f), 4);

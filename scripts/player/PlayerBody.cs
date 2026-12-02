@@ -411,6 +411,7 @@ public partial class PlayerBody : Node3D
 			_hands.PoseLeft = "HandSupport_L";
 		var (_, crouch, prone) = BodyPoseModel.StanceBlend(
 			eyeY, _cfg.StandEyeHeight, _cfg.CrouchEyeHeight, _cfg.ProneEyeHeight);
+		_footIk.CrouchWeight = crouch;
 		// Hips follow the camera so the head stays under it; prone lies forward along -Z.
 		var hipsY = Mathf.Lerp(eyeY - _cfg.TorsoToEyeHeight, _cfg.ProneHipsHeight, prone);
 		// Standing/crouching, the whole body sits behind the camera so looking down shows the legs,

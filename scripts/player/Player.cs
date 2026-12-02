@@ -1213,7 +1213,9 @@ public partial class Player : CharacterBody3D, IPerceivable
 		}
 		// A magnifying optic narrows the field of view while aiming and darkens the screen edge.
 		var zoom = Mathf.Max(1f, weapon.Stats.Zoom);
-		_camera.Fov = Mathf.Lerp(_cfg.HipFovDeg, _cfg.AdsFovDeg / zoom, t);
+		// without a magnifying optic the aim still zooms a little (no scope vignette for it)
+		var viewZoom = zoom > 1f ? zoom : Mathf.Max(1f, _cfg.AdsIronZoom);
+		_camera.Fov = Mathf.Lerp(_cfg.HipFovDeg, _cfg.AdsFovDeg / viewZoom, t);
 		_scope.SetAmount(zoom > 1f ? t : 0f);
 		weapon.SetAds(t);
 	}

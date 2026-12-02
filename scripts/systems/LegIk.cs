@@ -57,6 +57,18 @@ public static class LegIk
 		return animated * Mathf.SmoothStep(0f, 1f, animated / band);
 	}
 
+	/// <summary>
+	/// Ankle target while crouching: as <paramref name="crouch"/> goes 0 to 1 the foot leaves the animated spot for
+	/// the standing foot position (<paramref name="rest"/>, x and z) with the sole flat on the ground (the clip's
+	/// folded legs are not used). At 0 this is the plain follow-the-ground target.
+	/// </summary>
+	public static Vector3 CrouchTarget(Vector3 animated, Vector3 rest, float groundY, float soleHeight, float crouch)
+	{
+		var c = Math.Clamp(crouch, 0f, 1f);
+		return new Vector3(Mathf.Lerp(animated.X, rest.X, c), groundY + rest.Y + soleHeight * (1f - c),
+			Mathf.Lerp(animated.Z, rest.Z, c));
+	}
+
 	/// <summary>How far the pelvis must lower so a target that is <paramref name="shortBy"/> out of reach becomes reachable.</summary>
 	public static float PelvisDrop(float shortBy, float maxDrop) => Math.Clamp(shortBy, 0f, maxDrop);
 
