@@ -248,6 +248,143 @@ def truck_cargo(body, dark, canvas, canvas_d, burnt=False, wreck=False):
     return join_all("truck_cargo", parts)
 
 
+# ---------------------------------------------------------------- East car, van, bus, tractor
+
+def side_glass(parts, ys, z0, z1, x, length):
+    """Window panes as thin proud blocks on both sides: centres along Y, a height range, a body half width."""
+    for s in (-1, 1):
+        for y in ys:
+            parts.append(block("pane", (s * (x + .004), y, (z0 + z1) / 2), (.012, length, z1 - z0), GLASS))
+
+
+def car_east(body, dark, burnt=False):
+    """Small boxy two-stroke car from the east, 3.55 x 1.5 x 1.4 m, period-like (no marque)."""
+    st = [(1.78, .70, .42, .72), (1.7, .73, .32, .80), (1.3, .75, .30, .86), (.75, .75, .30, .90), (-1.3, .75, .30, .90),
+          (-1.7, .73, .32, .88), (-1.78, .70, .40, .80)]
+    parts = [loft("lower", [(y, boxy(ww, zb, zt)) for y, ww, zb, zt in st], body)]
+    cab = [(.7, .73, .90, .92), (.35, .71, .90, 1.33), (-1.35, .71, .90, 1.33), (-1.65, .73, .90, .96)]
+    if not burnt:
+        parts.append(loft("glass", [(y, [(ww, zb), (ww * .8, zt)]) for y, ww, zb, zt in cab], GLASS))
+    parts.append(loft("roof", [(.45, [(.58, 1.33), (.48, 1.38)]), (-1.5, [(.58, 1.33), (.48, 1.38)])], dark if not burnt else CHAR))
+    for s in (-1, 1):
+        parts.append(beam("pillarA", (s * .71, .7, .9), (s * .57, .35, 1.33), .07, .05, dark, up=(0, 0, 1)))
+        parts.append(beam("pillarB", (s * .71, -.45, .9), (s * .57, -.45, 1.33), .08, .05, dark, up=(0, 1, 0)))
+        parts.append(beam("pillarC", (s * .71, -1.5, .9), (s * .57, -1.5, 1.33), .1, .05, dark, up=(0, 1, 0)))
+        for y in (.65, -.45):
+            parts.append(block("seam", (s * .757, y, .62), (.012, .014, .52), BLACK))
+        parts.append(block("handle", (s * .76, .25, .84), (.014, .12, .03), STEEL_L))
+        for y in (1.1, -1.1):
+            parts.append(drum("arch", (s * .745, y, .3), (s * .76, y, .3), .3, BLACK, 12))
+            parts += wheel("wheel", s * .68, y, .26, .26, .17, bare=burnt, sides=12)
+        parts.append(drum("headlight", (s * .45, 1.8, .62), (s * .45, 1.87, .62), .09, WHITE_L, 8))
+        parts.append(block("taillight", (s * .52, -1.8, .66), (.14, .04, .1), RED))
+    parts.append(block("bumper_front", (0, 1.84, .4), (1.4, .08, .07), STEEL))
+    parts.append(block("bumper_rear", (0, -1.84, .4), (1.4, .08, .07), STEEL))
+    parts.append(block("plate_rear", (0, -1.83, .58), (.4, .02, .1), WHITE))
+    parts.append(block("grille", (0, 1.8, .55), (.5, .03, .12), BLACK))
+    for x in (-.35, .15):
+        parts.append(beam("wiper", (x, .72, .98), (x + .26, .68, 1.2), .025, .015, BLACK, up=(0, 1, 0)))
+    seat = SEAT if not burnt else CHAR_D
+    parts += seat_row((-.28, .28), .2, .9, color=seat)
+    if not burnt:
+        parts += seat_row((0,), -.7, .9)
+    return join_all("car_east", parts)
+
+
+def van_box(body, dark, burnt=False):
+    """Box van, 4.6 x 1.9 x 2.0 m, cab ahead of the engine, period-like (no marque)."""
+    w = .95
+    st = [(2.3, .88, .40, 1.55), (2.2, w, .32, 1.9), (-2.2, w, .3, 2.0), (-2.3, .93, .36, 1.95)]
+    parts = [loft("lower", [(y, boxy(ww, zb, zt)) for y, ww, zb, zt in st], body)]
+    glass = GLASS if not burnt else CHAR
+    parts.append(block("windscreen", (0, 2.27, 1.55), (1.62, .04, .6), glass))
+    for x in (-.45, .45):
+        parts.append(block("rear_window", (x, -2.31, 1.55), (.7, .04, .4), glass))
+    if not burnt:
+        side_glass(parts, (1.55,), 1.2, 1.78, w, .8)
+    parts.append(block("roof_rib", (0, 0, 2.02), (1.2, 4.0, .04), dark))
+    for s in (-1, 1):
+        parts.append(block("seam_door", (s * (w + .004), .95, 1.0), (.012, .014, 1.3), BLACK))
+        parts.append(block("seam_slide", (s * (w + .004), -.3, 1.0), (.012, .014, 1.3), BLACK))
+        parts.append(block("handle", (s * (w + .01), .6, 1.0), (.014, .12, .03), STEEL_L))
+        parts.append(block("handle", (s * (w + .01), -.1, 1.0), (.014, .2, .03), STEEL_L))
+        parts.append(block("mirror", (s * 1.06, 1.9, 1.5), (.08, .05, .3), dark))
+        for y in (1.45, -1.4):
+            parts.append(drum("arch", (s * .94, y, .34), (s * .96, y, .34), .34, BLACK, 12))
+            parts += wheel("wheel", s * .86, y, .33, .33, .22, bare=burnt)
+        parts.append(drum("headlight", (s * .6, 2.3, .78), (s * .6, 2.37, .78), .1, WHITE_L, 8))
+        parts.append(block("taillight", (s * .75, -2.32, .8), (.12, .04, .3), RED))
+    parts.append(block("grille", (0, 2.32, .55), (.8, .04, .22), BLACK))
+    parts.append(block("bumper_front", (0, 2.36, .42), (1.9, .1, .09), STEEL))
+    parts.append(block("bumper_rear", (0, -2.36, .42), (1.9, .1, .09), STEEL))
+    parts.append(block("rear_seam", (0, -2.31, 1.1), (.014, .012, 1.0), BLACK))
+    parts += seat_row((-.4, .4), 1.55, 1.0, color=SEAT if not burnt else CHAR_D)
+    parts.append(tube("steering", 1.9, 1.93, .21, .17, 1.35, METAL_D, 8))
+    parts[-1].location.x = -.4
+    return join_all("van_box", parts)
+
+
+def bus_evac(body, stripe, burnt=False):
+    """Abandoned evacuation bus, 9 x 2.5 x 3.0 m, door at the front right, period-like (no marque)."""
+    half = lambda w, zb, zt: [(w * .95, zb), (w, zb + .15), (w, zt - .4), (w * .92, zt - .1), (w * .62, zt)]
+    st = [(4.5, 1.1, .55, 2.55), (4.4, 1.24, .40, 2.85), (4.0, 1.25, .35, 3.0), (-4.2, 1.25, .35, 3.0), (-4.5, 1.15, .45, 2.75)]
+    parts = [loft("shell", [(y, half(ww, zb, zt)) for y, ww, zb, zt in st], body)]
+    glass = GLASS if not burnt else CHAR
+    parts.append(block("windscreen", (0, 4.43, 2.0), (2.1, .06, .95), glass))
+    parts.append(block("rear_window", (0, -4.46, 2.1), (1.7, .05, .6), glass))
+    parts.append(block("destination", (0, 4.43, 2.62), (1.5, .05, .22), WHITE_L))
+    ys = [3.1 - i * 1.0 for i in range(7)]
+    side_glass(parts, ys, 1.6, 2.4, 1.25, .8)
+    for s in (-1, 1):
+        parts.append(block("stripe", (s * 1.254, 0, 1.45), (.012, 8.3, .13), stripe))
+        parts.append(block("sill", (s * 1.256, 0, .6), (.012, 8.2, .02), BLACK))
+        parts.append(beam("mirror_arm", (s * 1.2, 4.3, 2.2), (s * 1.55, 4.3, 2.3), .05, .04, METAL_D, up=(0, 1, 0)))
+        parts.append(block("mirror", (s * 1.58, 4.3, 2.3), (.06, .1, .45), METAL_D))
+        parts.append(drum("headlight", (s * .8, 4.45, .85), (s * .8, 4.53, .85), .12, WHITE_L, 8))
+        parts.append(block("taillight", (s * .9, -4.52, .9), (.2, .05, .16), RED))
+        for y in (2.9, -2.4):
+            parts.append(drum("arch", (s * 1.23, y, .5), (s * 1.25, y, .5), .5, BLACK, 12))
+            parts += wheel("wheel", s * 1.1, y, .5, .5, .3, bare=burnt, sides=14, rim_r=.3)
+    parts.append(block("door", (1.256, 3.9, 1.35), (.012, 1.0, 1.7), glass))
+    parts.append(block("door_seam", (1.258, 3.4, 1.35), (.012, .016, 1.7), BLACK))
+    parts.append(block("bumper_front", (0, 4.58, .5), (2.5, .14, .14), METAL_D))
+    parts.append(block("bumper_rear", (0, -4.58, .5), (2.5, .14, .14), METAL_D))
+    parts.append(block("roof_hatch", (0, -.5, 3.02), (.9, .9, .05), WHITE_D))
+    parts.append(block("grille", (0, 4.52, .75), (1.2, .05, .3), BLACK))
+    if not burnt:
+        for y in ys:
+            parts += seat_row((-.62, .62), y + .26, 1.0)
+    return join_all("bus_evac", parts)
+
+
+def tractor(body, wheel_c):
+    """Old single-cylinder farm tractor, 3.0 x 1.6 x 2.1 m: big rear wheels, horizontal engine, flywheel, exhaust."""
+    parts = []
+    for s in (-1, 1):
+        parts += wheel("rear", s * .75, -.7, .75, .75, .32, sides=14, rim_r=.45, rim=wheel_c)
+        parts += wheel("front", s * .5, 1.05, .38, .38, .14, sides=12, rim_r=.22, rim=wheel_c)
+        parts.append(block("fender", (s * .75, -.7, 1.58), (.4, 1.5, .06), body))
+        parts.append(block("fender_stay", (s * .75, -.7, 1.54), (.06, .06, .08), METAL_D))
+    parts.append(drum("engine", (0, .1, .95), (0, 1.55, .95), .32, body, 10))
+    parts.append(block("block", (0, -.3, .92), (.6, 1.3, .6), STEEL_D))
+    parts.append(block("gearbox", (0, -1.0, .9), (.55, .8, .55), METAL_D))
+    parts.append(drum("front_axle", (-.55, 1.05, .5), (.55, 1.05, .5), .05, METAL_D, 6))
+    parts.append(drum("rear_axle", (-.75, -.7, .75), (.75, -.7, .75), .07, METAL_D, 6))
+    parts.append(drum("flywheel", (.4, .0, 1.1), (.5, .0, 1.1), .4, STEEL_D, 12))
+    parts.append(drum("fuel_tank", (0, .4, 1.38), (0, 1.0, 1.38), .2, wheel_c, 8))
+    parts.append(drum("exhaust", (-.1, 1.5, 1.2), (-.1, 1.5, 2.1), .045, METAL_D, 6))
+    parts.append(drum("exhaust_cap", (-.1, 1.5, 2.08), (-.1, 1.5, 2.14), .08, METAL_D, 6))
+    parts.append(block("radiator", (0, 1.62, .95), (.5, .06, .5), STEEL))
+    parts.append(drum("headlight", (0, 1.65, 1.4), (0, 1.72, 1.4), .09, WHITE_L, 8))
+    parts.append(block("seat", (0, -.95, 1.72), (.42, .36, .08), TIMBER))
+    parts.append(drum("seat_spring", (0, -.95, 1.5), (0, -.95, 1.68), .05, METAL_D, 6))
+    parts.append(beam("column", (0, .15, 1.1), (0, -.5, 1.75), .05, .05, METAL_D, up=(1, 0, 0)))
+    parts.append(tube("steering", -.55, -.52, .22, .19, 1.8, METAL_D, 8))
+    parts.append(block("drawbar", (0, -1.7, .7), (.1, .7, .08), METAL_D))
+    parts.append(block("footplate", (.0, -.6, .62), (1.0, .5, .04), METAL_D))
+    return join_all("tractor", parts)
+
+
 MODELS = {
     "vehicle_car_sedan_a": lambda: sedan(GREEN, (3, 1), (3, 2)),
     "vehicle_car_sedan_b": lambda: sedan(KHAKI, (2, 1), (2, 2)),
@@ -256,6 +393,11 @@ MODELS = {
     "vehicle_car_small_a": lambda: car_small(OLIVE, (0, 1), (0, 2)),
     "vehicle_car_small_b": lambda: car_small(RED, RED_D, RED_L),
     "vehicle_car_small_burnt": lambda: car_small(RUST_D, CHAR, CHAR, burnt=True),
+    "vehicle_car_east_a": lambda: car_east(WHITE_D, (10, 1)),
+    "vehicle_car_east_burnt": lambda: car_east(RUST_D, CHAR, burnt=True),
+    "vehicle_van_box_a": lambda: van_box(KHAKI, METAL_D),
+    "vehicle_bus_evac_a": lambda: bus_evac(WHITE_D, RED_D),
+    "vehicle_tractor_a": lambda: tractor(GREEN, RUST),
     "vehicle_truck_cargo_a": lambda: truck_cargo(OLIVE, (0, 1), CANVAS, (13, 1)),
     "vehicle_truck_cargo_wreck": lambda: truck_cargo(RUST_D, CHAR, CHAR, CHAR_D, burnt=True, wreck=True),
 }
