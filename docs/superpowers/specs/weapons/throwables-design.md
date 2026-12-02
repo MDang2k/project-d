@@ -12,7 +12,7 @@ Status: approved design. All build steps 1 to 5 built (step 5: stun grenade and 
 
 ### Non-goals
 
-- Grenade launchers and rifle grenades (later, with their weapons).
+- Grenade launchers and rifle grenades (later, with their weapons): grenade launchers in `docs/superpowers/specs/weapons/launchers-incendiaries-design.md`.
 - Explosive breaching of doors (doors spec non-goal), destructible cover.
 - A trajectory preview arc (no-HUD pillar: the player learns throws by feel) **(Claude's call)**.
 
@@ -156,5 +156,5 @@ All **(tune)**. Damage falls off linearly to 30% at max range (a per-projectile 
 ## Open items
 
 - Gas masks as headgear items (for tear gas; Abteilung Ewig look).
-- Grenade launchers and rifle grenades (with their weapons).
+- Grenade launchers and rifle grenades (with their weapons; launchers: `docs/superpowers/specs/weapons/launchers-incendiaries-design.md`).
 - **Catalog (designer decision pending):** the Grenades sheet needs the section 8 columns and Faction Loadouts a Grenade slot before building; all rows are Post-slice. Options offered: Claude fills them from this spec and moves the hand-thrown rows to Slice; or fills them and keeps Post-slice; or the designer fills them.

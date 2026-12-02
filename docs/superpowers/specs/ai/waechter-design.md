@@ -117,7 +117,7 @@ One new node class `AiWaechter`, separate from the human AI and from `AiHollowed
 
 - **Melting:** any fire hit or fire contact melts the shell for **6 s** **(tune)** and opens the weak point (a dark seam across the chest). The shell refreezes when the 6 s end; damage taken stays.
 - **Kill cost (designer accepted):** about **2 incendiary launcher rounds** alone, or about **4 incendiary grenades or 40 mm incendiary rounds** with rifle fire into the weak point between them **(tune)**. So the Hüter's HP is twice the launcher round's fire damage; the launchers spec sets the round's damage and an incendiary grenade's at about a quarter of the HP or less, so grenades alone never kill.
-- **Thermite:** melts the shell and makes it recoil; no damage by itself.
+- **Thermite:** its landing burst counts as direct fire damage (launchers and incendiaries spec section 5); its lingering fire patch only melts the shell and makes it recoil.
 - The frost shell is not an armor tier and never wears down.
 
 ## 4. Frost wounds (designer, with Claude's calls marked)
