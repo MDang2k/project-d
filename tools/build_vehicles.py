@@ -407,7 +407,7 @@ def tractor(body, wheel_c):
 
 
 MODELS = {
-    "vehicle_car_sedan_a": lambda: sedan(GREEN, (3, 1), (3, 2)),
+    # vehicle_car_sedan_a is built by tools/build_sedan.py (-- 8)
     "vehicle_car_sedan_b": lambda: sedan(KHAKI, (2, 1), (2, 2)),
     "vehicle_car_sedan_burnt": lambda: sedan(RUST_D, CHAR, CHAR, burnt=True),
     "vehicle_car_sedan_loaded": lambda: sedan(CANVAS, (13, 1), (13, 2), loaded=True),
