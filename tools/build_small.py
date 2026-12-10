@@ -202,13 +202,16 @@ def box(co):
     return " ".join(f"{a}{min(v[i] for v in co):.2f}:{max(v[i] for v in co):.2f}" for i, a in enumerate("xyz"))
 
 
-def clipping(parts=("Hood", "EngineLid", "Arm_RL", "Arm_RR")):
+CORNER_PARTS = tuple(f"{k}_{c}" for k in ("Spring", "Damper", "Wheel") for c in ("FL", "FR", "RL", "RR"))
+
+
+def clipping(parts=("Hood", "EngineLid", "Arm_RL", "Arm_RR"), walls=("Body", "Structure"), corners=CORNER_PARTS):
     """Mechanical and interior parts that cut through the shell or the inner walls (nothing should)."""
     bpy.context.view_layer.update()
-    walls = [(n, co, t) for n in ("Body", "Structure") for co, t in loose(bpy.data.objects[PREFIX + n])]
+    walls = [(n, co, t) for n in walls for co, t in loose(bpy.data.objects[PREFIX + n])]
     names = ["FrontAxle", "Knuckle_FL", "Knuckle_FR", "Drivetrain", "Exhaust", "Seats", "Dash", "SteeringWheel", "Door_L",
              "Door_R", *parts]
-    names += [f"{k}_{c}" for k in ("Spring", "Damper", "Wheel") for c in ("FL", "FR", "RL", "RR")]
+    names += corners
     for n in names:
         for co, tree in loose(bpy.data.objects[PREFIX + n]):
             for wall, wco, w in walls:

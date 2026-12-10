@@ -418,7 +418,7 @@ MODELS = {
     # vehicle_van_box_a is built by tools/build_van.py (-- 8)
     "vehicle_bus_evac_a": lambda: bus_evac(WHITE_D, RED_D),
     "vehicle_tractor_a": lambda: tractor(GREEN, RUST),
-    "vehicle_truck_cargo_a": lambda: truck_cargo(OLIVE, (0, 1), CANVAS, (13, 1)),
+    # vehicle_truck_cargo_a and _b are built by tools/build_truck.py (-- 8 a, -- 8 b)
     "vehicle_truck_cargo_wreck": lambda: truck_cargo(RUST_D, CHAR, CHAR, CHAR_D, burnt=True, wreck=True),
 }
 

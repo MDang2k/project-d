@@ -7,6 +7,7 @@ Root node "sedan" is the static car. Its children: Door_FL/FR/RL/RR, Hood, Trunk
 import math
 
 import bpy
+from mathutils import Vector
 
 import build_ak
 import build_props_common as common
@@ -45,8 +46,8 @@ def to_palette(ob, cells, palette):
         f.material_index = 1 if clear else 0
 
 
-def run(B, car_id=ID, moving=MOVING, root="sedan"):
-    """Also the export of the small car (build_small.py), with its own id, moving parts and root name."""
+def run(B, car_id=ID, moving=MOVING, root="sedan", flat=()):
+    """Also the export of the small car (build_small.py), with its own id, moving parts and root name. Faces on the `flat` cells keep hard edges (folds in canvas)."""
     bpy.context.view_layer.update()
     scene = bpy.context.scene
     objects = list(bpy.data.objects)
@@ -89,6 +90,12 @@ def run(B, car_id=ID, moving=MOVING, root="sedan"):
             f.use_smooth = True
         ob.data.set_sharp_from_angle(angle=math.radians(30))   # pipeline spec: smooth by angle
 
+    hard = [((B.CELLS[n][0] * 16 + 8) / 256, 1 - (B.CELLS[n][1] * 16 + 8) / 256) for n in flat]
+    for ob in base.values():
+        uv = ob.data.uv_layers["UVMap"].data
+        for f in ob.data.polygons:
+            if any((uv[f.loop_start].uv - Vector(h)).length < 1e-4 for h in hard):
+                f.use_smooth = False
     car = base[root]
     for o in [ob for key, ob in base.items() if key != root] + markers:
         o.name = o.name.removeprefix(B.PREFIX)
