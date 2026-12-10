@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://daaur2f27hjmi"
-path.s3tc="res://.godot/imported/smoke_grenade_east_palette.png-15f5277a0efceac6d2d4bdb122b2750e.s3tc.ctex"
+path="res://.godot/imported/smoke_grenade_east_palette.png-15f5277a0efceac6d2d4bdb122b2750e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acda812cef4a5bbbdb751c36d99da513"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/smoke_grenade_east_palette.png"
-dest_files=["res://.godot/imported/smoke_grenade_east_palette.png-15f5277a0efceac6d2d4bdb122b2750e.s3tc.ctex"]
+dest_files=["res://.godot/imported/smoke_grenade_east_palette.png-15f5277a0efceac6d2d4bdb122b2750e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

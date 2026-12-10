@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://66bndrv1e028"
-path.s3tc="res://.godot/imported/frag_grenade_palette.png-8bab5e8397fc7ccf5b3992c929e71b06.s3tc.ctex"
+path="res://.godot/imported/frag_grenade_palette.png-8bab5e8397fc7ccf5b3992c929e71b06.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acda812cef4a5bbbdb751c36d99da513"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/frag_grenade_palette.png"
-dest_files=["res://.godot/imported/frag_grenade_palette.png-8bab5e8397fc7ccf5b3992c929e71b06.s3tc.ctex"]
+dest_files=["res://.godot/imported/frag_grenade_palette.png-8bab5e8397fc7ccf5b3992c929e71b06.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

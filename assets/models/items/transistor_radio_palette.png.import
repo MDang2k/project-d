@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy304bk0tup7v"
-path.s3tc="res://.godot/imported/transistor_radio_palette.png-967f5133241e4c8a5f82219521ba5456.s3tc.ctex"
+path="res://.godot/imported/transistor_radio_palette.png-967f5133241e4c8a5f82219521ba5456.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "0097d9a5bcc5128ab9c8665d9bf3890c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/transistor_radio_palette.png"
-dest_files=["res://.godot/imported/transistor_radio_palette.png-967f5133241e4c8a5f82219521ba5456.s3tc.ctex"]
+dest_files=["res://.godot/imported/transistor_radio_palette.png-967f5133241e4c8a5f82219521ba5456.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

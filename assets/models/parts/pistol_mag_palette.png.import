@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfjic2yiwxudh"
-path.s3tc="res://.godot/imported/pistol_mag_palette.png-a618e5901c2bb0ebea127b19c5662dda.s3tc.ctex"
+path="res://.godot/imported/pistol_mag_palette.png-a618e5901c2bb0ebea127b19c5662dda.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acda812cef4a5bbbdb751c36d99da513"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/parts/pistol_mag_palette.png"
-dest_files=["res://.godot/imported/pistol_mag_palette.png-a618e5901c2bb0ebea127b19c5662dda.s3tc.ctex"]
+dest_files=["res://.godot/imported/pistol_mag_palette.png-a618e5901c2bb0ebea127b19c5662dda.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

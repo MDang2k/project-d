@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc7fby1cg07fw"
-path.s3tc="res://.godot/imported/morphine_palette.png-556f705c35d8e286c4a5c76202f51b33.s3tc.ctex"
+path="res://.godot/imported/morphine_palette.png-556f705c35d8e286c4a5c76202f51b33.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "0097d9a5bcc5128ab9c8665d9bf3890c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/morphine_palette.png"
-dest_files=["res://.godot/imported/morphine_palette.png-556f705c35d8e286c4a5c76202f51b33.s3tc.ctex"]
+dest_files=["res://.godot/imported/morphine_palette.png-556f705c35d8e286c4a5c76202f51b33.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

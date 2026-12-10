@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bn64hb7lpa7hv"
-path.s3tc="res://.godot/imported/box_of_screws_palette.png-49a58edf4c0a1ad168fc54f25948b8a8.s3tc.ctex"
+path="res://.godot/imported/box_of_screws_palette.png-49a58edf4c0a1ad168fc54f25948b8a8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "0097d9a5bcc5128ab9c8665d9bf3890c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/box_of_screws_palette.png"
-dest_files=["res://.godot/imported/box_of_screws_palette.png-49a58edf4c0a1ad168fc54f25948b8a8.s3tc.ctex"]
+dest_files=["res://.godot/imported/box_of_screws_palette.png-49a58edf4c0a1ad168fc54f25948b8a8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

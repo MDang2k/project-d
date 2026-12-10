@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4ie5s4rnft3s"
-path.s3tc="res://.godot/imported/surgery_kit_palette.png-c3680eaaed17a1587c67ba18c29814b7.s3tc.ctex"
+path="res://.godot/imported/surgery_kit_palette.png-c3680eaaed17a1587c67ba18c29814b7.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "0097d9a5bcc5128ab9c8665d9bf3890c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/surgery_kit_palette.png"
-dest_files=["res://.godot/imported/surgery_kit_palette.png-c3680eaaed17a1587c67ba18c29814b7.s3tc.ctex"]
+dest_files=["res://.godot/imported/surgery_kit_palette.png-c3680eaaed17a1587c67ba18c29814b7.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

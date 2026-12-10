@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gmp1e4lfs1by"
-path.s3tc="res://.godot/imported/signal_flare_palette.png-e1cbe83b512af0c35f172af3652d4456.s3tc.ctex"
+path="res://.godot/imported/signal_flare_palette.png-e1cbe83b512af0c35f172af3652d4456.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acda812cef4a5bbbdb751c36d99da513"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/signal_flare_palette.png"
-dest_files=["res://.godot/imported/signal_flare_palette.png-e1cbe83b512af0c35f172af3652d4456.s3tc.ctex"]
+dest_files=["res://.godot/imported/signal_flare_palette.png-e1cbe83b512af0c35f172af3652d4456.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

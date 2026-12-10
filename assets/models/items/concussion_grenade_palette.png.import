@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5klbqdrpfsw2"
-path.s3tc="res://.godot/imported/concussion_grenade_palette.png-1a40ac98fe3b623471d511e902064dab.s3tc.ctex"
+path="res://.godot/imported/concussion_grenade_palette.png-1a40ac98fe3b623471d511e902064dab.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acda812cef4a5bbbdb751c36d99da513"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/concussion_grenade_palette.png"
-dest_files=["res://.godot/imported/concussion_grenade_palette.png-1a40ac98fe3b623471d511e902064dab.s3tc.ctex"]
+dest_files=["res://.godot/imported/concussion_grenade_palette.png-1a40ac98fe3b623471d511e902064dab.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

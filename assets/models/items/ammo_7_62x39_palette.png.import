@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgpkya8v1ninf"
-path.s3tc="res://.godot/imported/ammo_7_62x39_palette.png-685146adc4e169f199c5ec7aff95cf97.s3tc.ctex"
+path="res://.godot/imported/ammo_7_62x39_palette.png-685146adc4e169f199c5ec7aff95cf97.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "acda812cef4a5bbbdb751c36d99da513"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/ammo_7_62x39_palette.png"
-dest_files=["res://.godot/imported/ammo_7_62x39_palette.png-685146adc4e169f199c5ec7aff95cf97.s3tc.ctex"]
+dest_files=["res://.godot/imported/ammo_7_62x39_palette.png-685146adc4e169f199c5ec7aff95cf97.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
