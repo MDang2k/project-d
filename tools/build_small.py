@@ -202,12 +202,12 @@ def box(co):
     return " ".join(f"{a}{min(v[i] for v in co):.2f}:{max(v[i] for v in co):.2f}" for i, a in enumerate("xyz"))
 
 
-def clipping():
+def clipping(parts=("Hood", "EngineLid", "Arm_RL", "Arm_RR")):
     """Mechanical and interior parts that cut through the shell or the inner walls (nothing should)."""
     bpy.context.view_layer.update()
     walls = [(n, co, t) for n in ("Body", "Structure") for co, t in loose(bpy.data.objects[PREFIX + n])]
-    names = ["FrontAxle", "Knuckle_FL", "Knuckle_FR", "Arm_RL", "Arm_RR", "Drivetrain", "Exhaust", "Seats", "Dash",
-             "SteeringWheel", "Hood", "EngineLid", "Door_L", "Door_R"]
+    names = ["FrontAxle", "Knuckle_FL", "Knuckle_FR", "Drivetrain", "Exhaust", "Seats", "Dash", "SteeringWheel", "Door_L",
+             "Door_R", *parts]
     names += [f"{k}_{c}" for k in ("Spring", "Damper", "Wheel") for c in ("FL", "FR", "RL", "RR")]
     for n in names:
         for co, tree in loose(bpy.data.objects[PREFIX + n]):
@@ -238,13 +238,17 @@ def lock():
     V.remove(one)
 
 
-def see_through():
+# name, half width, y range, lowest z a ray may land on
+BAYS = (("boot", 0.42, (0.84, 1.48), 0.40), ("bay", 0.34, (-1.48, -1.13), 0.20))
+
+
+def see_through(lid_names=("Hood", "EngineLid"), areas=BAYS):
     """Straight down into both open compartments: every ray has to land on the car, above the ground and not on a tyre."""
-    lids = [bpy.data.objects[PREFIX + n] for n in ("Hood", "EngineLid")]
+    lids = [bpy.data.objects[PREFIX + n] for n in lid_names]
     for o in lids:
         o.hide_set(True)
     dg = bpy.context.evaluated_depsgraph_get()
-    for name, xs, ys, floor in (("boot", 0.42, (0.84, 1.48), 0.40), ("bay", 0.34, (-1.48, -1.13), 0.20)):
+    for name, xs, ys, floor in areas:
         bad = 0
         for x in np.linspace(-xs, xs, 55):
             for y in np.linspace(*ys, 40):
@@ -256,16 +260,19 @@ def see_through():
 
 
 # ==== review renders =================================================================================================
-def gauge():
+# view: sheet x of the car's middle, sheet y of the ground, rotation, fixed axis, its value, sign of sheet right
+SHEET = (("Side", 379.5, 383, (90, 0, -90), 0, 2.5, -1), ("Front", 924, 383, (90, 0, 180), 1, -2.8, -1),
+         ("Rear", 924, 768, (90, 0, 0), 1, 2.8, 1))
+
+
+def gauge(views=SHEET):
     """The sheet as image empties in real scale (local only)."""
     if not os.path.exists(REF):
         return
     img = bpy.data.images.load(REF)
     w, h = img.size
     col = V.collection(COLLECTION)
-    for name, px, ground, rot, axis, value, sign in (("Side", 379.5, 383, (90, 0, -90), 0, 2.5, -1),
-                                                     ("Front", 924, 383, (90, 0, 180), 1, -2.8, -1),
-                                                     ("Rear", 924, 768, (90, 0, 0), 1, 2.8, 1)):
+    for name, px, ground, rot, axis, value, sign in views:
         e = bpy.data.objects.new(PREFIX + "Gauge_" + name, None)
         e.empty_display_type, e.data = "IMAGE", img
         e.empty_display_size = max(w, h) / PX
@@ -299,7 +306,19 @@ def overlay(box, loc, rot, path):
     img.save()
 
 
-def review():
+POSES = (("Door_L", "z", -55), ("Door_R", "z", 55), ("Hood", "x", 75), ("EngineLid", "x", -100))
+CLOSEUPS = (("boot", (0, 1.15, 0.65), -55, 55, 1.9), ("bay", (0, -1.3, 0.55), 165, 48, 1.9))     # name, target, az, el, size
+
+
+def overlays():
+    """The renders over the reference: name, sheet box, camera location, rotation."""
+    return (("over_side", (40, 90, 690, 310), (-10, (379.5 - 385) / PX, (383 - 245) / PX), (90, 0, -90)),
+            ("over_front", (770, 90, 310, 310), (-(925 - 924) / PX, 10, (383 - 245) / PX), (90, 0, 180)),
+            ("over_rear", (770, 480, 310, 310), ((925 - 924) / PX, -10, (768 - 635) / PX), (90, 0, 0)),
+            ("over_top", (60, 480, 650, 300), ((382 - 385) / PX, (631 - 630) / PX, 10), (0, 0, -90)))
+
+
+def review(poses=POSES, closeups=CLOSEUPS, over=None):
     shot = lambda n: os.path.join(OUT, n + ".png")
     centre = Vector((0, 0, 0.6))
     base.view(centre, -35, 22, 4.4, (1400, 900), shot("front34"))
@@ -308,18 +327,16 @@ def review():
     base.view(centre, 0, 2, 2.1, (900, 800), shot("front"))
     base.view(centre, 180, 2, 2.1, (900, 800), shot("rear"))
     base.view(Vector((0, 0, 0.3)), -35, -50, 4.4, (1400, 900), shot("under"))
-    overlay((40, 90, 690, 310), (-10, (379.5 - 385) / PX, (383 - 245) / PX), (90, 0, -90), shot("over_side"))
-    overlay((770, 90, 310, 310), (-(925 - 924) / PX, 10, (383 - 245) / PX), (90, 0, 180), shot("over_front"))
-    overlay((770, 480, 310, 310), ((925 - 924) / PX, -10, (768 - 635) / PX), (90, 0, 0), shot("over_rear"))
-    overlay((60, 480, 650, 300), ((382 - 385) / PX, (631 - 630) / PX, 10), (0, 0, -90), shot("over_top"))
+    for name, sheet_box, loc, rot in over or overlays():
+        overlay(sheet_box, loc, rot, shot(name))
     moved = []
-    for part, axis, deg in (("Door_L", "z", -55), ("Door_R", "z", 55), ("Hood", "x", 75), ("EngineLid", "x", -100)):
+    for part, axis, deg in poses:
         o = bpy.data.objects[PREFIX + part]
         setattr(o.rotation_euler, axis, math.radians(deg))
         moved.append(o)
     base.view(centre, -45, 34, 5.0, (1400, 900), shot("open"))
-    base.view(Vector((0, 1.15, 0.65)), -55, 55, 1.9, (1100, 800), shot("boot"))
-    base.view(Vector((0, -1.3, 0.55)), 165, 48, 1.9, (1100, 800), shot("bay"))
+    for name, target, az, el, size in closeups:
+        base.view(Vector(target), az, el, size, (1100, 800), shot(name))
     for o in moved:
         o.rotation_euler = (0, 0, 0)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))

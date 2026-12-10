@@ -126,18 +126,23 @@ def plate(w, outline, z0, z1, mat="Floor"):
     S.prism_on(w, mat, outline, plan, z0, z1)
 
 
-def walls(B, whole):
-    w = W.Workshop(B.mats("Floor", "Paint"), 10)
-    pts = []                                    # jambs behind the shut lines, set in from the surface along its normal
+def jambs(w, whole, door, inset=0.070, keep=lambda a, b: True):
+    """Posts behind the door's shut lines, set in from the surface along its normal (no daylight through the gap)."""
+    pts = []
     tree = BVHTree.FromPolygons([v.co for v in whole.data.vertices], [list(f.vertices) for f in whole.data.polygons])
-    for (y0, z0), (y1, z1) in zip(DOOR, DOOR[1:] + DOOR[:1]):
+    for (y0, z0), (y1, z1) in zip(door, door[1:] + door[:1]):
         for k in range(4):
             y, z = y0 + (y1 - y0) * k / 4, z0 + (z1 - z0) * k / 4
             at, normal = tree.ray_cast(Vector((2.0, y, z)), Vector((-1, 0, 0)))[:2]
-            pts.append(tuple(at - normal * 0.070))
+            pts.append(tuple(at - normal * inset))
     for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:] + pts[:1]):
-        for s in (-1, 1):
+        for s in (-1, 1) if keep((x0, y0, z0), (x1, y1, z1)) else ():
             w.bar((s * x0, y0, z0), (s * x1, y1, z1), (0.022, 0.022), "Paint", chamfer=0.0, extra=0.01)
+
+
+def walls(B, whole):
+    w = W.Workshop(B.mats("Floor", "Paint"), 10)
+    jambs(w, whole, DOOR)
     # front: firewall, boot floor (above the springs), its side walls, shelves over the wheels, nose end
     w.box((0, 0.785, 0.60), (1.18, 0.028, 0.70), "Floor")
     plate(w, [(-0.39, 0.79), (0.39, 0.79), (0.39, 1.52), (-0.39, 1.52)], 0.50, 0.52)

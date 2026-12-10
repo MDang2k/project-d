@@ -57,7 +57,7 @@ def run(B, car_id=ID, moving=MOVING, root="sedan"):
     groups = {}
     for o in meshes:                                   # a door's glass goes with its door, all static parts together
         parent = o.parent and o.parent.name.removeprefix(B.PREFIX)
-        key = short[o] if short[o] in moving else parent if parent and parent.startswith("Door_") else root
+        key = short[o] if short[o] in moving else parent if parent in moving else root        # glass goes with its panel
         groups.setdefault(key, []).append(o)
     base = {key: next(o for o in group if short[o] == ("Body" if key == root else key)) for key, group in groups.items()}
 
