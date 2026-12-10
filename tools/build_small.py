@@ -2,9 +2,10 @@
 same method as the sedan (build_sedan.py, whose helpers it reuses): chassis, suspension and wheels here, the body in
 small_body.py, glass, lamps, trim and interior in small_trim.py.
 
-Run from the repo root:   blender -b --factory-startup -P tools/build_small.py [-- 8]
-Writes the work .blend and review renders to .superpowers/vehicle-work/small/ (not committed). With 8 it also writes the
-game files of vehicle_car_small_a (sedan_export.py).
+Run from the repo root:   blender -b --factory-startup -P tools/build_small.py [-- <stage> [<variant>]]
+Writes the work .blend and review renders to .superpowers/vehicle-work/small_<variant>/ (not committed). Stage 8 also
+writes the game files of vehicle_car_small_<variant> (sedan_export.py). Variants differ only in paint: a olive (default),
+b brick red.
 
 Metres, Z up, +Y forward (Godot -Z), left-hand drive (driver at -X), origin on the ground at the middle of the length.
 """
@@ -26,9 +27,11 @@ import workshop as W  # noqa: E402
 import small_body  # noqa: E402
 import small_trim  # noqa: E402
 
+PAINT = {"a": (3, 0), "b": (9, 0)}      # palette cell of each variant
+VARIANT = base.ARGS[1] if len(base.ARGS) > 1 else "a"
 ROOT = os.getcwd()
-REF = os.path.join(ROOT, ".superpowers", "vehicle-ref", "small.png")
-OUT = os.path.join(ROOT, ".superpowers", "vehicle-work", "small")
+REF = os.path.join(ROOT, ".superpowers", "vehicle-ref", "small.png" if VARIANT == "a" else f"small_{VARIANT}.png")
+OUT = os.path.join(ROOT, ".superpowers", "vehicle-work", "small_" + VARIANT)
 PREFIX = "SML_"
 COLLECTION = "Vehicle Small"
 PX = 182.0                              # sheet pixels per metre: the sheet's roof is 1.50 m
@@ -46,7 +49,7 @@ TYRE = [(-0.085, 0.220), (-0.055, WHEEL_R), (0.055, WHEEL_R), (0.085, 0.220), (0
 RIM = [(0.048, 0.162), (0.088, 0.170), (0.072, 0.142)]
 HUBCAP = [(0.070, 0.132), (0.098, 0.100), (0.106, 0.052), (0.124, 0.040), (0.126, 0.0)]
 
-CELLS = dict(base.CELLS, Paint=(3, 0))
+CELLS = dict(base.CELLS, Paint=PAINT[VARIANT])
 base.COILS, base.COIL_R = 3, 0.046
 
 
@@ -355,7 +358,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "small_work.blend"))
     if base.STAGE >= 8:
         import sedan_export                                                # changes the scene: last
-        sedan_export.run(me, "vehicle_car_small_a",
+        sedan_export.run(me, "vehicle_car_small_" + VARIANT,
                          ("Door_L", "Door_R", "Hood", "EngineLid", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR",
                           "SteeringWheel"), "car_small")
     print("DONE", OUT)
