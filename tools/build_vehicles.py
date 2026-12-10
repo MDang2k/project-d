@@ -253,48 +253,6 @@ def van_box(body, dark, burnt=False):
     return join_all("van_box", parts)
 
 
-# ---------------------------------------------------------------- evacuation bus
-
-def bus_evac(body, stripe):
-    """Abandoned evacuation bus, 9 x 2.5 x 3.0 m, glass door at the front right, period-like (no marque)."""
-    w, belt, roof, floor = 1.25, 1.5, 2.5, .62
-    parts = []
-    ys = [4.4, 3.5, 2.5, 1.5, .5, -.5, -1.5, -2.5, -3.5, -4.4]
-    # lower body: side panels (the right one stops short of the door), end panels
-    parts.append(block("side_left", (-(w - .03), -.05, (.45 + belt) / 2), (.06, 8.9, belt - .45), body))
-    parts.append(block("side_right", (w - .03, -.45, (.45 + belt) / 2), (.06, 8.1, belt - .45), body))
-    parts.append(loft("front_panel", [(y, boxy(ww, zb, zt)) for y, ww, zb, zt in [(4.55, 1.12, .5, belt), (4.4, 1.24, .42, belt), (4.2, 1.24, .42, belt)]], body))
-    parts.append(loft("rear_panel", [(y, boxy(ww, zb, zt)) for y, ww, zb, zt in [(-4.2, 1.24, .42, belt), (-4.4, 1.24, .45, belt), (-4.55, 1.14, .5, belt)]], body))
-    parts.append(block("bus_floor", (0, 0, floor), (2 * w - .1, 8.6, .08), METAL_D))
-    glasshouse(parts, belt, roof, 1.22, 1.22, (4.4, 4.4), (-4.4, -4.4), [(y, y) for y in ys[1:-1]], body, body, False, t=.1,
-               gap=.05, roof_slab=False)
-    half = lambda k: [(1.25 * k, roof - .05), (1.25 * k, roof + .3), (1.0 * k, roof + .45), (.5 * k, roof + .52)]
-    parts.append(loft("roof", [(4.55, half(.9)), (4.4, half(1)), (-4.4, half(1)), (-4.55, half(.9))], body))
-    parts.append(slab("door_glass", [(w - .005, 4.35, .85), (w - .005, 3.55, .85), (w - .005, 3.55, belt), (w - .005, 4.35, belt)]))
-    parts.append(block("door_frame", (w, 3.52, belt / 2 + .35), (.07, .1, belt - .7), METAL_D))
-    interior(parts, belt, 1.22, 4.4, -4.4, [((-.62,), 3.7), ((-.8, -.27, .27, .8), -3.9)], floor, shelf=False, wheel_x=-.62)
-    for y in ys[1:-1]:
-        if abs(y) < 4:
-            parts += seat_row((-.62, .62), y - .22, floor + .04)
-    underbody(parts, -4.4, 4.4, 1.2, floor - .04, .5, 2.9, -2.4, 1.1)
-    for s in (-1, 1):
-        parts.append(block("stripe", (s * (w + .004), -.05, 1.3), (.012, 8.3, .13), stripe))
-        parts.append(block("sill", (s * (w + .006), -.05, .5), (.012, 8.2, .02), BLACK))
-        parts.append(beam("mirror_arm", (s * 1.2, 4.3, 2.2), (s * 1.55, 4.3, 2.3), .05, .04, METAL_D, up=(0, 1, 0)))
-        parts.append(block("mirror", (s * 1.58, 4.3, 2.3), (.06, .1, .45), METAL_D))
-        parts.append(drum("headlight", (s * .8, 4.5, .85), (s * .8, 4.58, .85), .12, WHITE_L, 8))
-        parts.append(block("taillight", (s * .9, -4.56, .9), (.2, .05, .16), RED))
-        for y in (2.9, -2.4):
-            parts.append(drum("arch", (s * (w - .02), y, .53), (s * (w + .005), y, .53), .53, BLACK, 12))
-            parts += wheel("wheel", s * 1.1, y, .5, .5, .3, sides=14, rim_r=.3)
-    parts.append(block("destination", (0, 4.52, 2.72), (1.5, .05, .22), WHITE_L))
-    parts.append(block("bumper_front", (0, 4.62, .5), (2.5, .14, .14), METAL_D))
-    parts.append(block("bumper_rear", (0, -4.62, .5), (2.5, .14, .14), METAL_D))
-    parts.append(block("roof_hatch", (0, -.5, roof + .52), (.9, .9, .05), WHITE_D))
-    parts.append(block("grille", (0, 4.58, .75), (1.2, .05, .3), BLACK))
-    return join_all("bus_evac", parts)
-
-
 # ---------------------------------------------------------------- cargo truck
 
 def truck_cargo(body, dark, canvas, canvas_d, burnt=False, wreck=False):
@@ -416,7 +374,7 @@ MODELS = {
     # vehicle_car_east_a is built by tools/build_east.py (-- 8)
     "vehicle_car_east_burnt": lambda: car_east(RUST_D, CHAR, burnt=True),
     # vehicle_van_box_a is built by tools/build_van.py (-- 8)
-    "vehicle_bus_evac_a": lambda: bus_evac(WHITE_D, RED_D),
+    # vehicle_bus_evac_a is built by tools/build_bus.py -- 8
     "vehicle_tractor_a": lambda: tractor(GREEN, RUST),
     # vehicle_truck_cargo_a and _b are built by tools/build_truck.py (-- 8 a, -- 8 b)
     "vehicle_truck_cargo_wreck": lambda: truck_cargo(RUST_D, CHAR, CHAR, CHAR_D, burnt=True, wreck=True),

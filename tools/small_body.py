@@ -126,7 +126,7 @@ def plate(w, outline, z0, z1, mat="Floor"):
     S.prism_on(w, mat, outline, plan, z0, z1)
 
 
-def jambs(w, whole, door, inset=0.070, keep=lambda a, b: True):
+def jambs(w, whole, door, inset=0.070, keep=lambda a, b: True, sides=(-1, 1)):
     """Posts behind the door's shut lines, set in from the surface along its normal (no daylight through the gap)."""
     pts = []
     tree = BVHTree.FromPolygons([v.co for v in whole.data.vertices], [list(f.vertices) for f in whole.data.polygons])
@@ -136,7 +136,7 @@ def jambs(w, whole, door, inset=0.070, keep=lambda a, b: True):
             at, normal = tree.ray_cast(Vector((2.0, y, z)), Vector((-1, 0, 0)))[:2]
             pts.append(tuple(at - normal * inset))
     for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:] + pts[:1]):
-        for s in (-1, 1) if keep((x0, y0, z0), (x1, y1, z1)) else ():
+        for s in sides if keep((x0, y0, z0), (x1, y1, z1)) else ():
             w.bar((s * x0, y0, z0), (s * x1, y1, z1), (0.022, 0.022), "Paint", chamfer=0.0, extra=0.01)
 
 
