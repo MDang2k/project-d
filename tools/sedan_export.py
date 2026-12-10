@@ -45,7 +45,8 @@ def to_palette(ob, cells, palette):
         f.material_index = 1 if clear else 0
 
 
-def run(B):
+def run(B, car_id=ID, moving=MOVING, root="sedan"):
+    """Also the export of the small car (build_small.py), with its own id, moving parts and root name."""
     bpy.context.view_layer.update()
     scene = bpy.context.scene
     objects = list(bpy.data.objects)
@@ -56,9 +57,9 @@ def run(B):
     groups = {}
     for o in meshes:                                   # a door's glass goes with its door, all static parts together
         parent = o.parent and o.parent.name.removeprefix(B.PREFIX)
-        key = short[o] if short[o] in MOVING else parent if parent and parent.startswith("Door_") else "sedan"
+        key = short[o] if short[o] in moving else parent if parent and parent.startswith("Door_") else root
         groups.setdefault(key, []).append(o)
-    base = {key: next(o for o in group if short[o] == ("Body" if key == "sedan" else key)) for key, group in groups.items()}
+    base = {key: next(o for o in group if short[o] == ("Body" if key == root else key)) for key, group in groups.items()}
 
     for o in meshes + markers:                         # free every object, keeping where it is
         world = o.matrix_world.copy()
@@ -88,8 +89,8 @@ def run(B):
             f.use_smooth = True
         ob.data.set_sharp_from_angle(angle=math.radians(30))   # pipeline spec: smooth by angle
 
-    car = base["sedan"]
-    for o in [ob for key, ob in base.items() if key != "sedan"] + markers:
+    car = base[root]
+    for o in [ob for key, ob in base.items() if key != root] + markers:
         o.name = o.name.removeprefix(B.PREFIX)
         world = o.matrix_world.copy()
         o.parent = car
@@ -99,6 +100,6 @@ def run(B):
     bpy.data.orphans_purge(do_recursive=True)          # drops the local reference image before the .blend is saved
     palette.node_tree.nodes.active.image.name = "palette.png"
     print("IMAGES", [i.name for i in bpy.data.images])
-    common.finish(ID, "vehicles", vehicles.HERO)
+    common.finish(car_id, "vehicles", vehicles.HERO)
     tris, lo, hi = common.stats()
-    common.render(B.os.path.join(B.ROOT, "assets", "source", "vehicles", ID + "_preview_low.png"), (1, 1.25, .1), (lo, hi))
+    common.render(B.os.path.join(B.ROOT, "assets", "source", "vehicles", car_id + "_preview_low.png"), (1, 1.25, .1), (lo, hi))

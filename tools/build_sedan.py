@@ -597,4 +597,5 @@ def main():
     print("DONE stage", STAGE, OUT)
 
 
-main()
+if __name__ == "__main__":      # build_small.py imports the shared helpers
+    main()
