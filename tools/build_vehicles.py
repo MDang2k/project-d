@@ -415,7 +415,7 @@ MODELS = {
     "vehicle_car_small_burnt": lambda: car_small(RUST_D, CHAR, CHAR, burnt=True),
     # vehicle_car_east_a is built by tools/build_east.py (-- 8)
     "vehicle_car_east_burnt": lambda: car_east(RUST_D, CHAR, burnt=True),
-    "vehicle_van_box_a": lambda: van_box(KHAKI, METAL_D),
+    # vehicle_van_box_a is built by tools/build_van.py (-- 8)
     "vehicle_bus_evac_a": lambda: bus_evac(WHITE_D, RED_D),
     "vehicle_tractor_a": lambda: tractor(GREEN, RUST),
     "vehicle_truck_cargo_a": lambda: truck_cargo(OLIVE, (0, 1), CANVAS, (13, 1)),

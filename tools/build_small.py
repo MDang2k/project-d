@@ -242,7 +242,7 @@ def lock():
 BAYS = (("boot", 0.42, (0.84, 1.48), 0.40), ("bay", 0.34, (-1.48, -1.13), 0.20))
 
 
-def see_through(lid_names=("Hood", "EngineLid"), areas=BAYS):
+def see_through(lid_names=("Hood", "EngineLid"), areas=BAYS, top=2.0):
     """Straight down into both open compartments: every ray has to land on the car, above the ground and not on a tyre."""
     lids = [bpy.data.objects[PREFIX + n] for n in lid_names]
     for o in lids:
@@ -252,8 +252,8 @@ def see_through(lid_names=("Hood", "EngineLid"), areas=BAYS):
         bad = 0
         for x in np.linspace(-xs, xs, 55):
             for y in np.linspace(*ys, 40):
-                hit, at, _, _, ob, _ = bpy.context.scene.ray_cast(dg, (x, y, 2.0), (0, 0, -1))
-                bad += not hit or at.z < floor or "Wheel" in ob.name
+                hit, at, _, _, ob, _ = bpy.context.scene.ray_cast(dg, (x, y, top), (0, 0, -1))
+                bad += not hit or at.z < floor or "Wheel_" in ob.name
         print("SEE-THROUGH", name, bad)
     for o in lids:
         o.hide_set(False)
@@ -318,27 +318,30 @@ def overlays():
             ("over_top", (60, 480, 650, 300), ((382 - 385) / PX, (631 - 630) / PX, 10), (0, 0, -90)))
 
 
-def review(poses=POSES, closeups=CLOSEUPS, over=None):
+def review(poses=POSES, closeups=CLOSEUPS, over=None, zoom=1.0, height=0.6):
     shot = lambda n: os.path.join(OUT, n + ".png")
-    centre = Vector((0, 0, 0.6))
-    base.view(centre, -35, 22, 4.4, (1400, 900), shot("front34"))
-    base.view(centre, 145, 22, 4.4, (1400, 900), shot("rear34"))
-    base.view(centre, -90, 2, 3.9, (1400, 800), shot("side"))
-    base.view(centre, 0, 2, 2.1, (900, 800), shot("front"))
-    base.view(centre, 180, 2, 2.1, (900, 800), shot("rear"))
-    base.view(Vector((0, 0, 0.3)), -35, -50, 4.4, (1400, 900), shot("under"))
+    centre = Vector((0, 0, height))
+    base.view(centre, -35, 22, 4.4 * zoom, (1400, 900), shot("front34"))
+    base.view(centre, 145, 22, 4.4 * zoom, (1400, 900), shot("rear34"))
+    base.view(centre, -90, 2, 3.9 * zoom, (1400, 800), shot("side"))
+    base.view(centre, 0, 2, 2.1 * zoom, (900, 800), shot("front"))
+    base.view(centre, 180, 2, 2.1 * zoom, (900, 800), shot("rear"))
+    base.view(Vector((0, 0, 0.3)), -35, -50, 4.4 * zoom, (1400, 900), shot("under"))
     for name, sheet_box, loc, rot in over or overlays():
         overlay(sheet_box, loc, rot, shot(name))
     moved = []
     for part, axis, deg in poses:
         o = bpy.data.objects[PREFIX + part]
-        setattr(o.rotation_euler, axis, math.radians(deg))
-        moved.append(o)
-    base.view(centre, -45, 34, 5.0, (1400, 900), shot("open"))
+        moved.append((o, o.location.copy()))
+        if axis == "slide":                                             # a sliding door: deg is the way it travels
+            o.location += Vector(deg)
+        else:
+            setattr(o.rotation_euler, axis, math.radians(deg))
+    base.view(centre, -45, 34, 5.0 * zoom, (1400, 900), shot("open"))
     for name, target, az, el, size in closeups:
         base.view(Vector(target), az, el, size, (1100, 800), shot(name))
-    for o in moved:
-        o.rotation_euler = (0, 0, 0)
+    for o, at in moved:
+        o.rotation_euler, o.location = (0, 0, 0), at
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     bpy.context.scene.collection.objects.link(cam)
     cam.data.lens, cam.data.clip_start = 16, 0.05
