@@ -103,7 +103,7 @@ public partial class WeaponNode
 				var width = Mathf.Max(1, part.Spec.Width);
 				if (PlacePartModel(part, slot.Spec, slot.Owner) is { } placed)
 				{
-					if (slot.Spec.Type == "optic")
+					if (IsSight(part, slot.Spec.Type))
 						_opticMeshes.AddRange(placed.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>());
 					continue;
 				}

@@ -27,7 +27,7 @@ public partial class WeaponNode
 	{
 		foreach (var kv in _partNodes)
 		{
-			if (!_partSlotTypes.TryGetValue(kv.Key, out var type) || type != "optic")
+			if (!IsSight(kv.Key, _partSlotTypes.GetValueOrDefault(kv.Key, "")))
 				continue;
 			if (kv.Value.FindChild("SightEye", true, false) is Node3D eye)
 			{
@@ -40,6 +40,12 @@ public partial class WeaponNode
 		var iron = ModelMarker("RearSight") ?? new Vector3(0f, Data.SightHeight, 0f);
 		return (iron + new Vector3(0f, Stats.Zoom > 0f ? 0.035f : 0f, 0f), ironRelief, false);
 	}
+
+	/// <summary>
+	/// A part the player aims through: anything in an optic slot, and anything that magnifies, since a side-mounted
+	/// scope (PSO pattern) sits straight in the weapon's mount slot.
+	/// </summary>
+	private static bool IsSight(ItemInstance part, string slotType) => slotType == "optic" || part.Spec.Part?.Zoom > 0f;
 
 	/// <summary>Resolves the support-hand socket from the attached parts and moves GripLeft there.</summary>
 	private void ResolveSupportGrip()

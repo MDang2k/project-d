@@ -10,6 +10,7 @@ Interfaces = PackedStringArray("dovetail.side", "planka70")
 StabilityPts = 8.0
 ErgonomicsPts = -6.0
 Zoom = 4.0
+EyeReliefM = 0.07
 Zones = PackedStringArray("sight_line")
 Swap = "Tool-free"
 

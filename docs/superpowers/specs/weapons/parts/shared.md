@@ -10,7 +10,7 @@ Stats are catalog points: VRC and HRC (vertical and horizontal recoil control), 
 
 | Level | Part | Kind | Seller | VRC | HRC | STB | HIP | ERG | Mounts on (slice guns) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `scope_4x_west` | role | as today | | | +8 | | -6 | NS-67 rail: FAL (scope base), AK (side mount or railed cover) |
+| 1 | `scope_4x_west` | role | as today | | | +8 | | -6 | NS-67 rail: FAL (scope base), AK (railed cover only: the side mount's rail is too short) |
 | 1 | `scope_4x_east` | role | as today | | | +8 | | -6 | AK side dovetail |
 | 1 | `clamp_on_bipod` | role | as today | | | +6 | | -4 | FAL bipod lug, Klemmschiene |
 | 1 | `weapon_flashlight_clamp` | role | as today | | | | +1 | -2 | Klemmschiene, NS-67 (lights arrive with night raids) |
@@ -19,7 +19,7 @@ Stats are catalog points: VRC and HRC (vertical and horizontal recoil control), 
 | 3 | `collimator_sight_prototype` | role | Smuggler | | | +2 | +4 | -2 | NS-67 rails |
 | 4 | `ranging_telescope` | role | Allied QM | | | +10 | | -9 | NS-67 rails (10 steps) |
 
-The slice parts today are placeholder boxes and need models.
+The four slice parts have AK-fitted models (2026-11-29, `tools/build_ak_parts.py`).
 
 ## Left out
 
@@ -30,6 +30,8 @@ The slice parts today are placeholder boxes and need models.
 
 ## To check when built
 
+- Found 2026-11-29: `scope_4x_west` needs 8 rail steps and the AK side dovetail mount gives 6, so the game refuses it. Shorter scope, longer rail, or intended: the designer's call.
+- Found 2026-11-29: the bipod (4 steps) and the flashlight (3 steps) do not both fit the AK handguard's 6-step surface.
 - The collimator's catalog note says its low mount conflicts with tall fixed rear sights. No AK or FAL part claims the sight line today, so nothing would be refused.
 - The 10-step ranging telescope fits the railed cover (10 steps) but not the AK side mount (6) or the FAL scope base (8). Intended or not is the designer's call; the rule gives this result with no extra work.
 

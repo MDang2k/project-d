@@ -11,7 +11,8 @@ An AK can be turned toward close fighting (short barrel, underfolder, foregrip, 
 ## What exists today
 
 - The model has a separate handguard, stock and magazine. Barrel, pistol grip and dust cover are inside the body model, and the barrel and grip slots have no attach point, so a swapped barrel or grip would not show.
-- The other slice AK parts (compensator, side mount, both 4x scopes, bipod, flashlight) are placeholder boxes.
+- The compensator, side mount, both 4x scopes, bipod and flashlight have models (2026-11-29, `tools/build_ak_parts.py`), not yet approved by the designer.
+- The side mount accepts no slice scope: the western 4x needs more rail than it gives.
 
 ## Parts
 
@@ -20,7 +21,7 @@ Stats are catalog points: VRC and HRC (vertical and horizontal recoil control, h
 | Level | Part | Kind | Seller | VRC | HRC | STB | HIP | ERG | Other |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `slant_compensator` | role | Soviet QM | +6 | +2 | | | -1 | on sale today |
-| 1 | `side_dovetail_mount` | role | as today | | | | | -2 | NS-67 rail for western optics on the side |
+| 1 | `side_dovetail_mount` | role | as today | | | | | -2 | NS-67 rail on the side; 6 steps, too short for the western 4x |
 | 2 | `carbine_barrel_short` | role | Engineer | -2 | -1 | -4 | +3 | +8 | bullet speed -8% |
 | 2 | `dmr_barrel_long` | role | Engineer | +2 | +1 | +10 | -2 | -8 | bullet speed +4% |
 | 2 | `ak_underfolder_stock` | role | Soviet QM | -5 | -3 | -6 | +2 | +6 | |
@@ -54,7 +55,7 @@ An Allied player reaches the Soviet quartermaster's parts only after unlocking t
 After the foundation work in `../weapon-design.md`. Each step is playable on its own.
 
 1. **Swappable barrel, grip and cover.** `ak_barrel_std` (barrel, front sight, cleaning rod) and `ak_grip_std` become their own models with attach markers; the muzzle point and muzzle devices follow the fitted barrel; the AK gets a receiver cover slot, and the built-in dust cover hides when a railed cover is fitted. Sight height does not change between barrels. Existing saves keep working.
-2. **Models for the slice parts** that are boxes today.
+2. **Models for the slice parts** that are boxes today. (built 2026-11-29, awaiting approval)
 3. **Level 2 parts:** data, models, trader lists.
 4. **Level 3 parts.**
 5. **Level 4 parts.**
