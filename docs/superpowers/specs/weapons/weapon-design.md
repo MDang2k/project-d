@@ -46,7 +46,7 @@ Check against today's catalog (78 parts): only three non-vital parts gain stats 
 
 ## Models
 
-Built by a script under `tools/`, shared palette only, markers and triangle budgets from the asset pipeline spec (weapon 2,000-5,000, part 100-1,500). The designer approves the look in Blender before it is committed.
+Built by a script under `tools/`, shared palette, markers and triangle budgets from the asset pipeline spec (weapon 2,000-5,000, part 100-1,500). The designer approves the look in Blender before it is committed.
 
 ## Foundation work (before any family's parts)
 

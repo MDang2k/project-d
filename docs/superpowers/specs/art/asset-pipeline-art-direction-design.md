@@ -12,9 +12,9 @@ Low-poly but attractive, in the spirit of BattleBit Remastered: simple readable 
 
 - **Shapes:** chunky, bevelled-by-geometry silhouettes; read at a glance at 30 m; detail suggested by a few cuts, not dense geometry.
 - **Shading (designer decision 2026-11-11):** smooth shading with sharp edges marked (auto-smooth / smooth by angle about 30°, plus manual sharp edges where a crease must read). Large planes stay crisp and chunky; curved parts (barrels, helmets, magazines) read rounder. Not flat-per-face: every hard edge duplicates vertices, and per-face flat shading triples them.
-- **Surfaces:** flat colours from one shared palette texture (UV islands placed on palette swatches). Optional: a small shared grime/wear overlay. No per-asset hand-painted textures in the first pass.
-- **Characters (exception, designer decision 2026-10-24):** BattleBit-style cuboid bodies (box head, rectangular torso, blocky stiff limbs) with small per-outfit pixel-art textures (64-128 px, nearest filtering) for faces, fabric shading, seams, pockets and insignia. Faces are simple and visible (box head, minimal pixel face). Weapons, parts, props and kit stay palette-only, except lettering on signs, boards, posters and phone boxes: one shared 256 px sign texture with nearest filtering, a second material on those props only (props common set spec, 2026-12-02).
-- **Printed items (exception, designer decision 2026-11-05):** small printed items (ammo boxes, packets) may use a shared pixel-art label atlas like characters (128 px, nearest filtering, e.g. `assets/textures/items/ammo_boxes.png`), with invented unreadable text and no real logos; everything else stays palette-only.
+- **Surfaces:** flat colours from one shared palette texture (UV islands placed on palette swatches), or small textures with normal maps where they read better; the palette is not a limit (designer decision 2026-12-11). Optional: a small shared grime/wear overlay.
+- **Characters (exception, designer decision 2026-10-24):** BattleBit-style cuboid bodies (box head, rectangular torso, blocky stiff limbs) with small per-outfit pixel-art textures (64-128 px, nearest filtering) for faces, fabric shading, seams, pockets and insignia. Faces are simple and visible (box head, minimal pixel face). Lettering on signs, boards, posters and phone boxes uses one shared 256 px sign texture with nearest filtering, a second material on those props only (props common set spec, 2026-12-02).
+- **Printed items (designer decision 2026-11-05):** small printed items (ammo boxes, packets) may use a shared pixel-art label atlas like characters (128 px, nearest filtering, e.g. `assets/textures/items/ammo_boxes.png`), with invented unreadable text and no real logos.
 - **Palette (starting swatches, tune):** olive drab, field grey, khaki, faded green, rust brown, gunmetal, worn steel, wood brown, concrete grey, brick red, dirty white, black rubber, faded red (red cross, warning signs), canvas tan, Ewigstein frost (pale grey-blue, unlit, low saturation). One swatch row per family so variants are a UV shift.
 - **Brass/gold family (added 2026-11-04):** column 0, rows 3-5 of `palette.png` (base 176,141,62; dark 122,96,40; light 214,180,96) for brass casings, gold jewellery and brass fittings; all other cells unchanged.
 - **Factions (outfits):** Allied PMC olive and khaki NATO kit; Soviet PMC olive-brown Warsaw Pact kit; bandits and looters mismatched civilian and surplus clothes; garrison holdouts faded mixed Allied uniforms; Kommando Resonanz dark grey field coats, gas masks and a **fictional** unit insignia (no real Nazi symbols anywhere, same rule as the item catalog).
@@ -121,7 +121,7 @@ Everything else follows the catalog Phase column: `Slice` rows before `Post-slic
 
 ## 8. Done for one asset
 
-Within budget, palette-only materials, correct scale and origin, transforms applied, all required markers present and named exactly, collision for kit pieces, `.blend` and `.glb` saved in the right folders, preview render saved, and a short note to the designer (what it is, tri count, markers, anything uncertain). The designer approves in game; feedback goes back to the agent.
+Within budget, correct scale and origin, transforms applied, all required markers present and named exactly, collision for kit pieces, `.blend` and `.glb` saved in the right folders, preview render saved, and a short note to the designer (what it is, tri count, markers, anything uncertain). The designer approves in game; feedback goes back to the agent.
 
 Also checked (revised 2026-11-11):
 - the shared palette is referenced, not embedded; nearest filtering with mipmaps;
@@ -132,7 +132,7 @@ Also checked (revised 2026-11-11):
 
 ## Decisions
 
-1. Shared palette texture, flat colour first pass; no glow anywhere.
+1. Shared palette texture; no glow anywhere.
 2. Budgets per asset type tuned for a GTX 1060.
 3. Blender +Y forward for weapons; Godot -Z forward after export.
 4. Markers are named empties; character bones match the procedural rig.
