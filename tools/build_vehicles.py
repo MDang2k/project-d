@@ -20,9 +20,9 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.getcwd(), "tools"))
 import build_props_common as common  # noqa: E402
-from build_props_common import (BLACK, BRASS_L, CANVAS, CONCRETE_D, GREEN, KHAKI, METAL, METAL_D, OLIVE, RED, RED_D,  # noqa: E402
-                                RED_L, RUBBER, RUST, RUST_D, STEEL, STEEL_D, STEEL_L, TIMBER, TIMBER_D, WHITE, WHITE_D,
-                                WHITE_L, WOOD, beam, block, clear, drum, finish, join_all, tube)
+from build_props_common import (BLACK, BRASS_L, CANVAS, CONCRETE_D, KHAKI, METAL, METAL_D, OLIVE, RED, RED_D,  # noqa: E402
+                                RED_L, RUBBER, RUST_D, STEEL, STEEL_D, STEEL_L, TIMBER, TIMBER_D, WHITE, WHITE_D,
+                                WHITE_L, WOOD, beam, block, clear, drum, finish, join_all)
 from vehicle_parts import (CHAR, CHAR_D, GLASS, SEAT, boxy, glasshouse, interior, loft, round_ring, seat_row, slab,  # noqa: E402
                            underbody, wheel)
 
@@ -332,38 +332,6 @@ def truck_cargo(body, dark, canvas, canvas_d, burnt=False, wreck=False):
     return join_all("truck_cargo", parts)
 
 
-# ---------------------------------------------------------------- tractor
-
-def tractor(body, wheel_c):
-    """Old single-cylinder farm tractor, 3.0 x 1.6 x 2.1 m: big rear wheels, horizontal engine, flywheel, exhaust."""
-    parts = []
-    for s in (-1, 1):
-        parts += wheel("rear", s * .75, -.7, .75, .75, .32, sides=14, rim_r=.45, rim=wheel_c)
-        parts += wheel("front", s * .5, 1.05, .38, .38, .14, sides=12, rim_r=.22, rim=wheel_c)
-        parts.append(block("fender", (s * .75, -.7, 1.58), (.4, 1.5, .06), body))
-        parts.append(beam("fender_stay", (s * .5, -.7, .85), (s * .72, -.7, 1.56), .06, .05, METAL_D, up=(0, 1, 0)))
-        parts.append(beam("fender_stay_b", (s * .5, -.35, .85), (s * .72, -.35, 1.56), .06, .05, METAL_D, up=(0, 1, 0)))
-    parts.append(drum("engine", (0, .1, .95), (0, 1.55, .95), .32, body, 10))
-    parts.append(block("block", (0, -.3, .92), (.6, 1.3, .6), STEEL_D))
-    parts.append(block("gearbox", (0, -1.0, .9), (.55, .8, .55), METAL_D))
-    parts.append(drum("front_axle", (-.55, 1.05, .5), (.55, 1.05, .5), .05, METAL_D, 6))
-    parts.append(block("front_pivot", (0, 1.05, .66), (.22, .3, .34), METAL_D))
-    parts.append(drum("rear_axle", (-.75, -.7, .75), (.75, -.7, .75), .07, METAL_D, 6))
-    parts.append(drum("flywheel", (.28, .0, 1.1), (.5, .0, 1.1), .4, STEEL_D, 12))
-    parts.append(drum("fuel_tank", (0, .4, 1.38), (0, 1.0, 1.38), .2, wheel_c, 8))
-    parts.append(drum("exhaust", (-.1, 1.5, 1.2), (-.1, 1.5, 2.1), .045, METAL_D, 6))
-    parts.append(drum("exhaust_cap", (-.1, 1.5, 2.08), (-.1, 1.5, 2.14), .08, METAL_D, 6))
-    parts.append(block("radiator", (0, 1.62, .95), (.5, .06, .5), STEEL))
-    parts.append(drum("headlight", (0, 1.65, 1.4), (0, 1.72, 1.4), .09, WHITE_L, 8))
-    parts.append(block("seat", (0, -.95, 1.72), (.42, .36, .08), TIMBER))
-    parts.append(beam("seat_post", (0, -.95, 1.15), (0, -.95, 1.72), .06, .06, METAL_D, up=(1, 0, 0)))
-    parts.append(beam("column", (0, .15, 1.1), (0, -.5, 1.75), .05, .05, METAL_D, up=(1, 0, 0)))
-    parts.append(tube("steering", -.55, -.52, .22, .19, 1.8, METAL_D, 8))
-    parts.append(block("drawbar", (0, -1.7, .7), (.1, .7, .08), METAL_D))
-    parts.append(block("footplate", (.0, -.6, .62), (1.0, .5, .04), METAL_D))
-    return join_all("tractor", parts)
-
-
 MODELS = {
     # vehicle_car_sedan_a is built by tools/build_sedan.py (-- 8)
     "vehicle_car_sedan_b": lambda: sedan(KHAKI, (2, 1), (2, 2)),
@@ -375,7 +343,7 @@ MODELS = {
     "vehicle_car_east_burnt": lambda: car_east(RUST_D, CHAR, burnt=True),
     # vehicle_van_box_a is built by tools/build_van.py (-- 8)
     # vehicle_bus_evac_a is built by tools/build_bus.py -- 8
-    "vehicle_tractor_a": lambda: tractor(GREEN, RUST),
+    # vehicle_tractor_a is built by tools/build_tractor.py -- 8
     # vehicle_truck_cargo_a and _b are built by tools/build_truck.py (-- 8 a, -- 8 b)
     "vehicle_truck_cargo_wreck": lambda: truck_cargo(RUST_D, CHAR, CHAR, CHAR_D, burnt=True, wreck=True),
 }
