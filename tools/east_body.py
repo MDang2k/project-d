@@ -153,6 +153,8 @@ def build(B):
     pieces.append(V.opening_panel(shell, gate(V.inset(TAILGATE, GAP), GAP), B.PREFIX + "Hatch", HINGE_HATCH, B.COLLECTION,
                                   window=cut.prism(REAR, REAR_PLANE, -0.14, 0.12), mat=paint))
     V.remove(shell)
+    if B.VARIANT == "burnt":
+        B.east_burnt.burn(B, cut, body, pieces[0])
 
     # arch lips, part of the body
     lips = W.Workshop(B.mats("Paint"), 9)

@@ -3,9 +3,11 @@ vehicle-modeling method (docs/superpowers/specs/art/props-common-set-design.md, 
 
 Stages: 0 gauge, 1 platform, 2 axles, 3 suspension, 4 wheels, 5 body shell and opening panels, 6 finish, 7 interior, 8 export.
 
-Run from the repo root:   blender -b --factory-startup -P tools/build_sedan.py [-- <stage>]
-Writes the work .blend and review renders to .superpowers/vehicle-work/sedan/ (not committed). Stage 8 also writes the
-game files of vehicle_car_sedan_a (sedan_export.py).
+Run from the repo root:   blender -b --factory-startup -P tools/build_sedan.py [-- <stage> [<variant>]]
+Writes the work .blend and review renders to .superpowers/vehicle-work/sedan/ (sedan_<variant>/ for the others).
+Stage 8 also writes the game files of vehicle_car_sedan_<variant> (sedan_export.py). Variants: a sage green (default),
+b khaki, loaded (grey khaki with a roof rack full of luggage, sedan_load.py, from its own sheet), burnt (the wreck,
+sedan_burnt.py, from its own sheet).
 
 Project conventions: metres, Z up, +Y forward (Godot -Z), left-hand drive (driver at -X), origin on the ground at the
 middle of the length. Colors are palette cells; materials are named after the part so the export can map them.
@@ -29,17 +31,22 @@ import workshop as W  # noqa: E402
 import sedan_body  # noqa: E402
 import sedan_trim  # noqa: E402
 import sedan_interior  # noqa: E402
+import sedan_load  # noqa: E402
+import sedan_burnt  # noqa: E402
 
-for _m in (R, W, V, sedan_body, sedan_trim, sedan_interior):
+for _m in (R, W, V, sedan_body, sedan_trim, sedan_interior, sedan_load, sedan_burnt):
     importlib.reload(_m)
 
 ROOT = os.getcwd()
-REF = os.path.join(ROOT, ".superpowers", "vehicle-ref", "sedan.png")
-OUT = os.path.join(ROOT, ".superpowers", "vehicle-work", "sedan")
 PREFIX = "SDN_"
 COLLECTION = "Vehicle Sedan"
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 STAGE = int(ARGS[0]) if ARGS else 1
+PAINT = {"a": (3, 2), "b": (2, 0), "loaded": (13, 0), "burnt": (7, 0)}      # palette cell of each variant
+VARIANT = ARGS[1] if len(ARGS) > 1 else "a"
+OUT = os.path.join(ROOT, ".superpowers", "vehicle-work", "sedan" if VARIANT == "a" else "sedan_" + VARIANT)
+REF = os.path.join(ROOT, ".superpowers", "vehicle-ref", f"sedan_{VARIANT}.png" if VARIANT in ("loaded", "burnt") else "sedan.png")
+TOP = (84, 450) if VARIANT == "loaded" else (150, 520)    # sheet rows where the side and rear crops start
 
 # ==== numbers (metres), measured from the reference sheet (142.4 sheet px per metre) =================================
 LENGTH, WIDTH, HEIGHT = 4.50, 1.78, 1.50
@@ -97,12 +104,16 @@ def pal(col, row):
     return "#%02X%02X%02X" % tuple(int(round(v * 255)) for v in img.pixels[i:i + 3])
 
 
-CELLS = {"Paint": (3, 2), "Chassis": (5, 1), "Floor": (1, 0), "Axle": (6, 1), "Metal": (6, 0), "Rubber": (15, 0),
+CELLS = {"Paint": PAINT.get(VARIANT, PAINT["a"]), "Chassis": (5, 1), "Floor": (1, 0), "Axle": (6, 1), "Metal": (6, 0), "Rubber": (15, 0),
          "Engine": (1, 2), "Exhaust": (9, 1), "Tank": (5, 0),
          "Spring": (6, 2), "Damper": (3, 1),
          "Tyre": (15, 0), "Rim": (6, 0), "Hubcap": (6, 2), "Slot": (11, 0),
          "Chrome": (6, 2), "Trim": (11, 0), "Mirror": (14, 1), "Headlight": (14, 2), "Amber": (0, 3), "Red": (12, 0),
-         "Reverse": (10, 2), "Plate": (10, 0), "Seat": (8, 1), "Dash": (5, 0), "Gauge": (10, 2)}
+         "Reverse": (10, 2), "Plate": (10, 0), "Seat": (8, 1), "Dash": (5, 0), "Gauge": (10, 2),
+         "CaseTan": (4, 2), "CaseBrown": (7, 0), "CaseBlue": (1, 0), "Roll": (10, 0), "RollLine": (10, 1),
+         "Duffel": (2, 2), "Strap": (13, 1), "Cap": (13, 2)}
+if VARIANT == "burnt":
+    CELLS.update(sedan_burnt.CELLS)
 
 
 def mats(*names):
@@ -312,6 +323,8 @@ def suspension():
 
 # ==== stage 4: wheels ================================================================================================
 def wheel(w, s, y):
+    if VARIANT == "burnt":
+        return sedan_burnt.wheel(types.SimpleNamespace(**globals()), w, s, y)
     pos, turn = (s * TRACK / 2, y, WHEEL_Z), (0, 90 * s, 0)                    # lathe axis (local z) points outwards
     w.lathe(TYRE, "Tyre", sides=SIDES, rot=turn, pos=pos)
     mark = w.mark()
@@ -402,7 +415,7 @@ def shoot(path, transparent=False):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"
     sc.display.shading.light = "STUDIO"
-    sc.display.shading.color_type = "MATERIAL"
+    sc.display.shading.color_type = "TEXTURE" if VARIANT == "burnt" else "MATERIAL"
     sc.display.shading.show_cavity = True
     sc.display.shading.cavity_type = "WORLD"
     sc.view_settings.view_transform = "Standard"
@@ -420,14 +433,14 @@ def overlay(view, path):
         return
     k = 427.1                                                  # crop pixels per metre (3 x sheet)
     if view == "side":
-        x0, y0, w, h = 60, 150, 1980, 705
-        cam = camera("cam", (-10, (1001 - w / 2) / k, (676 - h / 2) / k), (90, 0, -90), w / k, (w, h))
+        x0, y0, w, h = 60, TOP[0], 1980, (385 - TOP[0]) * 3
+        cam = camera("cam", (-10, (1001 - w / 2) / k, ((375.3 - y0) * 3 - h / 2) / k), (90, 0, -90), w / k, (w, h))
     elif view == "front":
-        x0, y0, w, h = 780, 150, 900, 705
-        cam = camera("cam", (0, 10, (676 - h / 2) / k), (90, 0, 180), max(w, h) / k, (w, h))
+        x0, y0, w, h = 780, TOP[0], 900, (385 - TOP[0]) * 3
+        cam = camera("cam", (0, 10, ((375.3 - y0) * 3 - h / 2) / k), (90, 0, 180), max(w, h) / k, (w, h))
     elif view == "rear":
-        x0, y0, w, h = 780, 520, 900, 690
-        cam = camera("cam", (0, -10, (666 - h / 2) / k), (90, 0, 0), max(w, h) / k, (w, h))
+        x0, y0, w, h = 780, TOP[1], 900, (750 - TOP[1]) * 3
+        cam = camera("cam", (0, -10, ((742 - y0) * 3 - h / 2) / k), (90, 0, 0), max(w, h) / k, (w, h))
     else:
         x0, y0, w, h = 60, 480, 1980, 840
         cam = camera("cam", ((437 - h / 2) / k, (1003 - w / 2) / k, 10), (0, 0, -90), w / k, (w, h))
@@ -520,13 +533,16 @@ def review():
     if STAGE >= 5:
         views = [("front", 0, 4), ("rear", 180, 4), ("side", -90, 4)]
         for name, az, el in views:
-            view(centre + Vector((0, 0, 0.35)), az, el, 5.0, (1400, 900) if name == "side" else (900, 800),
-                 os.path.join(OUT, f"stage{STAGE}_{name}.png"), 2.4 if name != "side" else None)
+            view(centre + Vector((0, 0, 0.35 if VARIANT != "loaded" else 0.55)), az, el, 5.0,
+                 (1400, 900) if name == "side" else (900, 800), os.path.join(OUT, f"stage{STAGE}_{name}.png"),
+                 None if name == "side" else 2.4 if VARIANT != "loaded" else 2.7)
         pose = {"Door_FL": ("z", -50), "Door_RL": ("z", -45), "Door_FR": ("z", 50), "Door_RR": ("z", 45),
                 "Hood": ("x", 48), "Trunk": ("x", -55)}
         moved = []
         for part, (axis, deg) in pose.items():
-            o = bpy.data.objects[PREFIX + part]
+            o = bpy.data.objects.get(PREFIX + part)
+            if not o:
+                continue
             setattr(o.rotation_euler, axis, math.radians(deg))
             moved.append(o)
         view(centre + Vector((0, 0, 0.3)), -40, 32, 6.4, (1400, 900), os.path.join(OUT, f"stage{STAGE}_open.png"))
@@ -576,6 +592,10 @@ def main():
         checks += sedan_trim.build(me)
     if STAGE >= 7:
         checks += sedan_interior.build(me)
+    if STAGE >= 6 and VARIANT == "loaded":
+        checks += sedan_load.build(me)
+    if STAGE >= 6 and VARIANT == "burnt":
+        checks = sedan_burnt.finish(me, checks)
     checks = list({o.name: (o, r) for o, r in checks}.values())
     for ob, result in checks:
         print("PIECE", ob.name, "check", result, "tris", V.tris([ob]))
@@ -587,13 +607,15 @@ def main():
         clearances([ghosts] if ghosts else [o for o, _ in checks if "_Wheel_" in o.name])
     if STAGE >= 5:
         see_through()
+    if VARIANT == "burnt":
+        sedan_burnt.settle(me)
     review()
     if ghosts:
         V.remove(ghosts)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "sedan_work.blend"))
     if STAGE >= 8:
         import sedan_export                                            # changes the scene: last
-        sedan_export.run(me)
+        sedan_export.run(me, "vehicle_car_sedan_" + VARIANT)
     print("DONE stage", STAGE, OUT)
 
 

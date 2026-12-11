@@ -4,8 +4,8 @@ small_body.py, glass, lamps, trim and interior in small_trim.py.
 
 Run from the repo root:   blender -b --factory-startup -P tools/build_small.py [-- <stage> [<variant>]]
 Writes the work .blend and review renders to .superpowers/vehicle-work/small_<variant>/ (not committed). Stage 8 also
-writes the game files of vehicle_car_small_<variant> (sedan_export.py). Variants differ only in paint: a olive (default),
-b brick red.
+writes the game files of vehicle_car_small_<variant> (sedan_export.py). Variants: a olive (default), b brick red, burnt
+(the wreck, small_burnt.py, from its own sheet).
 
 Metres, Z up, +Y forward (Godot -Z), left-hand drive (driver at -X), origin on the ground at the middle of the length.
 """
@@ -26,8 +26,9 @@ import vehicle as V  # noqa: E402
 import workshop as W  # noqa: E402
 import small_body  # noqa: E402
 import small_trim  # noqa: E402
+import small_burnt  # noqa: E402
 
-PAINT = {"a": (3, 0), "b": (9, 0)}      # palette cell of each variant
+PAINT = {"a": (3, 0), "b": (9, 0), "burnt": (7, 0)}      # palette cell of each variant
 VARIANT = base.ARGS[1] if len(base.ARGS) > 1 else "a"
 ROOT = os.getcwd()
 REF = os.path.join(ROOT, ".superpowers", "vehicle-ref", "small.png" if VARIANT == "a" else f"small_{VARIANT}.png")
@@ -50,6 +51,8 @@ RIM = [(0.048, 0.162), (0.088, 0.170), (0.072, 0.142)]
 HUBCAP = [(0.070, 0.132), (0.098, 0.100), (0.106, 0.052), (0.124, 0.040), (0.126, 0.0)]
 
 CELLS = dict(base.CELLS, Paint=PAINT[VARIANT])
+if VARIANT == "burnt":
+    CELLS.update(small_burnt.CELLS)
 base.COILS, base.COIL_R = 3, 0.046
 
 
@@ -163,9 +166,12 @@ def corners():
             out.append(piece(w, f"{kind}_{side}", origin=p1))
         y = AXLE_F if front else AXLE_R
         pos, turn = (s * TRACK / 2, y, WHEEL_R), (0, 90 * s, 0)                 # lathe axis (local z) points outwards
-        w = W.Workshop(mats("Tyre", "Rim", "Hubcap"), 51)
-        for profile, mat in ((TYRE, "Tyre"), (RIM, "Rim"), (HUBCAP, "Hubcap")):
-            w.lathe(profile, mat, sides=SIDES, rot=turn, pos=pos)
+        w = W.Workshop(mats("Tyre", "Rim", "Hubcap", "Slot"), 51)
+        if VARIANT == "burnt":
+            small_burnt.wheel(types.SimpleNamespace(**globals()), w, pos, turn, s)
+        else:
+            for profile, mat in ((TYRE, "Tyre"), (RIM, "Rim"), (HUBCAP, "Hubcap")):
+                w.lathe(profile, mat, sides=SIDES, rot=turn, pos=pos)
         ob, r = piece(w, "Wheel_" + side, origin=pos)
         V.parent_keep(ob, bpy.data.objects[PREFIX + ("Knuckle_" if front else "Arm_") + side])
         out.append((ob, r))
@@ -368,6 +374,8 @@ def main():
     checks += small_body.build(me)
     checks += small_trim.build(me)
     checks = list({o.name: (o, r) for o, r in checks}.values())
+    if VARIANT == "burnt":
+        checks = small_burnt.finish(me, checks)
     checks = [(o, V.check_object(o)) for o, _ in checks]                   # joins happen after the first check
     for ob, r in checks:
         bad = {k: r[k] for k in ("open", "non_manifold", "extra") if r[k]}

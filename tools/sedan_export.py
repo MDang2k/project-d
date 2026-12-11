@@ -27,26 +27,28 @@ def select(objects, active):
 
 
 def to_palette(ob, cells, palette):
-    """Builder materials (one per part) become the shared palette material with UVs on the part's cell; glass stays."""
+    """Builder materials (one per part) become the shared palette material with UVs on the part's cell; glass and the
+    burnt car's textures stay."""
     mesh = ob.data
     names = [m.name.split(".")[0] for m in mesh.materials]
-    glass = next((m for m in mesh.materials if m.name.startswith("glass")), None)
+    own = {n: m for n, m in zip(names, mesh.materials) if n == "glass" or n.startswith("wreck_")}
     uv = mesh.uv_layers.get("UVMap") or mesh.uv_layers.new(name="UVMap")
-    is_glass = [names[f.material_index] == "glass" for f in mesh.polygons]
-    for f, clear in zip(mesh.polygons, is_glass):
-        if not clear:
-            col, row = cells[names[f.material_index]]
+    face_names = [names[f.material_index] for f in mesh.polygons]
+    for f, name in zip(mesh.polygons, face_names):
+        if name not in own:
+            col, row = cells[name]
             for i in f.loop_indices:
                 uv.data[i].uv = ((col * 16 + 8) / 256, 1 - (row * 16 + 8) / 256)
     mesh.materials.clear()
     mesh.materials.append(palette)
-    if any(is_glass):
-        mesh.materials.append(glass)
-    for f, clear in zip(mesh.polygons, is_glass):
-        f.material_index = 1 if clear else 0
+    kept = [n for n in own if n in face_names]
+    for n in kept:
+        mesh.materials.append(own[n])
+    for f, name in zip(mesh.polygons, face_names):
+        f.material_index = kept.index(name) + 1 if name in kept else 0
 
 
-def run(B, car_id=ID, moving=MOVING, root="sedan", flat=()):
+def run(B, car_id=ID, moving=MOVING, root="sedan", flat=(), parents=None):
     """Also the export of the small car (build_small.py), with its own id, moving parts and root name. Faces on the `flat` cells keep hard edges (folds in canvas)."""
     bpy.context.view_layer.update()
     scene = bpy.context.scene
@@ -85,7 +87,8 @@ def run(B, car_id=ID, moving=MOVING, root="sedan", flat=()):
             bpy.ops.object.join()
         ob = base[key]
         ob.name = ob.data.name = key
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        # the car itself keeps its origin on the ground: an instance in a map replaces the root's own offset
+        bpy.ops.object.transform_apply(location=key == root, rotation=True, scale=True)
         for f in ob.data.polygons:
             f.use_smooth = True
         ob.data.set_sharp_from_angle(angle=math.radians(30))   # pipeline spec: smooth by angle
@@ -102,6 +105,13 @@ def run(B, car_id=ID, moving=MOVING, root="sedan", flat=()):
         world = o.matrix_world.copy()
         o.parent = car
         o.matrix_parent_inverse = car.matrix_world.inverted()
+        o.matrix_world = world
+    for child, parent in (parents or {}).items():      # a part that rides on another moving part
+        o, p = base[child], base[parent]
+        bpy.context.view_layer.update()
+        world = o.matrix_world.copy()
+        o.parent = p
+        o.matrix_parent_inverse = p.matrix_world.inverted()
         o.matrix_world = world
 
     bpy.data.orphans_purge(do_recursive=True)          # drops the local reference image before the .blend is saved

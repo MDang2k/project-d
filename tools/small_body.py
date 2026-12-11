@@ -225,6 +225,8 @@ def build(B):
     for p in pieces[:2]:                    # hollowing leaves flaps reaching in from the shoulder: shave the doors flat
         V.boolean(p, cut.box((-0.555, 0.555), (-0.40, 0.90), (0.28, 0.95)), "DIFFERENCE")
         V.single_material(p, paint)
+    if B.VARIANT == "burnt":
+        B.small_burnt.burn(B, cut, body, pieces[0])
 
     fenders = []
     for s in (-1, 1):

@@ -5,7 +5,7 @@ the frame are here, the body in truck_body.py, glass, lamps, trim and interior i
 Run from the repo root:   blender -b --factory-startup -P tools/build_truck.py [-- <stage> [<variant>]]
 Writes the work .blend and review renders to .superpowers/vehicle-work/truck_<variant>/ (not committed). Stage 8 also
 writes the game files of vehicle_truck_cargo_<variant> (sedan_export.py). Variants: a closed (default), b canvas back
-rolled up and tailboard down.
+rolled up and tailboard down, burnt the wreck (truck_burnt.py), exported as _wreck.
 
 Metres, Z up, +Y forward (Godot -Z), left-hand drive (driver at -X), origin on the ground at the middle of the length.
 """
@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_small as C  # noqa: E402  (shared checks and renders)
 import truck_body  # noqa: E402
 import truck_trim  # noqa: E402
+import truck_burnt  # noqa: E402
 import vehicle as V  # noqa: E402
 import workshop as W  # noqa: E402
 
@@ -31,10 +32,14 @@ mats, piece = C.mats, C.piece
 # written over build_small's, which its shared functions read
 C.REF = os.path.join(C.ROOT, ".superpowers", "vehicle-ref", "truck.png")
 VARIANT = base.ARGS[1] if len(base.ARGS) > 1 else "a"
+if VARIANT == "burnt":
+    C.REF = C.REF.replace("truck.png", "truck_burnt.png")
 OPEN = VARIANT == "b"
 C.OUT = os.path.join(C.ROOT, ".superpowers", "vehicle-work", "truck_" + VARIANT)
 C.PREFIX, C.COLLECTION, C.PX = "TRK_", "Vehicle Truck", 93.0
 C.CELLS = dict(base.CELLS, Paint=(3, 0), Wood=(13, 1), WoodD=(7, 0), Canvas=(2, 2))
+if VARIANT == "burnt":
+    C.CELLS.update(truck_burnt.CELLS)
 AXLE_F, AXLE_M, AXLE_R = 2.42, -1.05, -2.27
 WHEEL_R, WHEEL_W, TRACK = 0.54, 0.34, 2.04
 C.AXLE_F, C.AXLE_R, C.WHEEL_R, C.WHEEL_W, C.TRACK = AXLE_F, AXLE_R, WHEEL_R, WHEEL_W, TRACK
@@ -218,6 +223,9 @@ def main():
     checks += truck_body.build(me)
     checks += truck_trim.build(me)
     checks = list({o.name: (o, r) for o, r in checks}.values())
+    burnt = VARIANT == "burnt"
+    if burnt:
+        checks = truck_burnt.finish(me, checks)
     checks = [(o, V.check_object(o)) for o, _ in checks]                  # joins happen after the first check
     for ob, r in checks:
         bad = {k: r[k] for k in ("open", "non_manifold", "extra") if r[k]}
@@ -228,13 +236,17 @@ def main():
     C.clipping(("Hood", "Axle_M", "Axle_R", "Bogie", "Platform", "Spare"), walls=walls,
                corners=["Spring_FL", "Spring_FR", "Damper_FL", "Damper_FR"] + ["Wheel_" + c for c in WHEELS])
     C.lock()
-    C.see_through(("Hood",), AREAS, top=2.4)
-    C.review(POSES[:3] if OPEN else POSES, CLOSEUPS, OVERLAYS, zoom=1.75, height=1.55)
+    C.see_through(("Hood",), AREAS[:2] if burnt else AREAS, top=2.4)         # the burnt bed has holes
+    if burnt:
+        truck_burnt.settle()
+    C.review(POSES[:3] if OPEN else POSES[:4] if burnt else POSES, CLOSEUPS, OVERLAYS, zoom=1.75, height=1.55)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(C.OUT, "truck_work.blend"))
     if base.STAGE >= 8:
         import sedan_export                                               # changes the scene: last
         me.PREFIX, me.CELLS = C.PREFIX, C.CELLS
-        sedan_export.run(me, "vehicle_truck_cargo_" + VARIANT, MOVING, "truck_cargo", flat=("Canvas",))
+        moving = tuple(n for n in MOVING if not (burnt and n == "TarpFlap"))
+        car_id = "vehicle_truck_cargo_" + ("wreck" if burnt else VARIANT)          # the props spec calls it _wreck
+        sedan_export.run(me, car_id, moving, "truck_cargo", flat=("Canvas",))
     print("DONE", C.OUT)
 
 

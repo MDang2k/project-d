@@ -2,9 +2,9 @@
 Same method as build_small.py, whose corner parts, checks and review renders it reuses with its own numbers; the body is
 in east_body.py, glass, lamps, trim and interior in east_trim.py.
 
-Run from the repo root:   blender -b --factory-startup -P tools/build_east.py [-- <stage>]
-Writes the work .blend and review renders to .superpowers/vehicle-work/east/ (not committed). Stage 8 also writes the
-game files of vehicle_car_east_a (sedan_export.py).
+Run from the repo root:   blender -b --factory-startup -P tools/build_east.py [-- <stage> [burnt]]
+Writes the work .blend and review renders to .superpowers/vehicle-work/east/ or east_burnt/ (not committed). Stage 8
+also writes the game files of vehicle_car_east_a or _burnt (sedan_export.py); burnt is the wreck (east_burnt.py).
 
 Metres, Z up, +Y forward (Godot -Z), left-hand drive (driver at -X), origin on the ground at the middle of the length.
 """
@@ -18,18 +18,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_small as C  # noqa: E402  (shared corner parts, checks and renders)
 import east_body  # noqa: E402
 import east_trim  # noqa: E402
+import east_burnt  # noqa: E402
 import vehicle as V  # noqa: E402
 import workshop as W  # noqa: E402
 
 base = C.base
 mats, piece = C.mats, C.piece
+VARIANT = base.ARGS[1] if len(base.ARGS) > 1 else "a"
+NAME = "east_burnt" if VARIANT == "burnt" else "east"
 
 # ==== numbers (metres), measured from the sheet: 3.50 long, 1.50 wide, 1.44 high =====================================
 # written over build_small's, which its shared functions read
-C.REF = os.path.join(C.ROOT, ".superpowers", "vehicle-ref", "east.png")
-C.OUT = os.path.join(C.ROOT, ".superpowers", "vehicle-work", "east")
+C.REF = os.path.join(C.ROOT, ".superpowers", "vehicle-ref", NAME + ".png")
+C.OUT = os.path.join(C.ROOT, ".superpowers", "vehicle-work", NAME)
 C.PREFIX, C.COLLECTION, C.PX = "EST_", "Vehicle Estate", 178.0
 C.CELLS = dict(base.CELLS, Paint=(8, 2))
+if VARIANT == "burnt":
+    C.CELLS.update(east_burnt.CELLS, Paint=(7, 0))
 C.AXLE_F, C.AXLE_R = AXLE_F, AXLE_R = 1.163, -0.904                     # wheelbase 2.07
 C.WHEEL_R, C.WHEEL_W, C.TRACK = WHEEL_R, WHEEL_W, TRACK = 0.272, 0.165, 1.22
 C.HUB_X = HUB_X = TRACK / 2 - WHEEL_W / 2
@@ -138,6 +143,8 @@ def main():
     checks += east_body.build(me)
     checks += east_trim.build(me)
     checks = list({o.name: (o, r) for o, r in checks}.values())
+    if VARIANT == "burnt":
+        checks = east_burnt.finish(me, checks)
     checks = [(o, V.check_object(o)) for o, _ in checks]                  # joins happen after the first check
     for ob, r in checks:
         bad = {k: r[k] for k in ("open", "non_manifold", "extra") if r[k]}
@@ -152,7 +159,7 @@ def main():
     if base.STAGE >= 8:
         import sedan_export                                               # changes the scene: last
         me.PREFIX, me.CELLS = C.PREFIX, C.CELLS
-        sedan_export.run(me, "vehicle_car_east_a", MOVING, "car_east")
+        sedan_export.run(me, "vehicle_car_east_" + VARIANT, MOVING, "car_east")
     print("DONE", C.OUT)
 
 
