@@ -327,36 +327,6 @@ Orthographic four-view reference sheet of ONE object, made for a 3D modeler. 4:3
 Object: a scavenger's tarp lean-to shelter, about 3.0 m wide, 2.5 m deep, 2.0 m tall: a patched olive-green tarp stretched over a pole frame, two forked poles at the front, a horizontal ridge pole, lashed rope guy lines to stakes, open front and sides, one side weighted down with stones. A bedroll area floor of flattened ground.
 ```
 
-### `drum_stack`
-```
-Object id: prop_common_drum_stack
-Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
-
-Orthographic four-view reference sheet of ONE object, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Layout: LEFT SIDE VIEW large at top, TOP VIEW large below it, FRONT VIEW and REAR VIEW smaller in a column on the right. Strictly orthographic: no perspective, no foreshortening, no cast shadows, no 3/4 views. All four views drawn at the SAME scale, aligned on shared centre lines and a shared thin ground line, thin dashed guide lines at key heights. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light surface wear and grime, simple readable shapes, every part that sticks out or hangs (handles, hinges, bolts, straps, legs) clearly visible in at least two views. Small caption under each view in capital letters ("LEFT SIDE VIEW", "TOP VIEW", "FRONT VIEW", "REAR VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
-
-Object: a stack of 8 steel oil drums (each 0.6 m diameter, 0.9 m tall) arranged as five standing in a row, two lying on top across them, and one standing beside, rusty red, blue and green with flaking paint, dented, ribs and bung caps visible.
-```
-
-### `pallet_stack`
-```
-Object id: prop_common_pallet_stack
-Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
-
-Orthographic four-view reference sheet of ONE object, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Layout: LEFT SIDE VIEW large at top, TOP VIEW large below it, FRONT VIEW and REAR VIEW smaller in a column on the right. Strictly orthographic: no perspective, no foreshortening, no cast shadows, no 3/4 views. All four views drawn at the SAME scale, aligned on shared centre lines and a shared thin ground line, thin dashed guide lines at key heights. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light surface wear and grime, simple readable shapes, every part that sticks out or hangs (handles, hinges, bolts, straps, legs) clearly visible in at least two views. Small caption under each view in capital letters ("LEFT SIDE VIEW", "TOP VIEW", "FRONT VIEW", "REAR VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
-
-Object: a stack of 6 wooden euro pallets (each 1.2 m x 0.8 m x 0.15 m), stacked slightly crooked, 0.9 m tall, grey weathered timber with broken slats and a few loose boards leaning at the side.
-```
-
-### `ammo_crate_stack`
-```
-Object id: prop_common_ammo_crate_stack
-Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
-
-Orthographic four-view reference sheet of ONE object, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Layout: LEFT SIDE VIEW large at top, TOP VIEW large below it, FRONT VIEW and REAR VIEW smaller in a column on the right. Strictly orthographic: no perspective, no foreshortening, no cast shadows, no 3/4 views. All four views drawn at the SAME scale, aligned on shared centre lines and a shared thin ground line, thin dashed guide lines at key heights. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light surface wear and grime, simple readable shapes, every part that sticks out or hangs (handles, hinges, bolts, straps, legs) clearly visible in at least two views. Small caption under each view in capital letters ("LEFT SIDE VIEW", "TOP VIEW", "FRONT VIEW", "REAR VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
-
-Object: a stack of 10 military ammunition crates (each 0.8 m x 0.4 m x 0.3 m) stacked in a block, olive-drab painted wooden crates with rope handles on the ends, metal corner reinforcements and hinged latch lids, stencil areas as plain blank rectangles (no text), some lids ajar. Overall 1.6 m x 0.8 m x 0.9 m.
-```
-
 ### `pipe_stack`
 ```
 Object id: prop_common_pipe_stack
@@ -516,7 +486,7 @@ Write this exact id as a title in small capital letters at the top centre of the
 
 Orthographic catalog sheet of several small separate objects, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Each item gets its own cell in a tidy grid with a small number under it (1, 2, 3...) and no other text except the object id title at the top. In each cell draw the item twice at the same scale: a SIDE VIEW and a TOP VIEW directly above or beside it, on a thin ground line. All cells use the SAME scale so relative sizes are correct. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light wear and grime, simple readable shapes. No people, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
 
-Items (6): 1) a steel oil drum standing upright, 0.6 m diameter, 0.9 m tall, ribbed; 2) the same drum tipped on its side; 3) a jerrycan 0.35 m x 0.17 m x 0.45 m with a handle, three-line pressed pattern, olive; 4) a galvanised bucket 0.3 m diameter, 0.3 m tall, bent rim, wire handle; 5) a milk can 0.35 m diameter at the base, 0.6 m tall with a narrow neck and lid, two side handles; 6) four tin cans, one crushed, 0.1 m diameter. Rusty, dented, faded paint.
+Items (4): 1) a jerrycan 0.35 m x 0.17 m x 0.45 m with a handle, three-line pressed pattern, olive; 2) a galvanised bucket 0.3 m diameter, 0.3 m tall, bent rim, wire handle; 3) a milk can 0.35 m diameter at the base, 0.6 m tall with a narrow neck and lid, two side handles; 4) four tin cans, one crushed, 0.1 m diameter. Rusty, dented, faded paint.
 ```
 
 ### `catalog_2_wood_and_sacks`
@@ -547,4 +517,34 @@ Write this exact id as a title in small capital letters at the top centre of the
 Orthographic catalog sheet of several small separate objects, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Each item gets its own cell in a tidy grid with a small number under it (1, 2, 3...) and no other text except the object id title at the top. In each cell draw the item twice at the same scale: a SIDE VIEW and a TOP VIEW directly above or beside it, on a thin ground line. All cells use the SAME scale so relative sizes are correct. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light wear and grime, simple readable shapes. No people, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
 
 Items (6): 1) a fallen road sign lying flat: a round sign 0.6 m diameter on a 2.2 m galvanised pole, pole bent, sign face blank with placeholder bars; 2) a kilometre stone 0.25 m wide, 0.2 m deep, 0.8 m tall with a rounded top and a painted red-and-white band, number as placeholder bars; 3) a small hazard sign on a stake: a 0.4 m x 0.3 m yellow board with a black triangle on a 1.0 m wooden stake; 4) a broken wooden chair with one leg snapped, 0.4 m x 0.4 m x 0.8 m; 5) a few scattered newspaper sheets, flat, curled corners, placeholder text bars; 6) a scattering of 9 red bricks, some broken, 0.22 m x 0.1 m x 0.065 m each.
+```
+
+### `catalog_5_oil_drums`
+```
+Object id: catalog_5_oil_drums
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic catalog sheet of several small separate objects, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Each item gets its own cell in a tidy grid with a small number under it (1, 2, 3...) and no other text except the object id title at the top. In each cell draw the item twice at the same scale: a SIDE VIEW and a TOP VIEW directly above or beside it, on a thin ground line. All cells use the SAME scale so relative sizes are correct. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light wear and grime, simple readable shapes. No people, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
+
+Items (10): ten separate steel oil drums, each 0.6 m diameter and 0.9 m tall, ribbed with two rolling rings, a bung cap on top, each in its own colour and wear: 1) rusty red with flaking paint; 2) faded blue; 3) olive green; 4) bare galvanised grey with rust streaks; 5) dull yellow with a black stripe; 6) black tar-stained; 7) the red drum tipped on its side; 8) the blue drum tipped on its side; 9) the green drum with its top open and empty, lid missing; 10) a dented, crushed grey drum. Every drum is clearly separate, no stacking, and all dented and weathered differently.
+```
+
+### `catalog_6_pallets`
+```
+Object id: catalog_6_pallets
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic catalog sheet of several small separate objects, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Each item gets its own cell in a tidy grid with a small number under it (1, 2, 3...) and no other text except the object id title at the top. In each cell draw the item twice at the same scale: a SIDE VIEW and a TOP VIEW directly above or beside it, on a thin ground line. All cells use the SAME scale so relative sizes are correct. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light wear and grime, simple readable shapes. No people, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
+
+Items (8): eight separate wooden pallets, each drawn lying flat in a SIDE VIEW and a TOP VIEW, weathered, no stacking: 1) a euro pallet 1.2 m x 0.8 m x 0.144 m, nine blocks, three bottom boards, grey timber; 2) a block pallet 1.2 m x 1.0 m x 0.15 m with nine square blocks and clean pale timber; 3) a plain two-way pallet 1.2 m x 1.0 m x 0.12 m with three long runners and top boards only; 4) a broken pallet with three top boards missing, one runner snapped and hanging; 5) a half pallet 0.8 m x 0.6 m x 0.14 m; 6) a pallet with dark stained, damp, mossy boards; 7) a pallet with a painted olive stencil band and the corners chipped; 8) a pallet tipped up on its long edge, leaning, shown standing. Every pallet clearly different in board count, colour and damage.
+```
+
+### `catalog_7_ammo_crates`
+```
+Object id: catalog_7_ammo_crates
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic catalog sheet of several small separate objects, made for a 3D modeler. 4:3 landscape. Plain light grey-blue background. Each item gets its own cell in a tidy grid with a small number under it (1, 2, 3...) and no other text except the object id title at the top. In each cell draw the item twice at the same scale: a SIDE VIEW and a TOP VIEW directly above or beside it, on a thin ground line. All cells use the SAME scale so relative sizes are correct. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. Flat, clean game-concept illustration: crisp dark outlines, muted weathered colours, light wear and grime, simple readable shapes. No people, no logos, no brand names, no scenery. Setting: abandoned rural Central Europe, 1960s to 1970s (former East/West Germany), long neglected.
+
+Items (8): eight separate military ammunition containers, no stacking, olive-drab, grey-green or tan paint, stencil areas as plain blank rectangles (no text), worn paint and scuffs: 1) a wooden rifle ammunition crate 0.5 m x 0.3 m x 0.2 m with rope handles on the ends and a hinged lid; 2) a larger wooden crate 0.8 m x 0.4 m x 0.3 m with metal corner reinforcements, latch lid ajar; 3) a steel ammunition can 0.3 m x 0.15 m x 0.2 m with a folding handle and a latch lid; 4) a long wooden crate for mortar shells 1.0 m x 0.3 m x 0.25 m with two rope handles; 5) a small grenade box 0.35 m x 0.25 m x 0.2 m with a hinged lid and a wire catch; 6) a crate with the lid off, empty, the lid lying beside it; 7) a tall artillery shell crate 0.4 m x 0.4 m x 0.8 m with a lifting rope; 8) a broken crate with split slats and one end collapsed.
 ```

@@ -23,7 +23,8 @@ OUT = ROOT / ".superpowers" / "vehicle-ref" / "props-gen"
 OWN = ROOT / ".superpowers" / "vehicle-ref" / "props"
 TOOL = Path.home() / ".claude" / "tools" / "gemini_image.py"
 CATALOG_IDS = {1: "catalog_1_metal_containers", 2: "catalog_2_wood_and_sacks", 3: "catalog_3_luggage_and_bedding",
-               4: "catalog_4_roadside_and_ruin"}
+               4: "catalog_4_roadside_and_ruin", 5: "catalog_5_oil_drums",
+               6: "catalog_6_pallets", 7: "catalog_7_ammo_crates"}
 
 
 def blocks(text):

@@ -179,20 +179,9 @@ Object: a broken horse cart, about 3.0 m long, 1.5 m wide, 1.4 m tall: a two-whe
 Object: a scavenger's tarp lean-to shelter, about 3.0 m wide, 2.5 m deep, 2.0 m tall: a patched olive-green tarp stretched over a pole frame, two forked poles at the front, a horizontal ridge pole, lashed rope guy lines to stakes, open front and sides, one side weighted down with stones. A bedroll area floor of flattened ground.
 ```
 
-### `drum_stack`: oil drums stacked
-```
-Object: a stack of 8 steel oil drums (each 0.6 m diameter, 0.9 m tall) arranged as five standing in a row, two lying on top across them, and one standing beside, rusty red, blue and green with flaking paint, dented, ribs and bung caps visible.
-```
+(`drum_stack` was replaced by single drums in different colours, so they can be placed around: see Catalog 5.)
 
-### `pallet_stack`: pallet stack
-```
-Object: a stack of 6 wooden euro pallets (each 1.2 m x 0.8 m x 0.15 m), stacked slightly crooked, 0.9 m tall, grey weathered timber with broken slats and a few loose boards leaning at the side.
-```
-
-### `ammo_crate_stack`: military ammunition crates stacked
-```
-Object: a stack of 10 military ammunition crates (each 0.8 m x 0.4 m x 0.3 m) stacked in a block, olive-drab painted wooden crates with rope handles on the ends, metal corner reinforcements and hinged latch lids, stencil areas as plain blank rectangles (no text), some lids ajar. Overall 1.6 m x 0.8 m x 0.9 m.
-```
+(`pallet_stack` and `ammo_crate_stack` were replaced by single items in several types, so they can be placed around: see Catalog 6 (pallets) and Catalog 7 (ammo crates).)
 
 ### `pipe_stack`: concrete drainage pipe sections stacked
 ```
@@ -270,9 +259,9 @@ Object: a cooking pot hanging on a tripod over a cold fire spot, 1.4 m tall: thr
 
 For each: paste the catalog block, then the line below.
 
-### Catalog 1: metal containers (`drum`, `jerrycan`, `bucket`, `milk_can`, `tin_cans`)
+### Catalog 1: metal containers (`jerrycan`, `bucket`, `milk_can`, `tin_cans`)
 ```
-Items (6): 1) a steel oil drum standing upright, 0.6 m diameter, 0.9 m tall, ribbed; 2) the same drum tipped on its side; 3) a jerrycan 0.35 m x 0.17 m x 0.45 m with a handle, three-line pressed pattern, olive; 4) a galvanised bucket 0.3 m diameter, 0.3 m tall, bent rim, wire handle; 5) a milk can 0.35 m diameter at the base, 0.6 m tall with a narrow neck and lid, two side handles; 6) four tin cans, one crushed, 0.1 m diameter. Rusty, dented, faded paint.
+Items (4): 1) a jerrycan 0.35 m x 0.17 m x 0.45 m with a handle, three-line pressed pattern, olive; 2) a galvanised bucket 0.3 m diameter, 0.3 m tall, bent rim, wire handle; 3) a milk can 0.35 m diameter at the base, 0.6 m tall with a narrow neck and lid, two side handles; 4) four tin cans, one crushed, 0.1 m diameter. Rusty, dented, faded paint.
 ```
 
 ### Catalog 2: wood and sacks (`crate`, `sacks`, `firewood`, `planks`, `sawhorse`)
@@ -292,6 +281,21 @@ Items (6): 1) a fallen road sign lying flat: a round sign 0.6 m diameter on a 2.
 
 ---
 
+### Catalog 5: oil drums in different colours (`drum_red`, `drum_blue`, `drum_green`, `drum_grey`, `drum_yellow`, `drum_black`)
+```
+Items (10): ten separate steel oil drums, each 0.6 m diameter and 0.9 m tall, ribbed with two rolling rings, a bung cap on top, each in its own colour and wear: 1) rusty red with flaking paint; 2) faded blue; 3) olive green; 4) bare galvanised grey with rust streaks; 5) dull yellow with a black stripe; 6) black tar-stained; 7) the red drum tipped on its side; 8) the blue drum tipped on its side; 9) the green drum with its top open and empty, lid missing; 10) a dented, crushed grey drum. Every drum is clearly separate, no stacking, and all dented and weathered differently.
+```
+
+### Catalog 6: pallets of different types (`pallet_euro`, `pallet_block`, `pallet_plain`, `pallet_broken`, `pallet_half`, `pallet_tilted`)
+```
+Items (8): eight separate wooden pallets, each drawn lying flat in a SIDE VIEW and a TOP VIEW, weathered, no stacking: 1) a euro pallet 1.2 m x 0.8 m x 0.144 m, nine blocks, three bottom boards, grey timber; 2) a block pallet 1.2 m x 1.0 m x 0.15 m with nine square blocks and clean pale timber; 3) a plain two-way pallet 1.2 m x 1.0 m x 0.12 m with three long runners and top boards only; 4) a broken pallet with three top boards missing, one runner snapped and hanging; 5) a half pallet 0.8 m x 0.6 m x 0.14 m; 6) a pallet with dark stained, damp, mossy boards; 7) a pallet with a painted olive stencil band and the corners chipped; 8) a pallet tipped up on its long edge, leaning, shown standing. Every pallet clearly different in board count, colour and damage.
+```
+
+### Catalog 7: ammunition crates of different types (`ammo_crate_rifle`, `ammo_crate_long`, `ammo_can`, `ammo_crate_shell`, `ammo_crate_grenade`, `ammo_crate_open`, `ammo_crate_broken`)
+```
+Items (8): eight separate military ammunition containers, no stacking, olive-drab, grey-green or tan paint, stencil areas as plain blank rectangles (no text), worn paint and scuffs: 1) a wooden rifle ammunition crate 0.5 m x 0.3 m x 0.2 m with rope handles on the ends and a hinged lid; 2) a larger wooden crate 0.8 m x 0.4 m x 0.3 m with metal corner reinforcements, latch lid ajar; 3) a steel ammunition can 0.3 m x 0.15 m x 0.2 m with a folding handle and a latch lid; 4) a long wooden crate for mortar shells 1.0 m x 0.3 m x 0.25 m with two rope handles; 5) a small grenade box 0.35 m x 0.25 m x 0.2 m with a hinged lid and a wire catch; 6) a crate with the lid off, empty, the lid lying beside it; 7) a tall artillery shell crate 0.4 m x 0.4 m x 0.8 m with a lifting rope; 8) a broken crate with split slats and one end collapsed.
+```
+
 # Counts
 
-35 big-prop sheets (9 rural, 11 road and village, 5 aftermath, 10 camp and supply), 7 single small props, 4 catalog sheets covering the other 22 small items, plus the variant lines. Tell me which sheet you generated and I run the modelling workflow for it (`/blender-object-bundle:vehicle-modeling` approach adapted to props, one prop at a time).
+35 big-prop sheets (9 rural, 11 road and village, 5 aftermath, 10 camp and supply), 7 single small props, 7 catalog sheets covering the other small items (the drums, pallets and ammo crates are catalogs 5, 6 and 7: one prop per type, no stacks), plus the variant lines. Tell me which sheet you generated and I run the modelling workflow for it (`/blender-object-bundle:vehicle-modeling` approach adapted to props, one prop at a time).

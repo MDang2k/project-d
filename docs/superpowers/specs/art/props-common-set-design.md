@@ -109,9 +109,8 @@ Status: approved design, not implemented. Decisions from the brainstorm of 2026-
 | `trunks_felled` | felled trunks on the ground | object | box | — | 150-400 |
 | `hay_round` | round hay bale | object | box | single, `_stack` | 100-300 |
 | `hay_square` | square hay bales | crateStack | box | single, `_stack` | 50-200 |
-| `drum_stack` | oil drums stacked | crateStack | box | — | 300-700 |
-| `pallet_stack` | pallet stack | crateStack | box | — | 100-300 |
-| `ammo_crate_stack` | military ammunition crates stacked | crateStack | box | — | 200-600 |
+| `pallet_euro`, `pallet_block`, `pallet_plain`, `pallet_broken`, `pallet_half`, `pallet_tilted` | single pallets in different types (designer, 2026-12-13: replace `pallet_stack`; place several, stacked by the map where wanted) | object | box | — | 50-200 |
+| `ammo_crate_rifle`, `_long`, `ammo_can`, `ammo_crate_shell`, `_grenade`, `_open`, `_broken` | single ammunition containers in different types (designer, 2026-12-13: replace `ammo_crate_stack`) | object | box | — | 50-200 |
 | `pipe_stack` | concrete drainage pipe sections, stacked | object | box | — | 300-700 |
 | `pipe_crawl` | one concrete pipe section you can crawl through (section 4) | object | model | — | 200-500 |
 | `crate_para` | air-dropped supply crate with its parachute | object | box | — | 300-700 |
@@ -139,7 +138,7 @@ Ids `prop_common_<name>`; budget 50-300 triangles each unless noted.
 
 | Id | What |
 |---|---|
-| `drum` | loose oil drum (`_up`, `_tipped`) |
+| `drum` | loose oil drum in separate colours (`drum_red`, `_blue`, `_green`, `_grey`, `_yellow`, `_black`; designer, 2026-12-13: replaces `drum_stack` so drums can be placed around; tipped over by rotating it in the map, plus an open-top and a crushed one) |
 | `jerrycan` | jerrycan |
 | `crate` | wooden crate (`_closed`, `_broken`) |
 | `bucket` | bucket |
