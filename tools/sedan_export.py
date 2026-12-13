@@ -27,11 +27,11 @@ def select(objects, active):
 
 
 def to_palette(ob, cells, palette):
-    """Builder materials (one per part) become the shared palette material with UVs on the part's cell; glass and the
-    burnt car's textures stay."""
+    """Builder materials (one per part) become the shared palette material with UVs on the part's cell; glass and
+    textured materials (burnt wrecks, tyres) stay."""
     mesh = ob.data
     names = [m.name.split(".")[0] for m in mesh.materials]
-    own = {n: m for n, m in zip(names, mesh.materials) if n == "glass" or n.startswith("wreck_")}
+    own = {n: m for n, m in zip(names, mesh.materials) if n == "glass" or n.startswith(("wreck_", "tex_"))}
     uv = mesh.uv_layers.get("UVMap") or mesh.uv_layers.new(name="UVMap")
     face_names = [names[f.material_index] for f in mesh.polygons]
     for f, name in zip(mesh.polygons, face_names):
@@ -106,8 +106,8 @@ def run(B, car_id=ID, moving=MOVING, root="sedan", flat=(), parents=None):
         o.parent = car
         o.matrix_parent_inverse = car.matrix_world.inverted()
         o.matrix_world = world
-    for child, parent in (parents or {}).items():      # a part that rides on another moving part
-        o, p = base[child], base[parent]
+    for child, parent in (parents or {}).items():      # a part (or marker) that rides on another moving part
+        o, p = base.get(child) or next(m for m in markers if m.name == child), base[parent]
         bpy.context.view_layer.update()
         world = o.matrix_world.copy()
         o.parent = p

@@ -36,6 +36,8 @@ RISE = {"wreck_rust": (0.25, -0.20, 0.45, -0.40, 0.55, 0.70), "wreck_metal": (0.
 SKINS["wreck_wood"] = ((112, 80, 58), (((140, 102, 70), 0.25, 9), ((78, 58, 46), 0.30, 7), ((44, 39, 36), 0.24, 11),
                                        ((94, 88, 82), 0.10, 15), ((150, 106, 70), 0.06, 23)))
 RISE["wreck_wood"] = (0.20, -0.20, -0.45, 0.35, 0.30)
+ROUGH = {}                               # skin name: how much of the all-over bumpiness it keeps (1 = burnt metal)
+STREAKS = {}                             # skin name: colour of the runs down it (vertical on upright faces)
 SKIN_OF = {"Paint": "wreck_rust", "Rim": "wreck_rust", "Hubcap": "wreck_rust", "Chrome": "wreck_metal"}
 
 
@@ -195,9 +197,14 @@ def skin(name, folder):
         a = np.clip(past / 0.16 + 0.5, 0, 1)[..., None] * 0.9
         rgb = rgb * (1 - a) + np.array(colour) * a
         height += rise * np.clip(past / 0.05 + 0.5, 0, 1)                   # crisper edge than the colour
+    if name in STREAKS:                                                     # one profile across, faded in patches
+        runs = tile_noise(rng, 64)[0]
+        a = np.clip((runs - np.quantile(runs, 0.80)) / 0.12, 0, 1)[None, :, None]
+        a = a * np.clip((tile_noise(rng, 6) - 0.36) / 0.22, 0, 1)[..., None] * 0.72
+        rgb = rgb * (1 - a) + np.array(STREAKS[name]) * a
     grain = tile_noise(rng, SIZE // 3) - 0.5
     rgb += grain[..., None] * 22
-    height += grain * 0.25 + (tile_noise(rng, SIZE // 8) - 0.5) * 0.30
+    height += (grain * 0.25 + (tile_noise(rng, SIZE // 8) - 0.5) * 0.30) * ROUGH.get(name, 1.0)
     dx, dy = ((np.roll(height, -1, k) - np.roll(height, 1, k)) / 2 * RELIEF for k in (1, 0))     # rows go up: +Y normals
     normal = np.dstack((-dx, -dy, np.ones_like(dx)))
     normal /= np.linalg.norm(normal, axis=2)[..., None]
