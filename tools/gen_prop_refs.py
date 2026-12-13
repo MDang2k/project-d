@@ -48,9 +48,9 @@ def blocks(text):
 
 
 def label(pid):
-    """The id line at the top of every prompt, so the sheet is easy to tell apart and the modeler can read the name."""
+    """The id line at the top of every prompt: the model also prints it as the title of the sheet, so the sheet can be told apart and read."""
     name = pid if pid.startswith("catalog_") else "prop_common_" + pid
-    return f"Object id: {name} (a filing label only: do not write it anywhere in the image).\n\n"
+    return f"Object id: {name}\nWrite this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.\n\n"
 
 
 def jobs():
