@@ -35,6 +35,32 @@ SKINS = {
     "tex_wood_grey": ((156, 150, 124), (
         ((170, 162, 134), 0.30, 2, 60, 0.30), ((94, 88, 68), 0.22, 3, 46, -0.45), ((104, 118, 86), 0.08, 3, 5, 0.0),
         ((70, 62, 46), 0.04, 6, 20, -0.70))),
+    "tex_paint_yellow": ((214, 172, 56), (
+        ((234, 200, 92), 0.30, 3, 3, 0.25), ((178, 120, 54), 0.08, 6, 10, -0.50), ((198, 152, 60), 0.12, 4, 4, -0.20))),
+    "tex_paint_cream": ((214, 208, 184), (
+        ((230, 226, 206), 0.30, 3, 3, 0.25), ((176, 120, 84), 0.06, 6, 8, -0.50), ((190, 184, 160), 0.14, 4, 4, -0.15))),
+    "tex_paint_darkgreen": ((62, 92, 68), (
+        ((78, 108, 82), 0.30, 3, 3, 0.20), ((50, 72, 54), 0.20, 4, 4, -0.20), ((126, 84, 56), 0.04, 6, 6, -0.50))),
+    "tex_iron_green": ((60, 72, 58), (
+        ((140, 86, 50), 0.22, 4, 5, -0.55), ((84, 100, 78), 0.18, 3, 3, 0.2), ((38, 44, 36), 0.14, 3, 4, -0.2))),
+    "tex_paint_flaked": ((74, 104, 70), (
+        ((160, 150, 122), 0.30, 3, 14, -0.45), ((98, 126, 90), 0.22, 4, 6, 0.20), ((56, 76, 54), 0.12, 4, 8, -0.20),
+        ((130, 90, 60), 0.04, 6, 10, -0.50))),
+    "tex_rust_red": ((150, 72, 52), (
+        ((184, 100, 60), 0.28, 6, 6, 0.2), ((110, 62, 44), 0.20, 6, 10, -0.45), ((200, 180, 150), 0.05, 8, 8, 0.0),
+        ((60, 44, 38), 0.05, 8, 8, -0.7))),
+    "tex_door_sage": ((178, 202, 176), (
+        ((200, 216, 194), 0.28, 5, 5, 0.25), ((158, 148, 120), 0.08, 8, 12, -0.6), ((120, 132, 108), 0.05, 8, 8, -0.3))),
+    "tex_door_sage_p": ((116, 146, 120), (
+        ((138, 166, 140), 0.30, 5, 5, 0.2), ((92, 84, 64), 0.06, 8, 10, -0.5))),
+    "tex_door_cream_p": ((172, 162, 134), (
+        ((190, 180, 152), 0.30, 5, 5, 0.2), ((120, 90, 62), 0.06, 8, 10, -0.5))),
+    "tex_wood_warm": ((152, 106, 66), (
+        ((174, 128, 84), 0.30, 2, 50, 0.30), ((108, 72, 44), 0.22, 3, 40, -0.45), ((84, 56, 36), 0.05, 6, 20, -0.70))),
+    "tex_plaster": ((218, 210, 190), (
+        ((232, 226, 208), 0.30, 3, 3, 0.25), ((176, 164, 140), 0.12, 4, 6, -0.4), ((140, 128, 108), 0.03, 6, 6, -0.6))),
+    "tex_brick": ((150, 80, 58), ()),          # drawn by bricks(): courses of bricks with pale mortar
+    "tex_wallpaper": ((206, 196, 134), ()),    # drawn by wallpaper(): an olive diamond lattice on cream
     "tex_poster": ((196, 186, 160), ()),       # drawn by posters(): torn paper patches in muted colours
     "tex_stone": ((138, 132, 120), ()),        # drawn by stones(): rounded stones with dark gaps and moss
     "tex_wood": ((120, 96, 68), (
@@ -69,6 +95,34 @@ def stones(rng, cells=64, aspect=1.7):
     rgb = rgb * (1 - moss[..., None] * 0.75) + np.array((106, 124, 74)) * moss[..., None] * 0.75
     height = np.clip(edge / 0.03, 0, 1) * 0.9 + (noise(rng, 9, 9) - 0.5) * 0.25 - gap * 0.3
     return rgb, height * 2.0
+
+
+def bricks(rng):
+    """Courses of bricks, 4 to the metre across and 16 courses to the metre, with pale mortar lines recessed. Returns (rgb, height)."""
+    rgb = np.ones((SIZE, SIZE, 3)) * np.array((196, 186, 166))
+    height = np.zeros((SIZE, SIZE))
+    tint = np.array([(156, 78, 56), (170, 92, 62), (138, 68, 50), (178, 108, 74), (126, 70, 56), (148, 84, 60)])
+    bw, bh = 64, 16
+    for row in range(SIZE // bh):
+        off = bw // 2 if row % 2 else 0
+        for k in range(-1, SIZE // bw + 1):
+            x0, y0 = k * bw + off, row * bh
+            col = tint[rng.integers(0, len(tint))] * rng.uniform(.9, 1.08)
+            xs = np.arange(x0 + 2, x0 + bw - 1) % SIZE
+            ys = np.arange(y0 + 2, y0 + bh - 1)
+            rgb[np.ix_(ys, xs)] = col
+            height[np.ix_(ys, xs)] = 1.0
+    return rgb, height * 1.2
+
+
+def wallpaper(rng):
+    """An olive diamond lattice with ochre rings on cream (period 64 px). Returns (rgb, height)."""
+    gx, gy = np.meshgrid(np.arange(SIZE), np.arange(SIZE))
+    d = np.abs(gx % 64 - 32) + np.abs(gy % 64 - 32)
+    rgb = np.ones((SIZE, SIZE, 3)) * np.array((214, 204, 148))
+    rgb[d < 20] = (128, 138, 84)
+    rgb[(d >= 26) & (d < 30)] = (196, 150, 74)
+    return rgb, np.zeros((SIZE, SIZE))
 
 
 def posters(rng, count=24):
@@ -151,6 +205,10 @@ def skin(name, folder):
         rgb, height = stones(rng)
     if name == "tex_poster":
         rgb, height = posters(rng)
+    if name == "tex_brick":
+        rgb, height = bricks(rng)
+    if name == "tex_wallpaper":
+        rgb, height = wallpaper(rng)
     for colour, share, cu, cv, rise in stains:
         n = sum(w * noise(rng, cu * k, cv * k) for k, w in ((1, 1.0), (2, 0.5), (4, 0.22)))
         past = n - np.quantile(n, 1 - share)
