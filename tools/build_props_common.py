@@ -301,7 +301,8 @@ def finish(out_id, folder, hero=(1, -1.25, .65)):
     bpy.context.view_layer.update()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src_dir, out_id + ".blend"), relative_remap=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir, out_id + ".glb"), export_format="GLB", export_apply=True,
-                              export_extras=True, export_cameras=False, export_lights=False)
+                              export_extras=True, export_cameras=False, export_lights=False,
+                              export_vertex_color="ACTIVE")   # only meshes with a colour attribute (kit_vcol) carry COLOR_0
     tris, lo, hi = stats()
     for o in bpy.data.objects:
         if o.name.endswith("-colonly"):
