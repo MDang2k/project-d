@@ -129,7 +129,7 @@ building("signal_box", 278, 70, 7, 8, doors="W")
 # village ruins
 for n, (x, y, w, d) in enumerate([(158, 350, 14, 10), (190, 336, 13, 10), (206, 326, 13, 10), (222, 346, 13, 10), (196, 360, 14, 10)], 1):
     building(f"house_{n}", x, y, w, d, doors="N")
-building("church", 240, 330, 10, 16, 2, 4.0, doors="N")
+building("church", 240, 330, 10, 20, 2, 4.0, doors="N")
 
 # ------------------------------------------------------------------ props
 for i in range(5):
@@ -256,7 +256,7 @@ for i, (x, y) in enumerate([(232, 128), (255, 182), (238, 224), (244, 272)]):
     mk(f"ai_soviet_{i}", "aiSpawn", x, y, preset="soviet_pmc", patrolRadius=14, side="east")
 for i, (x, y) in enumerate([(80, 90), (112, 352), (200, 350)]):
     mk(f"ai_bandit_{i}", "aiSpawn", x, y, preset="bandit", patrolRadius=18)
-for i, (x, y) in enumerate([(45, 95), (80, 62), (118, 328), (205, 338), (246, 350), (70, 222), (252, 224), (290, 120)]):
+for i, (x, y) in enumerate([(45, 95), (80, 62), (118, 328), (205, 338), (246, 354), (70, 222), (252, 224), (290, 120)]):
     mk(f"ai_looter_{i}", "aiSpawn", x, y, preset="looter", patrolRadius=12, rollGroup="looters", rollMin=4, rollMax=6)
 # waves
 mk("wave_patrol_west", "waveSpawn", 60, 140, wave="patrol", atMin=8, preset="allied_pmc", count=3, side="west")

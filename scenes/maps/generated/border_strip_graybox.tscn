@@ -974,16 +974,16 @@ size = Vector3(1.2, 1.8, 0.3)
 size = Vector3(6.5, 4, 0.3)
 
 [sub_resource type="BoxShape3D" id="shape_290"]
-size = Vector3(0.3, 4, 16)
+size = Vector3(0.3, 4, 20)
 
 [sub_resource type="BoxShape3D" id="shape_291"]
-size = Vector3(0.3, 4, 4.8)
+size = Vector3(0.3, 4, 6)
 
 [sub_resource type="BoxShape3D" id="shape_292"]
 size = Vector3(0.3, 1.8, 1.2)
 
 [sub_resource type="BoxShape3D" id="shape_293"]
-size = Vector3(0.3, 4, 10)
+size = Vector3(0.3, 4, 12.8)
 
 [sub_resource type="BoxShape3D" id="shape_294"]
 size = Vector3(0.25, 0.2, 1.6)
@@ -1055,16 +1055,16 @@ size = Vector3(1.2, 1.8, 0.3)
 size = Vector3(4.1, 4, 0.3)
 
 [sub_resource type="BoxShape3D" id="shape_317"]
-size = Vector3(0.3, 4, 7.4)
+size = Vector3(0.3, 4, 9.4)
 
 [sub_resource type="BoxShape3D" id="shape_318"]
 size = Vector3(0.3, 1.8, 1.2)
 
 [sub_resource type="BoxShape3D" id="shape_319"]
-size = Vector3(10, 0.2, 13.4)
+size = Vector3(10, 0.2, 17.4)
 
 [sub_resource type="BoxShape3D" id="shape_320"]
-size = Vector3(10, 0.3, 16)
+size = Vector3(10, 0.3, 20)
 
 [sub_resource type="BoxShape3D" id="shape_321"]
 size = Vector3(4.5, 1.6, 2)
@@ -2285,11 +2285,11 @@ size = Vector3(6.5, 4, 0.3)
 
 [sub_resource type="BoxMesh" id="mesh_290"]
 material = SubResource("mat_wall")
-size = Vector3(0.3, 4, 16)
+size = Vector3(0.3, 4, 20)
 
 [sub_resource type="BoxMesh" id="mesh_291"]
 material = SubResource("mat_wall")
-size = Vector3(0.3, 4, 4.8)
+size = Vector3(0.3, 4, 6)
 
 [sub_resource type="BoxMesh" id="mesh_292"]
 material = SubResource("mat_wall")
@@ -2297,7 +2297,7 @@ size = Vector3(0.3, 1.8, 1.2)
 
 [sub_resource type="BoxMesh" id="mesh_293"]
 material = SubResource("mat_wall")
-size = Vector3(0.3, 4, 10)
+size = Vector3(0.3, 4, 12.8)
 
 [sub_resource type="BoxMesh" id="mesh_294"]
 material = SubResource("mat_stair")
@@ -2393,7 +2393,7 @@ size = Vector3(4.1, 4, 0.3)
 
 [sub_resource type="BoxMesh" id="mesh_317"]
 material = SubResource("mat_wall")
-size = Vector3(0.3, 4, 7.4)
+size = Vector3(0.3, 4, 9.4)
 
 [sub_resource type="BoxMesh" id="mesh_318"]
 material = SubResource("mat_wall")
@@ -2401,11 +2401,11 @@ size = Vector3(0.3, 1.8, 1.2)
 
 [sub_resource type="BoxMesh" id="mesh_319"]
 material = SubResource("mat_slab")
-size = Vector3(10, 0.2, 13.4)
+size = Vector3(10, 0.2, 17.4)
 
 [sub_resource type="BoxMesh" id="mesh_320"]
 material = SubResource("mat_roof")
-size = Vector3(10, 0.3, 16)
+size = Vector3(10, 0.3, 20)
 
 [sub_resource type="BoxMesh" id="mesh_321"]
 material = SubResource("mat_vehicle")
@@ -8979,7 +8979,7 @@ shape = SubResource("shape_285")
 mesh = SubResource("mesh_285")
 
 [node name="church_f0_S_0" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.15, 2, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.15, 2, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_S_0"]
 shape = SubResource("shape_287")
@@ -8988,7 +8988,7 @@ shape = SubResource("shape_287")
 mesh = SubResource("mesh_287")
 
 [node name="church_f0_S_1" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.6, 0.5, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.6, 0.5, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_S_1"]
 shape = SubResource("shape_16")
@@ -8997,7 +8997,7 @@ shape = SubResource("shape_16")
 mesh = SubResource("mesh_16")
 
 [node name="church_f0_S_2" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.6, 3.1, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.6, 3.1, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_S_2"]
 shape = SubResource("shape_288")
@@ -9006,7 +9006,7 @@ shape = SubResource("shape_288")
 mesh = SubResource("mesh_288")
 
 [node name="church_f0_S_3" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.45, 2, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.45, 2, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_S_3"]
 shape = SubResource("shape_289")
@@ -9015,7 +9015,7 @@ shape = SubResource("shape_289")
 mesh = SubResource("mesh_289")
 
 [node name="church_f0_W_0" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 2, 138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 2, 140)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_W_0"]
 shape = SubResource("shape_290")
@@ -9024,7 +9024,7 @@ shape = SubResource("shape_290")
 mesh = SubResource("mesh_290")
 
 [node name="church_f0_E_0" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 2, 132.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 2, 133)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_E_0"]
 shape = SubResource("shape_291")
@@ -9033,7 +9033,7 @@ shape = SubResource("shape_291")
 mesh = SubResource("mesh_291")
 
 [node name="church_f0_E_1" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 0.5, 135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 0.5, 136.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_E_1"]
 shape = SubResource("shape_256")
@@ -9042,7 +9042,7 @@ shape = SubResource("shape_256")
 mesh = SubResource("mesh_256")
 
 [node name="church_f0_E_2" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 3.1, 135.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 3.1, 136.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_E_2"]
 shape = SubResource("shape_292")
@@ -9051,7 +9051,7 @@ shape = SubResource("shape_292")
 mesh = SubResource("mesh_292")
 
 [node name="church_f0_E_3" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 2, 141)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 2, 143.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f0_E_3"]
 shape = SubResource("shape_293")
@@ -9276,7 +9276,7 @@ shape = SubResource("shape_316")
 mesh = SubResource("mesh_316")
 
 [node name="church_f1_S_0" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.35, 6, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.35, 6, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_S_0"]
 shape = SubResource("shape_314")
@@ -9285,7 +9285,7 @@ shape = SubResource("shape_314")
 mesh = SubResource("mesh_314")
 
 [node name="church_f1_S_1" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 4.5, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 4.5, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_S_1"]
 shape = SubResource("shape_16")
@@ -9294,7 +9294,7 @@ shape = SubResource("shape_16")
 mesh = SubResource("mesh_16")
 
 [node name="church_f1_S_2" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 7.1, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 7.1, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_S_2"]
 shape = SubResource("shape_315")
@@ -9303,7 +9303,7 @@ shape = SubResource("shape_315")
 mesh = SubResource("mesh_315")
 
 [node name="church_f1_S_3" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.65, 6, 145.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.65, 6, 149.85)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_S_3"]
 shape = SubResource("shape_316")
@@ -9312,7 +9312,7 @@ shape = SubResource("shape_316")
 mesh = SubResource("mesh_316")
 
 [node name="church_f1_W_0" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 6, 133.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 6, 134.7)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_W_0"]
 shape = SubResource("shape_317")
@@ -9321,7 +9321,7 @@ shape = SubResource("shape_317")
 mesh = SubResource("mesh_317")
 
 [node name="church_f1_W_1" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 4.5, 138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 4.5, 140)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_W_1"]
 shape = SubResource("shape_256")
@@ -9330,7 +9330,7 @@ shape = SubResource("shape_256")
 mesh = SubResource("mesh_256")
 
 [node name="church_f1_W_2" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 7.1, 138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 7.1, 140)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_W_2"]
 shape = SubResource("shape_318")
@@ -9339,7 +9339,7 @@ shape = SubResource("shape_318")
 mesh = SubResource("mesh_318")
 
 [node name="church_f1_W_3" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 6, 142.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.15, 6, 145.3)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_W_3"]
 shape = SubResource("shape_317")
@@ -9348,7 +9348,7 @@ shape = SubResource("shape_317")
 mesh = SubResource("mesh_317")
 
 [node name="church_f1_E_0" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 6, 133.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 6, 134.7)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_E_0"]
 shape = SubResource("shape_317")
@@ -9357,7 +9357,7 @@ shape = SubResource("shape_317")
 mesh = SubResource("mesh_317")
 
 [node name="church_f1_E_1" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 4.5, 138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 4.5, 140)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_E_1"]
 shape = SubResource("shape_256")
@@ -9366,7 +9366,7 @@ shape = SubResource("shape_256")
 mesh = SubResource("mesh_256")
 
 [node name="church_f1_E_2" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 7.1, 138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 7.1, 140)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_E_2"]
 shape = SubResource("shape_318")
@@ -9375,7 +9375,7 @@ shape = SubResource("shape_318")
 mesh = SubResource("mesh_318")
 
 [node name="church_f1_E_3" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 6, 142.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.85, 6, 145.3)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_f1_E_3"]
 shape = SubResource("shape_317")
@@ -9393,7 +9393,7 @@ shape = SubResource("shape_219")
 mesh = SubResource("mesh_219")
 
 [node name="church_slab1_1" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 3.9, 139.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 3.9, 141.3)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_slab1_1"]
 shape = SubResource("shape_319")
@@ -9420,7 +9420,7 @@ shape = SubResource("shape_221")
 mesh = SubResource("mesh_221")
 
 [node name="church_roof" type="StaticBody3D" parent="Geometry/Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 8.15, 138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 8.15, 140)
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/Buildings/church_roof"]
 shape = SubResource("shape_320")
@@ -11150,7 +11150,7 @@ metadata/rollMax = "6"
 metadata/rollMin = "4"
 
 [node name="ai_looter_4" type="Marker3D" parent="AiSpawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 150)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 154)
 script = ExtResource("ai")
 PresetId = "looter"
 RollGroup = "looters"
