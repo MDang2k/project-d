@@ -172,3 +172,18 @@ quick_use_4={
 [physics]
 
 3d/physics_engine="Jolt Physics"
+
+[shader_globals]
+
+wind_direction={
+"type": "vec3",
+"value": Vector3(1, 0, 0.3)
+}
+wind_strength={
+"type": "float",
+"value": 0.3
+}
+wind_speed={
+"type": "float",
+"value": 1.0
+}
