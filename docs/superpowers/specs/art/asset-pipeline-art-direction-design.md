@@ -114,8 +114,9 @@ Markers are Blender **empties** with exact names; they export as nodes and the g
 5. Slice armor and gear: flak vests T1/T2, prototype vest T4, steel helmets T1/T2, light and field rigs, satchel, field pack, secure pouch.
 6. Loot containers (crate, locker, weapons crate) and the most common slice items (meds, food, ammo boxes, banknotes).
 7. The props common set (`docs/superpowers/specs/art/props-common-set-design.md`), designer's request 2026-12-02.
-8. Map 1 kit (reuses the common set's drums, crates, truck and wrecks): fence and gate, watchtower, barracks module, checkpoint booth, bunker portal, sandbags, crates, barrels, truck, crashed vehicle.
-9. Ewigstein shard and the two canisters.
+8. Terrain, ground and vegetation (`docs/superpowers/specs/maps/terrain-vegetation-design.md`), designer's request 2026-12-18: the plant models and 24 tileable ground textures (1024 px, albedo with height and normal with roughness: a texture exception like the sign texture).
+9. Map 1 kit (reuses the common set's drums, crates, truck and wrecks): fence and gate, watchtower, barracks module, checkpoint booth, bunker portal, sandbags, crates, barrels, truck, crashed vehicle.
+10. Ewigstein shard and the two canisters.
 
 Everything else follows the catalog Phase column: `Slice` rows before `Post-slice`, `Late` last.
 

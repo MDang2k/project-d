@@ -11,7 +11,7 @@ A forested hill country with a radio and radar station on the summit. It is the 
 ## 1. Size and pacing
 
 - About 360 x 360 m **(tune)**, medium class, 30-minute raids.
-- First map built on terrain height: a central hill over a stream valley, ridges along the north and east edges, a quarry cut into the east slope. The layout generator needs heightfield or terrain-block support for this map (raid map standard, terrain cuts and mounds).
+- First map built on terrain height: a central hill over a stream valley, ridges along the north and east edges, a quarry cut into the east slope. The layout generator needs heightfield or terrain-block support for this map (raid map standard, terrain cuts and mounds). Heights come from the Terrain3D terrain (`docs/superpowers/specs/maps/terrain-vegetation-design.md`); placing layout objects on sculpted ground is built with this map.
 
 | Phase | Time | Map job |
 |---|---|---|
