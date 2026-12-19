@@ -1,0 +1,534 @@
+"""The second tree method of tools/build_trees.py: trunk and limbs are ONE closed mesh, the crown is made of bent branch cards.
+
+- Bark: a single vertex extruded into a skeleton, Skin modifier with a radius per vertex (the trunk's measured on the reference
+  sheet: "profile"), Subdivision, Decimate, all applied.
+- Atlas (style "branch" in build_trees.ATLASES): 4 pictures of a small branch (stem, twigs, leaves) in a 2 x 2 atlas. "kinds": a
+  "fan" spreads up and out, a "hang" is a bundle of long thin twigs, an "arch" is a branch bending over with twigs hanging from it.
+- Crown: groups of 3 or 4 cards along the limbs. A card is a grid cut around its picture's outline and bent; its stem starts on the
+  limb. Hang cards leave the limb outwards and bend over until they hang (seen from outside); arch cards stand upright and point
+  outwards (seen from the side, where a hang card is edge-on). Every LOD uses the same cards (LOD 2 every third, bigger), so switching does not show.
+
+A tree uses this method when its build_trees.TREES entry has a "profile". Only build_trees.py calls in here.
+"""
+import bpy, bmesh, math, os, random
+import numpy as np
+from mathutils import Vector, Matrix
+import build_trees as BT
+
+# ---------------------------------------------------------------- the branch pictures
+
+CELL, GRID = 1024, 2
+LEAF, LEAF_WIDTH = 0.078, 0.70  # leaf length in cell widths; width as a share of it
+# half outline of a birch leaf, stalk to tip: wide low down, toothed, drawn-out tip
+HALF_LEAF = [(0.0, 0.0), (.30, .06), (.46, .20), (.43, .26), (.47, .34), (.37, .44), (.39, .52), (.27, .62), (.27, .69), (.13, .82), (0.0, 1.0)]
+
+
+def leaf(bm, col, p, up, tilt, L, colour, shade):
+    """Folded along the midrib, with a lighter rib. up: direction in the card; tilt: out-of-card turn."""
+    f = Vector((0, -1, 0)); up = up.normalized(); side = up.cross(f).normalized()
+    R = Matrix.Rotation(tilt[0], 3, up) @ Matrix.Rotation(tilt[1], 3, side)
+    side, up, n = R @ side, R @ up, R @ f
+    pt = lambda x, y: p + side * (x * L * LEAF_WIDTH) + up * (y * L) + n * (abs(x) * .22 * L - y * y * .12 * L)
+    for s, k in ((1, 1.06), (-1, .90)):
+        vs = [bm.verts.new(pt(s * x, y)) for x, y in HALF_LEAF]
+        fc = bm.faces.new(vs if s > 0 else vs[::-1])
+        for lp in fc.loops:
+            lp[col] = (*[min(1, c * shade * k) for c in colour], 1)
+    rib = [bm.verts.new(pt(x, y) + n * .004) for x, y in ((-.025, -.16), (.025, -.16), (.012, .9), (-.012, .9))]
+    fc = bm.faces.new(rib)
+    for lp in fc.loops:
+        lp[col] = (*[min(1, c * shade + .10) for c in colour], 1)
+
+
+def curve(p, ang, L, bend, rng, n=9):
+    pts = [p.copy()]
+    for _ in range(n):
+        ang += bend / n + rng.uniform(-.06, .06)
+        pts.append(pts[-1] + Vector((math.sin(ang), 0, math.cos(ang))) * (L / n))
+    return pts
+
+
+def at(pts, t):
+    f = t * (len(pts) - 1); i = min(int(f), len(pts) - 2)
+    return pts[i].lerp(pts[i + 1], f - i), (pts[i + 1] - pts[i]).normalized()
+
+
+def spray(atlas, variant, season):
+    """One branch, flat in the XZ plane: x -0.5..0.5, z 0..1, starting at the middle of the bottom edge.
+    Autumn has the summer leaves in other colours, with some fallen: the normal map and the card outlines fit both."""
+    spec = BT.ATLASES[atlas]
+    rng, fall = random.Random(BT.stable(atlas) * 31 + variant), random.Random(BT.stable(atlas + "_autumn") + variant)
+    autumn = season == "autumn"
+    bm = bmesh.new(); col = bm.loops.layers.color.new("Col")  # byte colours: sRGB hex goes in as is
+    pal = [BT.vcol(h) for h in spec["summer"]]
+    pal_autumn = [BT.vcol(h) for h in spec.get("autumn") or spec["summer"]]
+    dark, young = BT.vcol(spec["twig"]), BT.vcol(spec["twig_young"])
+    kind = spec["kinds"][variant]
+    hanging = kind != "fan"
+    lean = (-.10, .12, .02, -.04)[variant]; bend = (.35, -.40, .10, -.15)[variant]
+    main = curve(Vector((0, 0, 0)), lean, .94 if hanging else (.84, .84, .88, .80)[variant], bend, rng, 14)
+    twigs = [(main, .0105, .0035, .30)]  # points, radius at both ends, where the leaves start
+    n_side = (9, 8, 10, 9)[variant]
+    if kind == "arch":  # starts at the left edge, see ORIGIN
+        main = curve(Vector((ORIGIN["arch"][0] - .5, 0, ORIGIN["arch"][1])), .45, 1.08, 2.3, rng, 16)
+        twigs = [(main, .0095, .0028, .12)]
+        for k in range(12):
+            q, e = at(main, .16 + .82 * k / 11)
+            ang, pts = math.atan2(e.x, e.z) + rng.uniform(-.1, .5), [q.copy()]
+            for _ in range(max(3, round((q.z - .03) * rng.uniform(.35, 1.0) / .05))):
+                ang += (math.pi - ang) * .42 + rng.uniform(-.09, .09)  # turns down fast, then hangs
+                pts.append(pts[-1] + Vector((math.sin(ang), 0, math.cos(ang))) * .05)
+            twigs.append((pts, .0040, .0017, .06))
+        for k in range(9):  # short ones on top, so the branch carries a body of leaves
+            q, e = at(main, .12 + .74 * k / 8)
+            twigs.append((curve(q, math.atan2(e.x, e.z) - rng.uniform(.4, .9), rng.uniform(.10, .19), .5, rng, 5), .0036, .002, .1))
+    if kind == "hang":  # long thin twigs that leave the stem early and run along it, each to its own length
+        twigs = [(main, .0075, .0022, .10)]
+        for k in range(11):
+            t = .03 + .56 * k / 10
+            p, d = at(main, t)
+            sgn = 1 if (k + variant) % 2 else -1
+            a0 = math.atan2(d.x, d.z) + sgn * rng.uniform(.35, .75)
+            twigs.append((curve(p, a0, (.97 - p.z) * rng.uniform(.55, .98), -sgn * rng.uniform(.35, .75), rng), .0042, .0018, .08))
+    for k in range(0 if hanging else n_side):
+        t = .16 + .74 * (k + rng.uniform(-.2, .2)) / (n_side - 1)
+        p, d = at(main, min(.97, max(.08, t)))
+        sgn = 1 if (k + variant) % 2 else -1
+        a0 = math.atan2(d.x, d.z) + sgn * rng.uniform(.75, 1.0)
+        L = (.50 * math.sin(math.pi * min(1, .30 + .62 * t)) ** .8 + .02) * rng.uniform(.85, 1.1)
+        pts = curve(p, a0, L, -sgn * rng.uniform(.1, .6), rng)
+        twigs.append((pts, .0062, .0026, .12))
+        for j in range(2 if L > .26 else 1):
+            q, e = at(pts, rng.uniform(.3, .5) + .25 * j)
+            s2 = 1 if j % 2 else -1
+            sub = curve(q, math.atan2(e.x, e.z) + s2 * rng.uniform(.6, .9), L * rng.uniform(.32, .48), -s2 * .3, rng, 6)
+            twigs.append((sub, .004, .0022, .10))
+    inside = lambda p, m=0: abs(p.x) < .485 - m and .02 < p.z < .985 - m
+    spots = []
+    for ti, (pts, r0, r1, start) in enumerate(twigs):
+        pts = [p for p in pts if inside(p, .07) or p.z <= .02 or (kind == "arch" and ti == 0)]  # room for the tip leaf
+        if len(pts) < 2:
+            continue
+        radii = [r0 + (r1 - r0) * i / (len(pts) - 1) for i in range(len(pts))]
+        BT.tube(bm, pts, radii, 6, col, dark if ti == 0 else [(a + b) / 2 for a, b in zip(dark, young)], cap=False)
+        length = sum((b - a).length for a, b in zip(pts, pts[1:]))
+        n = max(2, int(length * (1 - start) / (.026 if hanging else .030)))
+        for i in range(n + 1):  # alternate leaves, one at the tip
+            t = start + (1 - start) * i / n
+            q, e = at(pts, min(t, .999))
+            sgn = 1 if i % 2 else -1
+            if hanging and t > .55 and rng.random() < .35:  # thinner towards the tips
+                continue
+            a = math.atan2(e.x, e.z) + (0 if i == n else sgn * (rng.uniform(.3, .8) if hanging else rng.uniform(.55, 1.15)))
+            spots.append((q, a, t))
+    for q, a, t in spots:
+        up = Vector((math.sin(a), 0, math.cos(a)))
+        L = LEAF * rng.uniform(.78, 1.15) * (.85 if t > .9 else 1)
+        p = q + up * L * .16
+        if not (inside(p) and inside(p + up * L)):
+            continue
+        back = rng.random() < .42  # a darker layer behind the twigs gives the picture depth
+        p.y = rng.uniform(.02, .06) if back else rng.uniform(-.06, -.015)
+        pick = rng.choice(range(len(pal)))
+        odd = rng.random() < .02
+        base = pal_autumn[pick % len(pal_autumn)] if autumn else BT.vcol(spec["odd_leaf"]) if odd else pal[pick]
+        out = min(1, (abs(q.x) * 1.5 + q.z) / 1.3)
+        tilt = (rng.gauss(0, .42), rng.gauss(0, .30))
+        shade = (.66 if back else .92) + .16 * out + rng.uniform(-.05, .05)
+        if autumn and fall.random() > spec["autumn_keep"]:
+            continue
+        leaf(bm, col, p, up, tilt, L, base, shade)
+    ob = BT.link(bpy.data.objects.new(f"spray{variant}", BT.mesh_from_bm(f"spray{variant}", bm)))
+    ob.location = (0, 0, -.5)
+    return ob
+
+
+def make_branch_atlas(atlas):
+    """<atlas>_{summer,autumn}_albedo.png and <atlas>_normal.png."""
+    BT.setup_render(CELL)
+    bpy.context.scene.cycles.samples = 32
+    A = CELL * GRID
+    for season in ["summer"] + (["autumn"] if BT.ATLASES[atlas].get("autumn") else []):
+        alb = np.zeros((A, A, 4), np.float32); nrm = np.ones((A, A, 4), np.float32); nrm[..., :3] = (.5, .5, 1)
+        for v in range(GRID * GRID):
+            ob = spray(atlas, v, season)
+            x0, y0 = (v % GRID) * CELL, (GRID - 1 - v // GRID) * CELL
+            for pas in ([False, True] if season == "summer" else [False]):
+                ob.data.materials.clear(); ob.data.materials.append(BT.emission_mat("n" if pas else "c", normal=pas))
+                path = os.path.join(BT.TMP, f"{atlas}_{season}_{v}_{'n' if pas else 'c'}.png")
+                BT.render_cell(ob, "front", 1.0, path, pas)
+                px = BT.load_px(path)
+                if pas:
+                    m = px[..., 3:4]
+                    px = np.concatenate([px[..., :3] * m + np.array([.5, .5, 1]) * (1 - m), np.ones_like(m)], axis=2)
+                else:
+                    m = px[..., 3] > .5
+                    px[~m, :3] = px[m][:, :3].mean(axis=0) * .9  # no dark fringes when the texture is filtered
+                (nrm if pas else alb)[y0:y0 + CELL, x0:x0 + CELL] = px
+            bpy.data.objects.remove(ob, do_unlink=True)
+        BT.save_px(alb, os.path.join(BT.TEX, f"{atlas}_{season}_albedo.png"))
+        if season == "summer":
+            BT.save_px(nrm, os.path.join(BT.TEX, f"{atlas}_normal.png"))
+
+
+# ---------------------------------------------------------------- card outlines
+
+# per LOD: grid cells per side, every how many cards one stays, card size, triangle limit of the whole tree (vegetation spec s6)
+LODS = [(6, 1, 1.0, 15000), (2, 1, 1.0, 2500), (1, 3, 1.55, 600)]
+BEND, CUP, RIPPLE = .75, .55, .022  # radians over the length; across; small waves (share of the size)
+HANG_BEND, HANG_CUP = 1.55, .5  # hang cards: from level to nearly straight down
+ORIGIN = {"fan": (.5, 0), "hang": (.5, 0), "arch": (.06, .59)}  # where the stem starts in the picture
+M = 128  # cells per side of the coarse distance map
+
+
+def outlines(atlas):
+    """{grid size: [(points, quads) per picture]}: flat grids over the pictures, empty cells dropped, the border pulled in to the leaves."""
+    px = BT.load_px(os.path.join(BT.TEX, f"{atlas}_summer_albedo.png"))[..., 3] > .5
+    A = px.shape[0] // 2
+    masks = [px[(1 - v // 2) * A:(2 - v // 2) * A, (v % 2) * A:(v % 2 + 1) * A] for v in range(4)]
+    dists = []  # distance to the nearest leaf pixel, in cell widths
+    for m in masks:
+        ys, xs = np.nonzero(m.reshape(M, A // M, M, A // M).any(axis=(1, 3)))
+        d = np.empty((M, M), np.float32)
+        for y in range(M):
+            d[y] = np.sqrt(((ys[None] - y) ** 2 + (xs[None] - np.arange(M)[:, None]) ** 2).min(axis=1))
+        dists.append(d / M)
+    return {n: [outline(masks[v], dists[v], n) for v in range(4)] for n, *_ in LODS}
+
+
+def outline(mask, dist_map, n):
+    h = mask.shape[0] / n
+    pts = {(i, j): Vector((i / n, j / n)) for i in range(n + 1) for j in range(n + 1)}
+    quads = [((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)) for j in range(n) for i in range(n)
+             if mask[int(j * h):int((j + 1) * h), int(i * h):int((i + 1) * h)].mean() > .004]
+    count, rim, near = {}, {}, {}
+    for q in quads:
+        for a, b in zip(q, q[1:] + q[:1]):
+            count[frozenset((a, b))] = count.get(frozenset((a, b)), 0) + 1
+    for e, c in count.items():
+        a, b = e
+        near.setdefault(a, set()).add(b); near.setdefault(b, set()).add(a)
+        if c == 1:
+            rim.setdefault(a, set()).add(b); rim.setdefault(b, set()).add(a)
+    dist = lambda p: dist_map[min(M - 1, max(0, int(p.y * M))), min(M - 1, max(0, int(p.x * M)))]
+    start = {k: p.copy() for k, p in pts.items()}
+    for _ in range(14):
+        for k, nb in rim.items():
+            p = pts[k].lerp(sum((pts[o] for o in near[k]), Vector((0, 0))) / len(near[k]), .12)
+            if (p - start[k]).length > .48 / n * (1 if n > 4 else .8):
+                continue
+            if all(dist(p.lerp(pts[o], t / 8)) > .010 for o in nb for t in range(9)):
+                pts[k] = p
+    return {k: pts[k] for k in {k for q in quads for k in q}}, quads
+
+
+# ---------------------------------------------------------------- the tree
+
+LIMB_SHARE, LIMB_TIP = 0.42, 0.018  # limb root radius as a share of the trunk there; tip radius in metres
+SINK = 0.25  # the foot goes this deep into the ground
+BARK_TRIS = 1450  # LOD 0; in the other LODs the bark gets what the leaves leave of the limit
+SITE_GAP = 1.35  # metres between card groups along a limb
+LOWEST_LEAF = 2.9  # metres: cards shrink to end above this, so one can walk and see under the crown (trees are placed down to 0.85 size)
+CROWN_OVER = 1.6  # metres the leaves stand over the trunk's tip, for the wind's height share
+
+
+def tris(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def segs(b):
+    out, acc = [], 0
+    for a, c in zip(b.pts, b.pts[1:]):
+        out.append((a, c, acc, (c - a).length)); acc += (c - a).length
+    return out, acc
+
+
+def arc(p, az, el0, el1, L, n, rng):
+    """n points from p: leaves at elevation el0 and arches over to el1 (degrees)."""
+    pts = [p.copy()]
+    for i in range(n):
+        e = math.radians(el0 + (el1 - el0) * (i / max(1, n - 1)) ** 1.3 + rng.uniform(-5, 5)); az += rng.uniform(-.12, .12)
+        pts.append(pts[-1] + Vector((math.cos(az) * math.cos(e), math.sin(az) * math.cos(e), math.sin(e))) * (L / n))
+    return pts
+
+
+def check_one_piece(o):
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    seen, parts = set(), 0
+    for v in bm.verts:
+        if v in seen:
+            continue
+        parts += 1; stack = [v]; seen.add(v)
+        while stack:
+            for e in stack.pop().link_edges:
+                for w in e.verts:
+                    if w not in seen:
+                        seen.add(w); stack.append(w)
+    bad = sum(not e.is_manifold for e in bm.edges)
+    bm.free()
+    assert (parts, bad) == (1, 0), f"{o.name}: bark in {parts} pieces, {bad} non-manifold edges"
+
+
+def apply_modifiers(o):
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    o.modifiers.clear(); o.data = me
+
+
+class CardTree:
+    def __init__(self, tree):
+        self.tree = tree
+        self.thick = tree.get("thickness", 1.0)
+        self.profile = [(s, r * self.thick) for s, r in tree["profile"]]
+        self.trunk = BT.skeleton(dict(tree, limbs=0))[0]
+        self.top = self.trunk.pts[-1].z
+        self.limbs = self.plan()  # [(height on the trunk, limb, [(limb point it leaves from, fork)])]
+        self.all = [self.trunk] + [b for _, l, f in self.limbs for b in [l] + [x for _, x in f]]
+
+    def radius(self, z):
+        s = z / self.top
+        for (a, ra), (b, rb) in zip(self.profile, self.profile[1:]):
+            if s <= b:
+                return ra + (rb - ra) * max(0, s - a) / (b - a)
+        return self.profile[-1][1]
+
+    def on_trunk(self, z):
+        for a, b in zip(self.trunk.pts, self.trunk.pts[1:]):
+            if z <= b.z:
+                return a.lerp(b, (z - a.z) / (b.z - a.z))
+        return self.trunk.pts[-1].copy()
+
+    def plan(self):
+        t, out = self.tree, []
+        rng = random.Random(t["seed"])
+        (short, more), (el0, el1) = t["limb_len"], t["limb_arc"]
+        for k in range(t["limbs"]):
+            x = k / (t["limbs"] - 1)
+            z = self.top * (t["crown_base"] + .67 * x ** .78)
+            R = self.radius(z) / self.thick; r0 = max(.02, R * LIMB_SHARE)  # full size: paths do not move with the thickness
+            az = k * 2.39996 + rng.uniform(-.25, .25)
+            L = (more * (1 - x) ** .55 + short) * (.78 if k == 0 else 1) * rng.uniform(.92, 1.08)
+            pts = arc(self.on_trunk(z), az, el0, el1, L, 5 if L > 2.6 else 4, rng)
+            # first ring clear of the trunk's corners (skin rings are square: corners reach 1.41 R)
+            e = math.radians(40)
+            d = Vector((math.cos(az) * math.cos(e), math.sin(az) * math.cos(e), math.sin(e)))
+            pts.insert(1, pts[0] + d * ((R * 1.3 + r0 * .6) / math.cos(e)))
+            if (pts[2] - pts[1]).length < .3:
+                del pts[2]
+            m = len(pts) - 1; r0 *= self.thick
+            limb = BT.Branch(pts, [r0] + [r0 + (LIMB_TIP - r0) * ((i - 1) / (m - 1)) ** .8 for i in range(1, m + 1)], 1)
+            forks = []
+            for j, i in enumerate((2, 3) if m >= 5 else (2,)):
+                if i >= m:
+                    continue
+                sgn = 1 if (j + k) % 2 else -1
+                fp = arc(pts[i], az + sgn * rng.uniform(.6, .95), el0 + 1, el1 - 2, L * (.5 - .12 * j), 3, rng)
+                fr = limb.radii[i] * .72
+                forks.append((i, BT.Branch(fp, [fr, fr * .8, fr * .5, .012], 2)))
+            out.append((z, limb, forks))
+        return out
+
+    # ---- bark
+
+    def skeleton_mesh(self):
+        """Every vertex after the first comes from an extrude, so the result is one connected wire."""
+        me = bpy.data.meshes.new("Skeleton"); bm = bmesh.new()
+        skin = bm.verts.layers.skin.verify()
+
+        def extrude(v, co, r):
+            n = bmesh.ops.extrude_vert_indiv(bm, verts=[v])["verts"][0]
+            n.co = co; n[skin].radius = (r, r)
+            return n
+
+        v = bm.verts.new((0, 0, -SINK)); v[skin].radius = (self.profile[0][1] * 1.05,) * 2
+        joints, zs = [], [z for z, _, _ in self.limbs]
+        stops = [(x * self.top, None) for x in (0, .016, .047, .094, .14, .21)]
+        for i, z in enumerate(zs):  # a trunk ring between every two joints, or the joints pinch
+            # the ring above must clear the limb's first ring, or the joint swallows it and the trunk pinches
+            limb = self.limbs[i][1]
+            above = limb.pts[1].z + limb.radii[1] * .8 + self.radius(z) * .2
+            if i + 1 < len(zs):
+                above = min(above, zs[i + 1] - self.radius(zs[i + 1]) * .7 - .06)
+            stops += [(z - self.radius(z) * .7, None), (z, i), (above, None)]
+            assert above < self.top
+        for z, i in stops + [(self.top, None)]:
+            v = extrude(v, self.on_trunk(z), self.radius(z))
+            if i is None:
+                continue
+            _, limb, forks = self.limbs[i]
+            nodes = [v]; joints.append(v)
+            for q, r in zip(limb.pts[1:], limb.radii[1:]):
+                nodes.append(extrude(nodes[-1], q, r))
+            for start, f in forks:
+                w = nodes[start]
+                for q, r in zip(f.pts[1:], f.radii[1:]):
+                    w = extrude(w, q, r)
+        # A joint vertex gets no ring of its own; its radius only tells Skin how finely to split the edges around it.
+        # A big one stops the split: an extra ring inside the trunk would cut the limb loose.
+        # Trunk joints only: two joints in a row (the forks) would get a ring of that size between them.
+        for w in joints:
+            w[skin].radius = (max(e.calc_length() for e in w.link_edges) * 1.05,) * 2
+        bm.to_mesh(me); bm.free()
+        me.skin_vertices[0].data[0].use_root = True  # set here: the flag does not survive the extrudes
+        return me
+
+    def build_bark(self):
+        """Trunk and limbs as one closed mesh of about BARK_TRIS triangles."""
+        wire = self.skeleton_mesh()
+        o = ratio = None
+        for _ in range(2):  # first without Decimate, to count
+            if o:
+                bpy.data.objects.remove(o)
+            o = BT.link(bpy.data.objects.new("Bark", wire.copy()))  # a new object: one whose mesh was swapped decimates into holes
+            m = o.modifiers.new("Skin", "SKIN"); m.branch_smoothing = .2; m.use_smooth_shade = True
+            s = o.modifiers.new("Subdivision", "SUBSURF"); s.levels = s.render_levels = 1
+            if ratio:
+                d = o.modifiers.new("Decimate", "DECIMATE"); d.use_collapse_triangulate = True; d.ratio = ratio
+            apply_modifiers(o); check_one_piece(o)
+            ratio = BARK_TRIS / tris(o)
+        self.uv_map(o.data)
+        o.data.materials.clear(); o.data.materials.append(BT.bark_material(self.tree))
+        for p in o.data.polygons:
+            p.use_smooth = True; p.material_index = 0
+        return o
+
+    def lighter_bark(self, bark, target, whole):
+        o = bark.copy(); o.data = bark.data.copy(); BT.link(o)
+        if target < tris(o):
+            m = o.modifiers.new("Decimate", "DECIMATE"); m.use_collapse_triangulate = True; m.ratio = target / tris(o)
+            apply_modifiers(o)
+        if whole:
+            check_one_piece(o)
+        return o
+
+    def uv_map(self, me):
+        """The bark layout of build_trees.build_trunk. Birch: trunk v = height share, limbs v 0.3-0.9; tiling barks: metres. u once around."""
+        lines = [segs(b) for b in self.all]
+        axes = [(b.pts[-1] - b.pts[0]).normalized() for b in self.all]
+        birch, tile = self.tree["bark"] == "birch", BT.BARKS[self.tree["bark"]].get("tile", 2.0)
+
+        def locate(p, bi):
+            """(distance to the branch axis, length share, radial vector, the point on the axis)"""
+            best = None
+            for a, c, acc, L in lines[bi][0]:
+                t = min(1, max(0, (p - a).dot(c - a) / (L * L)))
+                q = a.lerp(c, t); dist = (p - q).length
+                if best is None or dist < best[0]:
+                    best = (dist, (acc + t * L) / lines[bi][1], p - q, q)
+            return best
+
+        uv = me.uv_layers.new(name="UVMap")
+        for f in me.polygons:
+            c, pick = f.center, None
+            for bi, b in enumerate(self.all):
+                dist, s, _, q = locate(c, bi)
+                score = dist / (self.radius(q.z) if bi == 0 else b.radii[0] * (1 - s) + b.radii[-1] * s)
+                if pick is None or score < pick[0]:
+                    pick = (score, bi)
+            bi = pick[1]; ax = axes[bi]
+            ref = Vector((1, 0, 0)) if bi == 0 else Vector((0, 0, 1))
+            e1 = (ref - ax * ref.dot(ax)).normalized(); e2 = ax.cross(e1)
+            ang = lambda p: (math.atan2(p.dot(e2), p.dot(e1)) / (2 * math.pi)) % 1
+            u0 = ang(locate(c, bi)[2])
+            for li in f.loop_indices:
+                p = me.vertices[me.loops[li].vertex_index].co
+                _, s, rad, _ = locate(p, bi)
+                u = ang(rad) if rad.length > 1e-4 else u0
+                u += round(u0 - u)  # no jump across the seam
+                v = s * lines[bi][1] / tile if not birch else min(1, max(0, p.z / self.top)) if bi == 0 else .3 + .6 * s
+                uv.data[li].uv = (u, v)
+
+    # ---- crown
+
+    def sites(self):
+        """Card groups: (point, branch direction, card size, at the tip?)"""
+        out = []
+        for _, limb, forks in self.limbs:
+            size = min(2.7, max(1.95, segs(limb)[1] * .58))
+            for b, t0 in [(limb, .42)] + [(f, .55) for _, f in forks]:
+                k = max(1, round(segs(b)[1] * (1 - t0) / SITE_GAP))
+                for i in range(k + 1 if b is limb else k):
+                    t = t0 + (1 - t0) * (i / k if b is limb else (i + 1) / k)
+                    p, d = BT.interp(b.pts, min(.985, t))
+                    if all((p - q[0]).length > SITE_GAP * .62 for q in out):
+                        out.append((p, d, size * (1 if b is limb else .88), t > .95))
+        for s in (.80, .87, .93, .985):
+            out.append((self.on_trunk(self.top * s), Vector((0, 0, 1)), 2.1, s > .9))
+        return out
+
+    def build_crown(self, cards, n, keep, grow, mat):
+        """keep: every how many cards one stays (the random draws stay in step, so kept cards sit where LOD 0 has them)."""
+        rng = random.Random(self.tree["crown_seed"])
+        kinds = BT.ATLASES[self.tree["atlas"]]["kinds"]; of = {k: [v for v in range(4) if kinds[v] == k] for k in ORIGIN}
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); wind = bm.loops.layers.uv.new("Wind"); normals = []
+        groups = self.sites(); mid = sum((g[0] for g in groups), Vector()) / len(groups); drawn = 0
+        for gi, (p, d, size, tip) in enumerate(groups):
+            count = 3 + (gi % 2); base = rng.uniform(0, 2 * math.pi); gc = p + d * size * .45
+            axis = self.on_trunk(min(self.top, max(0, gc.z))); out = gc - axis; out.z = (gc.z - mid.z) * .35
+            out = (out.normalized() if out.length > .2 else Vector((0, 0, 1))) * .75 + Vector((0, 0, .3))
+            phase = rng.random(); leader = gi >= len(groups) - 4  # the groups on the trunk's top, see sites()
+            for k in range(count):
+                pitch = math.radians(rng.uniform(10, 26) if leader else rng.uniform(22, 42) if tip else rng.uniform(42, 66))
+                U = BT.rotate_out(d, pitch, base + k * 2 * math.pi / count + rng.uniform(-.3, .3))
+                if U.z < -.35:
+                    U.z = -.35; U.normalize()
+                ref = Vector((0, 0, 1)) if abs(U.z) < .9 else Vector((1, 0, 0))
+                N = (ref - U * ref.dot(U)).normalized()
+                # planes turned apart: the group shows from every side
+                N = Matrix.Rotation(math.radians(k * 180 / count + rng.uniform(-18, 18) - 60), 3, U) @ N
+                if N.z < 0:
+                    N = -N
+                L = size * rng.uniform(.88, 1.1); v = rng.choice(of["fan"]); mir = rng.random() < .5
+                bend, cup, ph = BEND * rng.uniform(.6, 1.2), CUP * rng.uniform(.6, 1.3), rng.uniform(0, 6.28)
+                drawn += 1; L *= grow
+                side = p - self.on_trunk(min(self.top, max(0, p.z)))
+                az = gi * 2.39996 if leader else math.atan2(side.y, side.x)
+                turn, el = rng.uniform(-.9, .9), rng.uniform(-.1, .45)
+                if of["arch"] and (k == count - 1 or (leader and k == count - 2)):
+                    az += k * 2.2 if leader else turn * .8
+                    U, N = Vector((0, 0, 1)), Vector((math.sin(az), -math.cos(az), 0))  # U x N is the way out
+                    v, mir, bend = rng.choice(of["arch"]), False, .25
+                    L *= rng.uniform(.8, 1.15)
+                elif k == count - 2 and of["hang"] and not leader:
+                    az += turn
+                    U = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+                    N = Vector((-math.cos(az) * math.sin(el), -math.sin(az) * math.sin(el), math.cos(el)))
+                    v = rng.choice(of["hang"]); bend = HANG_BEND * rng.uniform(.9, 1.15); cup = HANG_CUP * rng.uniform(.6, 1.3)
+                    L *= 1.05
+                X = U.cross(N).normalized()
+                if drawn % keep:
+                    continue
+                (ox, oy), (pts, quads), made = ORIGIN[kinds[v]], cards[n][v], {}
+                for key, q in pts.items():
+                    x, y = (q.x - ox) * (-1 if mir else 1), q.y - oy; th = bend * y
+                    f, drop = math.sin(th) / bend, (1 - math.cos(th)) / bend  # along a circle that falls away from N
+                    off = -drop - cup * x * x + RIPPLE * (math.sin(x * 9 + ph) + math.sin(y * 8 + ph * 1.7)) * min(1, abs(y) * 3)
+                    made[key] = X * x + U * f + N * off
+                L = min(L, (p.z - LOWEST_LEAF) / max(1e-3, -min(v.z for v in made.values())))
+                assert L > .3, f"a card at {p.z:.1f} m has no room to hang"
+                for key, rel in made.items():
+                    co = p + rel * L
+                    made[key] = bm.verts.new(co); normals.append(((co - gc) / size + out * .8).normalized())
+                faces = [bm.faces.new([made[c] for c in q]) for q in quads]
+                for f, q in zip(faces, quads):
+                    for lp, c in zip(f.loops, q):
+                        lp[uv].uv = ((v % 2 + pts[c].x) / 2, (1 - v // 2 + pts[c].y) / 2)
+                        lp[wind].uv = (phase, min(1, max(0, lp.vert.co.z / (self.top + CROWN_OVER))))
+                    f.normal_update(); f.smooth = True
+                if sum(f.normal.dot(f.calc_center_median() - mid) for f in faces) < 0:
+                    for f in faces:
+                        f.normal_flip()
+        me = BT.mesh_from_bm("Crown", bm); me.normals_split_custom_set_from_vertices(normals)
+        me.materials.append(mat)
+        return bpy.data.objects.new("Crown", me)
+
+    def build_lods(self, name, mat, coll):
+        """[<name>_LOD0..LOD2], one mesh each, inside their triangle limits."""
+        bark, cards, out = self.build_bark(), outlines(self.tree["atlas"]), []
+        for i, (n, keep, grow, limit) in enumerate(LODS):
+            crown = self.build_crown(cards, n, keep, grow, mat)
+            b = self.lighter_bark(bark, limit - 10 - tris(crown), whole=i < 2)
+            bpy.context.scene.collection.objects.unlink(b)  # join links it into coll
+            out.append(BT.join([b, crown], f"{name}_LOD{i}", coll))
+            assert tris(out[-1]) <= limit, f"{name}_LOD{i}: {tris(out[-1])} triangles"
+        bpy.data.objects.remove(bark)
+        return out

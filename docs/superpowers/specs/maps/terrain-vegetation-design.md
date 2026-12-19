@@ -175,7 +175,8 @@ All rules are pure logic (`GroundRules`, xUnit), fed by a ground lookup that the
 
 - Terrain3D: the `lightweight` shader variant is the default (no graphics settings exist yet; a settings menu may offer the full shader later) **(verify the look)**; textures 1024 px **(tune)**, BC-compressed with mipmaps; world background none.
 - Plant draw calls: about 10 for painted plant layers, one per instancer mesh LOD per visible cell; target under 200 extra draw calls at the busiest viewpoint, measured with the `--perf` probe before and after **(tune)**.
-- Trees 1,000-2,500 triangles at LOD 0, bushes 200-800, painted plant clumps 8-60 **(tune)**.
+- Trees, triangles by distance **(tune)**: LOD 0 up to 15,000, only within 15 m of the camera (designer: bent 6x6 branch cards); LOD 1 up to 2,500 to 35 m, built from the same cards as LOD 0 so the switch does not show; LOD 2 up to 600 to 70 m; then the impostor. LOD 0 casts no shadow itself, LOD 1 casts it. Bushes 200-800, painted plant clumps 8-60 **(tune)**. Trees without bent cards keep 1,000-2,500 at LOD 0.
+- Measured in `scenes/maps/tree_range.tscn` (1,600 birches, RTX 4060 Laptop, 1080p): LOD 0 within 10, 15 or 25 m costs no measurable GPU time. Leaf overdraw and sun shadows are the cost of a wood, not triangles. Still to be measured on the GTX 1060 class target.
 
 ## 7. The model and texture list (designer: Claude's picks)
 

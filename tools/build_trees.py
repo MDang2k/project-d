@@ -1,6 +1,7 @@
 """Builds the deciduous trees of the terrain and vegetation spec (docs/superpowers/specs/maps/terrain-vegetation-design.md s7)
 the same way the beech and Scots pine were made: a detailed leaf clump is rendered to a 3 x 3 leaf atlas (3 clump variants
 in columns; front, side and top views in rows), and the game tree is a low-poly trunk plus one 3-plane star card per clump.
+Trees with a "profile" (birch_01) use the newer method of tools/tree_cards.py instead: one closed bark mesh and bent branch cards.
 
 Run headless from the repo root:
   blender -b --factory-startup -P tools/build_trees.py -- birch_01 [more ids | all] [--no-atlas] [--preview-only]
@@ -12,6 +13,9 @@ assets/source/props/vegetation/<id>_preview.png and the family .blend. Reference
 import bpy, bmesh, math, os, sys, random, zlib
 import numpy as np
 from mathutils import Vector, Matrix
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.modules.setdefault("build_trees", sys.modules[__name__])  # run as a script, this module is __main__; tree_cards.py imports it by name
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TEX = os.path.join(ROOT, "assets", "textures", "vegetation")
@@ -54,6 +58,9 @@ ATLASES = {
     "birch_leaves": dict(style="droop", S=3.2, strands=16, leaves=3400, leaf=(0.12, 0.08), attach=-0.05,
                          summer=["93B44A", "7FA03E", "A8C65A", "6E9036"], autumn=["E8C040", "F2D054", "D8A830", "C8962E"],
                          autumn_keep=0.75, twig="6A5A4A"),
+    # style "branch" (tree_cards.py): pictures of whole small branches, for bent cards
+    "birch_branch": dict(style="branch", kinds=("fan", "fan", "hang", "arch"), summer=["8DB446", "7BA03A", "A3C655", "6C9036", "97BC4C"], odd_leaf="B79A48",
+                         autumn=["E8C040", "F2D054", "D8A830", "C8962E"], autumn_keep=0.75, twig="4E4036", twig_young="7A6248"),
     "apple_leaves": dict(style="round", S=3.0, strands=14, leaves=2600, leaf=(0.11, 0.07), attach=-0.25,
                          summer=["4E6B2E", "3F5A26", "5C7A35", "36502A"], autumn=["8A5A2A", "A36A2C", "7A4E26", "B07A38"],
                          autumn_keep=0.5, twig="3E342C", fruit=["8FA23A", "B5452E", "9C6A2E"], fruit_n=10, fruit_r=0.045),
@@ -86,10 +93,13 @@ BARKS = {
 
 # Trees. Lengths in metres. trunk: (height or fork height, base radius); limbs: whorl (fork) or along (monopodial).
 TREES = {
-    "birch_01": dict(family="birches", atlas="birch_leaves", bark="birch", seed=11, autumn=True,
-                     trunks=[dict(h=15.5, r=0.20, lean=(0.02, 0.0), flare=1.4)], mode="along", crown_base=0.28, limbs=26,
-                     limb_len=4.0, limb_angle=40, limb_up=0.10, shape="oval", twigs=4, twig_len=1.6, twig_droop=0.06,
-                     clumps=85, clump_gap=1.45),
+    # profile: (share of the height, trunk radius in metres) measured on the reference sheet, scaled by thickness; the trunk's r is
+    # only the collision's. limb_len: shortest, and what the lowest limb adds; limb_arc: elevation at the trunk and at the tip.
+    "birch_01": dict(family="birches", atlas="birch_branch", bark="birch", seed=11, crown_seed=77, autumn=True,
+                     trunks=[dict(h=15.5, r=0.33, lean=(0.02, 0.0), flare=1.4)], mode="along",
+                     profile=[(0, .60), (.016, .53), (.047, .43), (.094, .36), (.14, .33), (.28, .30), (.37, .27), (.49, .21),
+                              (.57, .18), (.66, .14), (.76, .11), (.85, .06), (1, .02)], thickness=0.9,
+                     crown_base=0.27, limbs=14, limb_len=(1.4, 3.9), limb_arc=(50, -48)),
     "birch_02": dict(family="birches", atlas="birch_leaves", bark="birch", seed=23, autumn=True,
                      trunks=[dict(h=12.5, r=0.15, lean=(0.16, 0.03), base=0.9), dict(h=12.0, r=0.14, lean=(-0.15, -0.04), base=0.9)],
                      stump=dict(h=1.1, r=0.27), mode="along", crown_base=0.35, limbs=14, limb_len=2.2, limb_angle=40,
@@ -480,12 +490,21 @@ def make_bark(name):
             lw, lh = rng.integers(40, 160), rng.integers(10, 30)
             ys, xs = slice(y, min(h, y + lh)), np.arange(x, x + lw) % w
             col[ys, xs] = col[ys, xs] * 0.55 + srgb("3A342E") * 0.45
-        # dark furrowed base, ragged edge, bottom 9 % of the texture
-        fis = fbm(h, w, 6, 40, rng, 4)
+        # dark furrowed base: spikes of old bark reach up between 7 and 14 % of the trunk, white slivers stay between them
+        fis = fbm(h, w, 14, 26, rng, 4)
         yy = np.arange(h)[:, None] / h
-        edge = 0.07 + 0.04 * fbm(h, w, 4, 12, rng, 3)
-        m = (yy < edge).astype(float)
-        dark = srgb("3B3631") * (0.6 + 0.6 * fis[..., None])
+        wobble = (fbm(h, w, 40, 6, rng, 3) - 0.5) * 60  # pixels the spikes wander sideways on their way up
+        xx = np.arange(w)[None] + wobble
+        edge = 0.055 + 0.03 * fbm(h, w, 20, 14, rng, 3)
+        spikes = 8
+        for k in range(spikes):
+            at, tip, half = (k + rng.uniform(-0.3, 0.3)) * w / spikes, rng.uniform(0.085, 0.145), rng.uniform(0.45, 0.8) * w / spikes
+            d = np.abs((xx - at + w / 2) % w - w / 2) / half
+            edge = np.maximum(edge, 0.05 + (tip - 0.05) * np.clip(1 - d, 0, 1) ** 0.8)
+        sliver = (fbm(h, w, 30, 22, rng, 2) > 0.66 + 0.5 * np.clip(0.05 - yy, 0, 1) / 0.05)
+        m = ((yy < edge) & ~sliver).astype(float)
+        t = np.clip((fis - 0.3) * 2.2, 0, 1)[..., None]
+        dark = srgb("2C2723") * (1 - t) + srgb("6B5E51") * t
         col = col * (1 - m[..., None]) + dark * m[..., None]
         hgt = hgt * (1 - m) + fis * m
         nrm = normal_from_height(hgt, 2.0)
@@ -1077,22 +1096,28 @@ def build_tree(tid, season, attach, coll):
     """Empty <name> with <name>_LOD0..LOD3 (one mesh each) and <name>_col-convcolonly. Returns (root, tris per LOD)."""
     tree = TREES[tid]
     name = tid if season == "summer" else f"{tid}_autumn"
-    branches = skeleton(tree)
     root = link(bpy.data.objects.new(name, None), coll)
     mat = None
     if tree["atlas"]:
         a = tree["atlas"]
         s = season if ATLASES[a].get("autumn") else "summer"
         mat = tex_mat(f"{a}_{s}", os.path.join(TEX, f"{a}_{s}_albedo.png"), os.path.join(TEX, f"{a}_normal.png"), True)
-    wind_top = max(p.z for b in branches for p in b.pts) + (ATLASES[tree["atlas"]]["S"] / 2 if tree["atlas"] else 0)
-    lods = []
-    for lod in range(3):
-        parts = [build_trunk(tree, branches, name, lod)]
-        if mat:
-            parts.append(build_canopy(tree, branches, attach, name, mat, lod, wind_top))
-        if lod < 2:
-            parts += build_extras(tree, branches, name)
-        lods.append(join(parts, f"{name}_LOD{lod}", coll))
+    if tree.get("profile"):
+        import tree_cards
+        card_tree = tree_cards.CardTree(tree)
+        branches, wind_top = card_tree.all, card_tree.top + tree_cards.CROWN_OVER
+        lods = card_tree.build_lods(name, mat, coll)
+    else:
+        branches = skeleton(tree)
+        wind_top = max(p.z for b in branches for p in b.pts) + (ATLASES[tree["atlas"]]["S"] / 2 if tree["atlas"] else 0)
+        lods = []
+        for lod in range(3):
+            parts = [build_trunk(tree, branches, name, lod)]
+            if mat:
+                parts.append(build_canopy(tree, branches, attach, name, mat, lod, wind_top))
+            if lod < 2:
+                parts += build_extras(tree, branches, name)
+            lods.append(join(parts, f"{name}_LOD{lod}", coll))
     lods.append(build_impostor(lods[0], name, coll, wind_top))
     col = link(build_collision(tree, branches, name), coll)
     for o in lods + [col]:
@@ -1232,7 +1257,12 @@ def main():
     if any(tr.get("broken") for t in ids for tr in TREES[t]["trunks"]):
         make_inner_wood()
     for a in sorted({TREES[t]["atlas"] for t in ids if TREES[t]["atlas"]}):
-        if no_atlas and os.path.exists(os.path.join(TEX, f"{a}_summer_albedo.png")):
+        have = no_atlas and os.path.exists(os.path.join(TEX, f"{a}_summer_albedo.png"))
+        if ATLASES[a]["style"] == "branch":
+            if not have:
+                import tree_cards
+                tree_cards.make_branch_atlas(a)
+        elif have:
             attach_cache[a] = {v: atlas_attach(a, v) for v in range(3)}
         else:
             attach_cache[a] = make_atlas(a)
