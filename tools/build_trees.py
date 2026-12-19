@@ -1,7 +1,6 @@
 """Builds the deciduous trees of the terrain and vegetation spec (docs/superpowers/specs/maps/terrain-vegetation-design.md s7)
-the same way the beech and Scots pine were made: a detailed leaf clump is rendered to a 3 x 3 leaf atlas (3 clump variants
-in columns; front, side and top views in rows), and the game tree is a low-poly trunk plus one 3-plane star card per clump.
-Trees with a "limb_arc" (the birches) use the newer method of tools/tree_cards.py instead: one closed bark mesh and bent branch cards.
+with the method of tools/tree_cards.py: one closed bark mesh for trunk and branches, and bent cards with pictures of leafy branches.
+Only snag_01 (no "limb_arc": a broken, hollow trunk without leaves) is built from separate tubes here.
 
 Run headless from the repo root:
   blender -b --factory-startup -P tools/build_trees.py -- birch_01 [more ids | all] [--no-atlas] [--preview-only]
@@ -22,15 +21,8 @@ TEX = os.path.join(ROOT, "assets", "textures", "vegetation")
 OUT = os.path.join(ROOT, "assets", "models", "props", "vegetation")
 SRC = os.path.join(ROOT, "assets", "source", "props", "vegetation")
 TMP = os.path.join(ROOT, ".superpowers", "tree-build")
-ATLAS, CELL = 2048, 682
-EXTRA_PLANES = 3  # randomly turned planes per clump on top of front, side and top (front or side view picture)
-EXTRA_TILT = 35  # degrees: the extra planes tip at most this far from upright
-BASE_JITTER = 30  # degrees: front, side and top each turn up to this far about a random axis
-CLUMP_NORMAL_BIAS = 0.8  # how far clump normals lean out of the crown, in half card sizes (0 = pure radial)
-# LODs 0-2: (share of the clumps, card size, base planes front/side/top used, extra random planes). LOD 3 is an
-# impostor: two crossed quads showing the whole tree rendered from the front and the side.
-LOD_CANOPY = {0: (1.0, 1.0, 3, EXTRA_PLANES), 1: (0.5, 1.3, 3, 0), 2: (0.25, 1.6, 2, 0)}
-# Wind data for leaf_cards.gdshader rides in a second UV map ("Wind", TEXCOORD_1): u = the clump's random phase (0-1),
+# LOD 3 is an impostor: two crossed quads showing the whole tree rendered from the front and the side.
+# Wind data for leaf_cards.gdshader rides in a second UV map ("Wind", TEXCOORD_1): u = the leaf group's random phase (0-1),
 # v = its height as a share of the tree (0 ground, 1 top). glTF flips v, so Godot reads 1 - share; meshes without
 # the map (bark) read 1 there, which the shader also takes as "ground, no sway".
 IMPOSTOR_RES = 1024  # pixels per view; the texture is two views side by side
@@ -56,24 +48,24 @@ def lin(hexstr):
 # Clump styles: round (outward and up), droop (birch: twigs hang at the ends), hang (willow curtains), column (poplar).
 ATLASES = {
     # style "branch" (tree_cards.py): pictures of whole small branches, for bent cards
-    "birch_branch": dict(style="branch", kinds=("fan", "fan", "hang", "arch"), summer=["8DB446", "7BA03A", "A3C655", "6C9036", "97BC4C"], odd_leaf="B79A48",
+    "birch_branch": dict(kinds=("fan", "fan", "hang", "arch"), summer=["8DB446", "7BA03A", "A3C655", "6C9036", "97BC4C"], odd_leaf="B79A48",
                          autumn=["E8C040", "F2D054", "D8A830", "C8962E"], autumn_keep=0.75, twig="4E4036", twig_young="7A6248"),
-    "apple_leaves": dict(style="round", S=3.0, strands=14, leaves=2600, leaf=(0.11, 0.07), attach=-0.25,
-                         summer=["4E6B2E", "3F5A26", "5C7A35", "36502A"], autumn=["8A5A2A", "A36A2C", "7A4E26", "B07A38"],
-                         autumn_keep=0.5, twig="3E342C", fruit=["8FA23A", "B5452E", "9C6A2E"], fruit_n=10, fruit_r=0.045),
-    "pear_leaves": dict(style="round", S=2.8, strands=14, leaves=2400, leaf=(0.10, 0.06), attach=-0.25,
-                        summer=["3F5E2A", "35512A", "4C6C30", "2E4724"], autumn=["8E3A24", "A8522A", "B86A30", "7A3424"],
-                        autumn_keep=0.5, twig="3A3029", fruit=["A8A23E", "8E9A36"], fruit_n=6, fruit_r=0.045),
-    "poplar_leaves": dict(style="column", S=3.2, strands=12, leaves=2200, leaf=(0.09, 0.08), attach=-0.35,
-                          summer=["3F5C2E", "4A6A33", "35502A", "567838"], autumn=["D8B43C", "E2C24E", "C89E30", "B48A2E"],
-                          autumn_keep=0.7, twig="4A4038"),
-    "willow_leaves": dict(style="hang", S=5.0, strands=34, leaves=3600, leaf=(0.13, 0.025), attach=0.42,
-                          summer=["A2BC6E", "B0C87E", "94AE62", "BCD08E"], autumn=["C8B040", "D4BC52", "B89E36", "A88E34"],
-                          autumn_keep=0.7, twig="5A4E3E"),
-    "dying_beech_leaves": dict(style="round", S=3.4, strands=14, leaves=900, leaf=(0.13, 0.08), attach=-0.25,
-                               summer=["C2762E", "A85E2A", "D08A3A", "8E4E26"], autumn=None, bare=(1, 2), twig="8E8B84"),
-    "dying_oak_leaves": dict(style="round", S=3.6, strands=16, leaves=260, leaf=(0.12, 0.08), attach=-0.25,
-                             summer=["8A5A30", "7A4E2A", "9C6A3A", "6A4426"], autumn=None, bare=(1, 2), twig="5E544A"),
+    "apple_branch": dict(kinds=("fan",) * 4, outline="oval", leaf=(.098, .50), step=.95,
+                         summer=["5C7C36", "4C6A2E", "6E8E42", "40592A", "63843A"], odd_leaf="9A8A3C",
+                         autumn=["8A5A2A", "A36A2C", "7A4E26", "B07A38"], autumn_keep=0.5, twig="453A31", twig_young="5E5042",
+                         fruit=["B9A23C", "B5552E", "A8A040"], fruit_n=3),
+    "pear_branch": dict(kinds=("fan",) * 4, outline="oval", leaf=(.088, .56), step=.95,
+                        summer=["4E6E32", "41602B", "5E7E3A", "385226", "567636"], odd_leaf="94803A",
+                        autumn=["8E3A24", "A8522A", "B86A30", "7A3424"], autumn_keep=0.5, twig="40362E", twig_young="584A3E",
+                        fruit=["B4A640", "A8983A", "B8783A"], fruit_n=2),
+    "poplar_branch": dict(kinds=("fan",) * 4, outline="poplar", leaf=(.066, .88), spread=.55, side=.78,
+                          summer=["4C6C34", "58783A", "40602E", "668844", "507038"], odd_leaf="A09A40",
+                          autumn=["D8B43C", "E2C24E", "C89E30", "B48A2E"], autumn_keep=0.7, twig="4E443B", twig_young="665A4C"),
+    "willow_branch": dict(kinds=("hang", "hang", "arch", "arch"), outline="willow", leaf=(.080, .19), strands=17, fall=.6,
+                          summer=["A9C274", "98B264", "B9CE88", "88A458", "B0C87C"], odd_leaf="C4B458",
+                          autumn=["C8B040", "D4BC52", "B89E36", "A88E34"], autumn_keep=0.7, twig="6A5E40", twig_young="8A8A50"),
+    "dying_beech_branch": dict(kinds=("fan",) * 4, outline="oval", leaf=(.095, .62), step=1.15,
+                               summer=["C2762E", "A85E2A", "D08A3A", "8E4E26"], odd_leaf="D8A050", autumn=None, twig="7E7A72", twig_young="8E8B84"),
 }
 
 # Bark kinds: birch (non-tiling: white with black marks, dark base), furrowed (tiling), dead (pale grey wood), or an existing texture.
@@ -107,34 +99,60 @@ TREES = {
                              (8.96, 1.49, .09), (10.8, 1.69, .06), (12.3, 1.88, .02)]], thickness=0.9,
                      dead=[(0, 4.1, 10, 1.8), (0, 4.95, 165, 1.3), (1, 3.8, -15, 1.3), (1, 4.55, 170, .9)],
                      crown_base=0.43, limbs=10, limb_len=(1.1, 1.9), limb_arc=(52, -12), card=1.9, droop=2),
-    "fruit_tree_01": dict(family="fruit_trees", atlas="apple_leaves", bark="fruit", seed=31, autumn=True,
-                          trunks=[dict(h=1.8, r=0.26, lean=(0.06, 0.02), flare=1.5)], mode="whorl", limbs=6, limb_len=3.8,
-                          limb_angle=42, limb_up=0.12, shape="round", twigs=7, twig_len=1.6, twig_droop=0.0, clumps=80,
-                          clump_gap=1.0, water_shoots=14),
-    "fruit_tree_02": dict(family="fruit_trees", atlas="pear_leaves", bark="fruit", seed=37, autumn=True,
-                          trunks=[dict(h=8.2, r=0.2, lean=(0.0, 0.01), flare=1.4)], mode="along", crown_base=0.27, limbs=16,
-                          limb_len=3.2, limb_angle=36, limb_up=0.08, shape="pyramid", twigs=5, twig_len=1.3, twig_droop=0.0,
-                          clumps=80, clump_gap=0.95, broken_limb=True),
-    "poplar_01": dict(family="poplars", atlas="poplar_leaves", bark="poplar", seed=41, autumn=True,
-                      trunks=[dict(h=23.0, r=0.32, lean=(0.0, 0.0), flare=1.3)], mode="along", crown_base=0.08, limbs=36,
-                      limb_len=4.6, limb_angle=28, extra_planes=2, limb_up=0.14, shape="column", twigs=3, twig_len=1.2, twig_droop=0.0,
-                      clumps=95, clump_gap=1.25, top_variant=2),
-    "willow_01": dict(family="willows", atlas="willow_leaves", bark="willow", seed=53, autumn=True,
-                      trunks=[dict(h=3.0, r=0.45, lean=(0.10, 0.0), flare=1.5)], mode="whorl", limbs=7, limb_len=7.5,
-                      limb_angle=36, limb_up=0.08, shape="round", twigs=5, twig_len=2.6, twig_droop=0.0, clumps=62,
-                      clump_gap=2.0),
+    "fruit_tree_01": dict(family="fruit_trees", atlas="apple_branch", bark="fruit", seed=31, crown_seed=5, autumn=True,
+                          trunks=[dict(h=6.6, r=0.36)], turn=[185, -10, 95],
+                          stems=[[(0, 0, .80), (.2, 0, .60), (.5, 0, .46), (1.15, 0, .40), (1.75, 0, .38), (2.05, 0, .37), (2.6, .38, .20),
+                                  (3.4, .62, .18), (4.3, .66, .14), (5.2, .55, .08), (6.5, .3, .02)],
+                                 [(2.05, 0, .37), (2.6, .44, .19), (3.3, 1.05, .17), (4.2, 1.45, .12), (5.1, 1.65, .07), (5.9, 1.8, .02)],
+                                 [(2.05, 0, .37), (2.6, .42, .18), (3.4, .95, .16), (4.3, 1.25, .11), (5.2, 1.4, .07), (6.1, 1.5, .02)]],
+                          crown_base=0.47, limbs=6, limb_len=(1.1, 1.8), limb_arc=(34, 4), card=1.75, site_gap=1.1, leaders=(.8, .9, .985),
+                          lowest=2.3, shoots=8),
+    "fruit_tree_02": dict(family="fruit_trees", atlas="pear_branch", bark="fruit", seed=37, crown_seed=8, autumn=True,
+                          trunks=[dict(h=9.6, r=0.33)],
+                          stems=[[(0, 0, .72), (.25, 0, .52), (.6, 0, .42), (1.5, .02, .37), (2.6, 0, .35), (3.4, -.05, .28), (4.4, -.2, .22),
+                                  (5.9, -.2, .14), (7.4, -.1, .09), (9.5, 0, .02)]],
+                          dead=[(0, 2.55, 0, 2.5, 34, -78, .09, .012)],
+                          crown_base=0.35, limbs=14, limb_len=(.8, 2.5), limb_arc=(38, 8), card=1.65, site_gap=1.2, leaders=(.8, .9, .985),
+                          lowest=2.6, shoots=7),
+    "poplar_01": dict(family="poplars", atlas="poplar_branch", bark="poplar", seed=41, crown_seed=12, autumn=True,
+                      trunks=[dict(h=26.3, r=0.53)],
+                      stems=[[(0, 0, .85), (.3, 0, .70), (1.0, 0, .60), (3.0, 0, .54), (8.9, .05, .34), (13.7, 0, .22), (18.4, -.05, .13),
+                              (23.2, 0, .06), (26.3, 0, .02)]],
+                      crown_base=0.115, limbs=24, limb_len=(1.0, 4.8), limb_arc=(46, 74), taper=.65, limb_share=.27, forks=1, card=3.1, site_gap=2.2, cards=4,
+                      splay=.6, upward=.7, leaders=(.86, .92, .985)),
+    "willow_01": dict(family="willows", atlas="willow_branch", bark="willow", seed=53, crown_seed=19, autumn=True,
+                      trunks=[dict(h=10.6, r=0.56)], turn=[100, -5, 178, 262],
+                      stems=[[(0, 0, 1.05), (.25, 0, .84), (.7, 0, .68), (1.6, .05, .57), (2.8, .08, .50), (3.6, 0, .47), (4.5, .28, .32),
+                              (5.6, .42, .27), (6.7, .35, .20), (8.1, .2, .14), (9.6, .1, .08), (11.2, 0, .02)],
+                             [(3.6, 0, .47), (4.4, .95, .24), (5.1, 1.75, .20), (5.9, 2.5, .15), (6.8, 3.1, .10), (7.9, 3.5, .03)],
+                             [(3.6, 0, .47), (4.4, .85, .23), (5.3, 1.55, .19), (6.3, 2.15, .14), (7.4, 2.7, .09), (8.6, 3.0, .03)],
+                             [(3.6, 0, .47), (4.4, .80, .22), (5.5, 1.35, .18), (6.8, 1.85, .13), (8.2, 2.3, .08), (9.4, 2.5, .03)]],
+                      dead=[(0, 2.2, -60, 1.25, 38, 30, .20, .15)],
+                      crown_base=0.52, limbs=[7, 5, 5, 5], limb_len=(1.1, 1.6), limb_arc=(38, 4), forks=1, card=4.1, cards=4, site_gap=2.0,
+                      leaders=(.86, .93, .99), hang_over=.35, lowest=1.4),
     "snag_01": dict(family="dead_trees", atlas=None, bark="deadwood", seed=61, autumn=False,
                     trunks=[dict(h=8.5, r=0.75, tip_r=0.55, lean=(0.03, 0.02), broken=True, flare=1.5)], mode="along",
                     crown_base=0.38, limbs=8, limb_len=3.6, limb_angle=55, limb_up=0.06, shape="round", twigs=3, twig_len=1.4,
                     twig_droop=0.02, mesh_twigs=True, fungi=6, limb_r=0.35),
-    "tree_dying_01": dict(family="dead_trees", atlas="dying_beech_leaves", bark="grey_beech", seed=71, autumn=False,
-                          trunks=[dict(h=7.0, r=0.42, lean=(0.02, 0.0), flare=1.4)], mode="whorl", limbs=6, limb_len=6.5,
-                          limb_angle=34, limb_up=0.06, shape="round", twigs=6, twig_len=2.4, twig_droop=0.0, clumps=70,
-                          clump_gap=1.3, leafy_side=Vector((1, 0.2, 0)), mesh_twigs=True),
-    "tree_dying_02": dict(family="dead_trees", atlas=None, bark="oak", seed=83, autumn=False,
-                          trunks=[dict(h=3.4, r=0.75, lean=(0.03, 0.02), flare=1.5)], mode="whorl", limbs=8, limb_len=7.0,
-                          limb_angle=52, limb_up=0.07, shape="round", twigs=7, twig_len=3.0, twig_droop=0.02, clumps=80,
-                          clump_gap=1.2, mesh_twigs=True, limb_wiggle=0.3, limb_segs=6, twig_wiggle=0.5, twig_segs=4,
+    "tree_dying_01": dict(family="dead_trees", atlas="dying_beech_branch", bark="grey_beech", seed=71, crown_seed=3, autumn=False,
+                          trunks=[dict(h=16.3, r=0.50)], turn=[188, 6],
+                          stems=[[(0, 0, .95), (.3, 0, .74), (.8, 0, .60), (2.5, 0, .54), (5.2, 0, .49), (7.4, 0, .46), (8.9, 0, .42), (9.7, .32, .28),
+                                  (11.3, .52, .20), (12.85, .66, .14), (14.4, .58, .08), (16.3, .7, .02)],
+                                 [(8.9, 0, .42), (9.7, .36, .27), (11.3, .68, .19), (12.85, .9, .13), (14.4, 1.05, .07), (15.4, 1.1, .02)]],
+                          extra=[(0, 6.4, 0, 4.8, 42, 26, .20), (0, 7.6, 178, 4.4, 38, 22, .19)],
+                          crown_base=0.64, limbs=8, limb_len=(1.7, 2.6), limb_arc=(42, 40), limb_segs=6, forks=3, fork_turn=1.35, twigs=True, wild=2.6,
+                          card=2.0, site_gap=1.35, leaders=(.88, .985), leafy=(1, .2), bark_tris=5500),
+    "tree_dying_02": dict(family="dead_trees", atlas=None, bark="oak", seed=83, crown_seed=0, autumn=False,
+                          trunks=[dict(h=11.2, r=0.83)], turn=[170, -8, 196, -22, 95, 268],
+                          stems=[[(0, 0, 1.40), (.3, 0, 1.12), (.8, 0, .95), (2.0, 0, .84), (3.1, 0, .84), (4.7, .62, .42), (6.2, 1.15, .32),
+                                  (7.5, 1.05, .24), (8.7, 1.6, .16), (9.9, 1.5, .09), (11.1, 2.1, .02)],
+                                 [(3.1, 0, .84), (4.7, .68, .40), (6.2, .85, .29), (7.2, 1.4, .22), (8.4, 1.3, .15), (9.9, .85, .09), (11.1, 1.1, .02)],
+                                 [(3.1, 0, .84), (3.75, 1.45, .29), (4.35, 2.1, .25), (4.6, 2.9, .19), (5.4, 3.5, .13), (5.65, 4.2, .08), (6.5, 4.8, .02)],
+                                 [(3.1, 0, .84), (3.8, 1.45, .29), (4.05, 2.2, .24), (4.8, 2.9, .18), (5.05, 3.6, .12), (6.0, 4.2, .07), (6.6, 4.9, .02)],
+                                 [(3.1, 0, .84), (4.0, 1.35, .28), (4.9, 1.8, .22), (5.4, 2.6, .17), (6.6, 2.9, .11), (7.2, 3.6, .07), (8.2, 3.9, .02)],
+                                 [(3.1, 0, .84), (4.0, 1.35, .27), (4.5, 2.1, .22), (5.6, 2.5, .16), (6.0, 3.3, .11), (7.1, 3.7, .07), (7.7, 4.4, .02)]],
+                          crown_base=0.5, limbs=[8, 8, 6, 6, 6, 6], limb_len=(1.5, 1.8), limb_arc=(32, 48), limb_segs=6, forks=3, fork_turn=1.3, twigs=True,
+                          wild=4.5, bark_tris=7000,
                           single_leaves=dict(n=30, size=0.55, colors=["8A5A30", "6E4628", "A06A38"])),
 }
 
@@ -190,7 +208,7 @@ def emission_mat(name, normal=False):
     return m
 
 
-# ---------------------------------------------------------------- leaf clumps (high poly, rendered to the atlas)
+# ---------------------------------------------------------------- mesh parts and atlas rendering
 
 def leaf_poly(bm, p, n, up, L, W, col_layer, color):
     side = n.cross(up).normalized()
@@ -238,105 +256,6 @@ def tube(bm, pts, radii, sides, col_layer=None, color=None, uv_layer=None, v_of=
                 v = v_of(min(lo, len(rings) - 1)) + (ri - lo) * 0.05
                 loop[uv_layer].uv = (u, v)
     return rings
-
-
-def build_clump(spec, variant, season, seed):
-    """One leaf clump around the origin, inside a box of size S. Returns (object, attach point)."""
-    rng = random.Random(seed * 101 + variant)
-    S = spec["S"]
-    bm = bmesh.new()
-    col = bm.loops.layers.color.new("Col")
-    style = spec["style"]
-    bare = spec.get("bare", ()) and variant in spec.get("bare", ())
-    A = Vector((0, 0, spec["attach"] * S))
-    strands = []
-    n_str = spec["strands"] * (2 if bare else 1)
-    for s in range(n_str):
-        az = rng.uniform(0, 2 * math.pi)
-        if style == "hang":
-            out = Vector((math.cos(az), math.sin(az), 0)) * rng.uniform(0.15, 0.45) * S
-            pts = [A + Vector((rng.uniform(-.2, .2), rng.uniform(-.2, .2), 0)) * S * 0.3]
-            for t in np.linspace(0.1, 1, 9):
-                pts.append(pts[0] + out * min(1, t * 2.5) + Vector((0, 0, -(t ** 1.3) * rng.uniform(0.7, 0.92) * S)))
-        else:
-            el = {"round": rng.uniform(0.0, 1.1), "droop": rng.uniform(-0.1, 0.9), "column": rng.uniform(0.9, 1.4)}[style]
-            d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))).normalized()
-            L = rng.uniform(0.35, 0.55) * S
-            pts = [A]
-            p, dd = A.copy(), d.copy()
-            for t in range(8):
-                droop = 0.12 * t if style == "droop" else 0.0
-                dd = (dd + Vector((rng.uniform(-.25, .25), rng.uniform(-.25, .25), rng.uniform(-.1, .2) - droop))).normalized()
-                p = p + dd * (L / 8)
-                pts.append(p.copy())
-        strands.append(pts)
-        # side twigs for bare clumps
-        if bare:
-            for j in range(3):
-                i0 = rng.randrange(2, len(pts) - 2)
-                d = (pts[i0 + 1] - pts[i0]).normalized()
-                d = (d + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.2, 0.8)))).normalized()
-                strands.append([pts[i0] + d * (S * 0.05 * k) for k in range(5)])
-    twig = vcol(spec["twig"])
-    for pts in strands:
-        tube(bm, pts, [0.018 * (1 - 0.6 * i / len(pts)) * S / 3 for i in range(len(pts))], 4, col, twig, cap=False)
-    if not bare:
-        palette = [vcol(h) for h in (spec["summer"] if season == "summer" or spec.get("autumn") is None else spec["autumn"])]
-        keep = 1.0 if season == "summer" else spec.get("autumn_keep", 1.0)
-        if season == "autumn" and variant == 2:
-            keep *= 0.45  # the third variant is the thin one (bare tops)
-        n_leaves = spec["leaves"]
-        L, W = spec["leaf"]
-        sun = Vector((0.35, -0.45, 0.82)).normalized()
-        zs = [p.z for pts in strands for p in pts]
-        z0, z1 = min(zs), max(zs)
-        for i in range(n_leaves):
-            lrng = random.Random(seed * 7919 + variant * 104729 + i)  # per leaf: the autumn clump is the summer one thinned
-            pts = lrng.choice(strands)
-            t = lrng.uniform(0.25 if style != "hang" else 0.1, 1.0)
-            fi = t * (len(pts) - 1)
-            a, b = int(fi), min(int(fi) + 1, len(pts) - 1)
-            p = pts[a].lerp(pts[b], fi - a)
-            jitter = Vector((lrng.gauss(0, 1), lrng.gauss(0, 1), lrng.gauss(0, 1))) * (0.035 if style == "hang" else 0.07) * S
-            p = p + jitter
-            outward = (p - Vector((0, 0, (z0 + z1) / 2))).normalized()
-            n = (outward * 0.7 + Vector((lrng.uniform(-1, 1), lrng.uniform(-1, 1), lrng.uniform(-0.3, 1))) * 0.6).normalized()
-            up = (pts[b] - pts[a]).normalized() if style == "hang" else Vector((lrng.uniform(-1, 1), lrng.uniform(-1, 1), lrng.uniform(0.2, 1)))
-            drop, pick, dry = lrng.random(), lrng.random(), lrng.random()
-            if drop > keep:
-                continue
-            base = palette[int(pick * len(palette))]
-            if season == "summer" and dry < 0.03:
-                base = vcol("A88A40")  # a few dry leaves
-            hz = (p.z - z0) / max(z1 - z0, 1e-3)
-            shade = 0.8 + 0.15 * hz + 0.15 * max(0.0, n.dot(sun))
-            c = [min(1.0, ch * shade * lrng.uniform(0.9, 1.1)) for ch in base]
-            s = lrng.uniform(0.8, 1.2)
-            leaf_poly(bm, p, n, up, L * s, W * s, col, c)
-        frng = random.Random(seed + variant)
-        for k in range(spec.get("fruit_n", 0)):
-            lrng = frng
-            pts = lrng.choice(strands)
-            p = pts[-1] + Vector((lrng.gauss(0, 1), lrng.gauss(0, 1), -abs(lrng.gauss(0, 1)))) * 0.08 * S
-            r = spec["fruit_r"] * S / 3 * 2.2
-            fc = vcol(lrng.choice(spec["fruit"]))
-            geom = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r)
-            for v in geom["verts"]:
-                v.co += p
-            for f in {f for v in geom["verts"] for f in v.link_faces}:
-                for loop in f.loops:
-                    loop[col] = (*fc, 1.0)
-    me = mesh_from_bm(f"clump_{variant}", bm)
-    obj = link(bpy.data.objects.new(f"clump_{variant}", me))
-    # fit into the box: uniform scale down if needed, centre on the bounding box
-    vs = [v.co for v in me.vertices]
-    mn = Vector([min(v[i] for v in vs) for i in range(3)])
-    mx = Vector([max(v[i] for v in vs) for i in range(3)])
-    centre = (mn + mx) / 2
-    k = min(1.0, 0.96 * S / max(mx - mn))
-    for v in me.vertices:
-        v.co = (v.co - centre) * k
-    return obj, (A - centre) * k
 
 
 def render_cell(obj, view, S, path, normal_pass):
@@ -397,45 +316,6 @@ def save_px(arr, path):
     img.file_format = "PNG"
     img.save()
     bpy.data.images.remove(img)
-
-
-def make_atlas(name):
-    """Renders the 3 x 3 atlas (variants in columns; front, side, top in rows from the top) for summer, autumn and normals."""
-    spec = ATLASES[name]
-    os.makedirs(TMP, exist_ok=True)
-    setup_render(CELL)
-    seasons = ["summer"] + (["autumn"] if spec.get("autumn") else [])
-    attach = {}
-    out = {s: np.zeros((ATLAS, ATLAS, 4), np.float32) for s in seasons + ["normal"]}
-    out["normal"][..., :] = (0.5, 0.5, 1.0, 1.0)
-    for season in seasons:
-        for v in range(3):
-            obj, A = build_clump(spec, v, season, seed=stable(name))
-            attach[v] = A
-            for pas in ([False, True] if season == "summer" else [False]):
-                obj.data.materials.clear()
-                obj.data.materials.append(emission_mat("n" if pas else "c", normal=pas))
-                for r, view in enumerate(["front", "side", "top"]):
-                    p = os.path.join(TMP, f"{name}_{season}_{v}_{view}_{'n' if pas else 'c'}.png")
-                    render_cell(obj, view, spec["S"], p, pas)
-                    px = load_px(p)
-                    y0 = (2 - r) * CELL  # numpy rows run bottom-up like Blender pixels
-                    x0 = v * CELL
-                    if pas:
-                        m = px[..., 3:4]
-                        cell = px[..., :3] * m + np.array([0.5, 0.5, 1.0]) * (1 - m)
-                        out["normal"][y0:y0 + CELL, x0:x0 + CELL, :3] = cell
-                    else:
-                        m = px[..., 3] > 0.5
-                        mean = px[m][:, :3].mean(axis=0) if m.any() else np.array([0.3, 0.3, 0.2])
-                        cell = px.copy()
-                        cell[~m, :3] = mean  # no dark fringes when the texture is filtered
-                        out[season][y0:y0 + CELL, x0:x0 + CELL] = cell
-            bpy.data.objects.remove(obj, do_unlink=True)
-    for season in seasons:
-        save_px(out[season], os.path.join(TEX, f"{name}_{season}_albedo.png"))
-    save_px(out["normal"], os.path.join(TEX, f"{name}_normal.png"))
-    return attach
 
 
 # ---------------------------------------------------------------- bark textures (numpy, tileable)
@@ -797,114 +677,10 @@ def make_inner_wood():
     save_px(np.dstack([normal_from_height(hgt, 4.0), a]), os.path.join(TEX, "inner_wood_normal.png"))
 
 
-def clump_points(tree, branches, rng):
-    cand = []
-    for b in branches:
-        if b.depth < 1:
-            continue
-        for t in np.linspace(0.4 if b.depth == 1 else 0.3, 1.0, 5 if b.depth == 1 else 4):
-            cand.append(interp(b.pts, t)[0])
-    rng.shuffle(cand)
-    chosen = []
-    gap = tree["clump_gap"]
-    for p in cand:
-        if all((p - q).length > gap for q in chosen):
-            chosen.append(p)
-        if len(chosen) >= tree["clumps"]:
-            break
-    return chosen
-
-
-def build_canopy(tree, branches, attach, name, mat, lod=0, wind_top=1.0):
-    spec = ATLASES[tree["atlas"]]
-    share, grow_by, base_planes, extra_planes = LOD_CANOPY[lod]
-    S = spec["S"] * grow_by  # fewer, bigger clumps keep the crown's outline
-    rng = random.Random(tree["seed"] + 5)
-    S *= tree.get("clump_scale", 1.0)
-    n = min(tree["clumps"], tree.get("clumps_max", 10 ** 6))
-    thinned = dict(tree, clumps=max(1, round(n * share)), clump_gap=tree["clump_gap"] / math.sqrt(share))
-    pts = clump_points(thinned, branches, rng)
-    centre = sum(pts, Vector()) / len(pts)
-    top = max(p.z for p in pts)
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("UVMap")
-    wind = bm.loops.layers.uv.new("Wind")
-    cn = []  # one custom normal per vertex, in creation order
-    inset = 2 / ATLAS
-    for p in pts:
-        v = rng.randrange(3)
-        if tree.get("top_variant") is not None and p.z > top * 0.8:
-            v = tree["top_variant"]
-        if tree.get("leafy_side") is not None:
-            v = 0 if (p - centre).dot(tree["leafy_side"]) > 0 else rng.choice((1, 2))
-        if tree.get("leafy_frac") is not None:
-            v = 0 if rng.random() < tree["leafy_frac"] else rng.choice((1, 2))
-        if v in spec.get("bare", ()):
-            continue  # bare part of a dying crown: the mesh limbs and twigs show it (bare twig cards read as brushes)
-        yaw = rng.uniform(0, 2 * math.pi)
-        R = Matrix.Rotation(yaw, 3, "Z")
-        c = p - R @ attach[v] * grow_by * tree.get("clump_scale", 1.0)
-        h = S / 2
-        planes = {
-            "front": [(-h, 0, -h), (h, 0, -h), (h, 0, h), (-h, 0, h)],
-            "side": [(0, -h, -h), (0, h, -h), (0, h, h), (0, -h, h)],
-            "top": [(-h, -h, 0), (h, -h, 0), (h, h, 0), (-h, h, 0)],
-        }
-        # clump normals point away from the clump centre, nudged out of the crown: on a card with only its four
-        # corners, pure radial normals cancel to zero at the card centre (opposite corners point opposite ways)
-        wind_uv = (rng.random(), min(1.0, max(0.0, p.z / wind_top)))
-        out = (c - centre) * Vector((1, 1, 0.7))
-        out = (out.normalized() * 0.75 + Vector((0, 0, 0.25))).normalized() * (CLUMP_NORMAL_BIAS * h)
-        cards = []
-        for r, view in enumerate(["front", "side", "top"][:base_planes]):
-            axis = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
-            cards.append((r, R @ Matrix.Rotation(math.radians(rng.uniform(0, BASE_JITTER)), 3, axis), planes[view]))
-        for _ in range(tree.get("extra_planes", extra_planes) if lod == 0 else extra_planes):
-            Rx = (Matrix.Rotation(rng.uniform(0, 2 * math.pi), 3, "Z")
-                  @ Matrix.Rotation(math.radians(rng.uniform(-EXTRA_TILT, EXTRA_TILT)), 3, "X"))
-            cards.append((rng.choice((0, 1)), R @ Rx, planes["front"]))
-        for r, Rc, quad in cards:
-            vs = [bm.verts.new(c + Rc @ Vector(q)) for q in quad]
-            cn += [((vv.co - c) + out).normalized() for vv in vs]
-            f = bm.faces.new(vs)
-            u0, u1 = v * CELL / ATLAS + inset, (v + 1) * CELL / ATLAS - inset
-            v0, v1 = (2 - r) * CELL / ATLAS + inset, (3 - r) * CELL / ATLAS - inset
-            for loop, (uu, vv) in zip(f.loops, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]):
-                loop[uv].uv = (uu, vv)
-                loop[wind].uv = wind_uv
-            # front face looks out of the crown: renderers flip the normal on back faces, which would turn the
-            # outward crown normal inward and darken the card
-            f.normal_update()
-            if f.normal.dot(f.calc_center_median() - centre) < 0:
-                f.normal_flip()
-    me = mesh_from_bm(f"Canopy.{name}", bm)
-    me.normals_split_custom_set_from_vertices(cn)  # the leaf shader takes the card face from screen derivatives
-    me.materials.append(mat)
-    return bpy.data.objects.new(f"Canopy.{name}", me)
-
-
 def build_extras(tree, branches, name):
-    """Water shoots, broken limbs, bracket fungi: small extra meshes on the bark or palette materials."""
+    """Last leaves and bracket fungi: small extra meshes on palette materials."""
     rng = random.Random(tree["seed"] + 9)
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("UVMap")
-    made = False
-    limbs = [b for b in branches if b.depth == 1]
-    for _ in range(tree.get("water_shoots", 0)):
-        b = rng.choice(limbs)
-        p, _ = interp(b.pts, rng.uniform(0.3, 0.8))
-        L = rng.uniform(0.9, 1.6)
-        d = Vector((rng.uniform(-.1, .1), rng.uniform(-.1, .1), 1)).normalized()
-        tube(bm, [p, p + d * L * 0.5, p + d * L], [0.025, 0.018, 0.01], 5, uv_layer=uv, v_of=lambda i: i * 0.3)
-        made = True
-    if tree.get("broken_limb"):
-        trunk = branches[0]
-        p, pd = interp(trunk.pts, 0.33)
-        out = Vector((0.9, -0.3, 0)).normalized()
-        a = p + out * 1.0 + Vector((0, 0, 0.3))
-        tube(bm, [p, a, a + Vector((0.2, -0.05, -0.9)), a + Vector((0.3, -0.1, -1.8))], [0.07, 0.05, 0.035, 0.02], 5,
-             uv_layer=uv, v_of=lambda i: i * 0.4)
-        made = True
+    made = []
     sl = tree.get("single_leaves")
     if sl:  # last leaves on a dying tree: single leaves at twig tips, palette colours, no wind
         lb = bmesh.new()
@@ -917,16 +693,7 @@ def build_extras(tree, branches, name):
             leaf_poly(lb, q, nrm, up, sl["size"], sl["size"] * 0.6, col, vcol(sl["colors"][k % len(sl["colors"])]))
         me = mesh_from_bm(f"Leaves.{name}", lb)
         me.materials.append(palette_mat("dying_leaf", sl["colors"][0]))
-        extra_leaves = bpy.data.objects.new(f"Leaves.{name}", me)
-    else:
-        extra_leaves = None
-    obj = None
-    if made:
-        me = mesh_from_bm(f"Extras.{name}", bm)
-        me.materials.append(bark_material(tree))
-        obj = bpy.data.objects.new(f"Extras.{name}", me)
-    else:
-        bm.free()
+        made.append(bpy.data.objects.new(f"Leaves.{name}", me))
     if tree.get("fungi"):
         fb = bmesh.new()
         trunk = branches[0]
@@ -946,9 +713,8 @@ def build_extras(tree, branches, name):
                 vv.co = p + out * (r + fr * 0.3 + lx * 0.75) + side * ly + Vector((0, 0, lz))
         me = mesh_from_bm(f"Fungi.{name}", fb)
         me.materials.append(palette_mat("fungus", "9A7448"))
-        fo = bpy.data.objects.new(f"Fungi.{name}", me)
-        return [o for o in (obj, fo, extra_leaves) if o]
-    return [o for o in (obj, extra_leaves) if o]
+        made.append(bpy.data.objects.new(f"Fungi.{name}", me))
+    return made
 
 
 def build_collision(tree, branches, name):
@@ -1086,7 +852,7 @@ def build_impostor(lod0, name, coll, wind_top=1.0):
         for loop, (uu, vv) in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
             loop[uv].uv = ((k + uu) / 2 + (e if uu == 0 else -e), vv)
             loop[wind].uv = (0.5, min(1.0, loop.vert.co.z / wind_top))  # sways with the crown; u 0 + top would read as "no data"
-        # mostly up, a little outward: the quads stand on the tree's axis, so there is no "out of the clump" here
+        # mostly up, a little outward: the quads stand on the tree's axis, so there is no "out of the crown" here
         cn += [(Vector((q[0], q[1], 0)) / h * 0.5 + Vector((0, 0, 1))).normalized() for q in quad]
     me = mesh_from_bm(f"{name}_LOD3", bm)
     me.normals_split_custom_set_from_vertices(cn)
@@ -1095,7 +861,7 @@ def build_impostor(lod0, name, coll, wind_top=1.0):
     return link(bpy.data.objects.new(f"{name}_LOD3", me), coll)
 
 
-def build_tree(tid, season, attach, coll):
+def build_tree(tid, season, coll):
     """Empty <name> with <name>_LOD0..LOD3 (one mesh each) and <name>_col-convcolonly. Returns (root, tris per LOD)."""
     tree = TREES[tid]
     name = tid if season == "summer" else f"{tid}_autumn"
@@ -1109,15 +875,13 @@ def build_tree(tid, season, attach, coll):
         import tree_cards
         card_tree = tree_cards.CardTree(tree)
         branches, wind_top = card_tree.all, card_tree.top + tree_cards.CROWN_OVER
-        lods = card_tree.build_lods(name, mat, coll)
+        lods = card_tree.build_lods(name, mat, coll, lambda: build_extras(tree, branches, name))
     else:
         branches = skeleton(tree)
-        wind_top = max(p.z for b in branches for p in b.pts) + (ATLASES[tree["atlas"]]["S"] / 2 if tree["atlas"] else 0)
+        wind_top = max(p.z for b in branches for p in b.pts)
         lods = []
         for lod in range(3):
             parts = [build_trunk(tree, branches, name, lod)]
-            if mat:
-                parts.append(build_canopy(tree, branches, attach, name, mat, lod, wind_top))
             if lod < 2:
                 parts += build_extras(tree, branches, name)
             lods.append(join(parts, f"{name}_LOD{lod}", coll))
@@ -1254,21 +1018,15 @@ def main():
     no_atlas = "--no-atlas" in argv
     os.makedirs(TEX, exist_ok=True); os.makedirs(SRC, exist_ok=True); os.makedirs(TMP, exist_ok=True)
     clear_scene()
-    attach_cache = {}
     for b in sorted({TREES[t]["bark"] for t in ids}):
         make_bark(b)
     if any(tr.get("broken") for t in ids for tr in TREES[t]["trunks"]):
         make_inner_wood()
     for a in sorted({TREES[t]["atlas"] for t in ids if TREES[t]["atlas"]}):
         have = no_atlas and os.path.exists(os.path.join(TEX, f"{a}_summer_albedo.png"))
-        if ATLASES[a]["style"] == "branch":
-            if not have:
-                import tree_cards
-                tree_cards.make_branch_atlas(a)
-        elif have:
-            attach_cache[a] = {v: atlas_attach(a, v) for v in range(3)}
-        else:
-            attach_cache[a] = make_atlas(a)
+        if not have:
+            import tree_cards
+            tree_cards.make_branch_atlas(a)
         write_godot_materials(a)
     for fam in sorted({TREES[t]["family"] for t in ids}):
         clear_scene()
@@ -1276,9 +1034,8 @@ def main():
         roots = []
         for tid in [t for t in ids if TREES[t]["family"] == fam]:
             tree = TREES[tid]
-            att = attach_cache.get(tree["atlas"], {0: Vector(), 1: Vector(), 2: Vector()})
             for season in (["summer", "autumn"] if tree["autumn"] else ["summer"]):
-                root, tris = build_tree(tid, season, att, coll)
+                root, tris = build_tree(tid, season, coll)
                 export(root, os.path.join(OUT, f"{root.name}.glb"))
                 print(f"TREE {root.name}: LOD0-3 {tris} tris")
                 roots.append(root)
@@ -1289,13 +1046,6 @@ def main():
                 preview([lod(r, i) for i in range(4)], os.path.join(SRC, f"{r.name}_lods.png"))
                 view_renders(lod(r, 0)[0], r.name)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SRC, f"{fam}.blend"))
-
-
-def atlas_attach(a, v):
-    """The attach point of a clump variant without rendering (same geometry as make_atlas)."""
-    obj, A = build_clump(ATLASES[a], v, "summer", seed=stable(a))
-    bpy.data.objects.remove(obj, do_unlink=True)
-    return A
 
 
 if __name__ == "__main__":

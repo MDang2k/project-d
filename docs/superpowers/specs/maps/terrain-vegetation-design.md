@@ -175,7 +175,7 @@ All rules are pure logic (`GroundRules`, xUnit), fed by a ground lookup that the
 
 - Terrain3D: the `lightweight` shader variant is the default (no graphics settings exist yet; a settings menu may offer the full shader later) **(verify the look)**; textures 1024 px **(tune)**, BC-compressed with mipmaps; world background none.
 - Plant draw calls: about 10 for painted plant layers, one per instancer mesh LOD per visible cell; target under 200 extra draw calls at the busiest viewpoint, measured with the `--perf` probe before and after **(tune)**.
-- Trees, triangles by distance **(tune)**: LOD 0 up to 15,000, only within 15 m of the camera (designer: bent 6x6 branch cards); LOD 1 up to 2,500 to 35 m, built from the same cards as LOD 0 so the switch does not show; LOD 2 up to 600 to 70 m; then the impostor. LOD 0 casts no shadow itself, LOD 1 casts it. Bushes 200-800, painted plant clumps 8-60 **(tune)**. Trees without bent cards keep 1,000-2,500 at LOD 0.
+- Trees, triangles by distance **(tune)**: LOD 0 up to 15,000, only within 15 m of the camera (designer: bent 6x6 branch cards); LOD 1 up to 2,500 to 35 m, built from the same cards as LOD 0 so the switch does not show; LOD 2 up to 600 to 70 m; then the impostor. LOD 0 casts no shadow itself, LOD 1 casts it. Bushes 200-800, painted plant clumps 8-60 **(tune)**. `snag_01` has no leaves and no LOD 0 above 1,500; `tree_dying_02` has no cards either and spends about 7,000 on its bare twigs.
 - Measured in `scenes/maps/tree_range.tscn` (1,600 birches, RTX 4060 Laptop, 1080p): LOD 0 within 10, 15 or 25 m costs no measurable GPU time. Leaf overdraw and sun shadows are the cost of a wood, not triangles. Still to be measured on the GTX 1060 class target.
 
 ## 7. The model and texture list (designer: Claude's picks)
@@ -211,7 +211,7 @@ Ivy patches for kit walls (`ivy_01`-`_03`, flat cards), placed as layout `object
 
 The 24 grounds of section 2: tileable, 1024 px **(tune)**, albedo with height and normal with roughness, packed with Terrain3D's channel packer. Made from the designer's reference images (top-down tileable swatches).
 
-**Order for the model designer:** (1) the four summer versions (every map gets summer at once); (2) bush set and hedge; (3) birch, fruit tree, willow, poplar; (4) painted plant clumps; (5) snag, log, saplings, dying trees, spruce thicket; (6) autumn variants; (7) ivy. Plant models follow the existing trees' look (high-poly baked to clump cards for broadleaf crowns, like the beech and Scots pine) so forests read as one style (Claude's call). Wind: leaves and grass sway gently in the shader; no wind gameplay.
+**Order for the model designer:** (1) the four summer versions (every map gets summer at once); (2) bush set and hedge; (3) birch, fruit tree, willow, poplar; (4) painted plant clumps; (5) snag, log, saplings, dying trees, spruce thicket; (6) autumn variants; (7) ivy. Plant models follow the existing trees' look so forests read as one style (Claude's call). The trees of `tools/build_trees.py` (birch, fruit, poplar, willow, dying) have one closed bark mesh for trunk and branches and bent cards with pictures of leafy branches; the beech, oak and pines keep their older clump cards. Wind: leaves and grass sway gently in the shader; no wind gameplay.
 
 **Reference prompts:** one block per sheet for the designer's image model, in `docs/art/vegetation-ground-reference-prompts.md` (four-view sheets for trees and plants, top-down tileable swatches for grounds), same format as `docs/art/prop-reference-prompts.md`.
 

@@ -6,16 +6,15 @@ using Godot;
 namespace ProjectD;
 
 /// <summary>
-/// Tree LOD test: a dense wood of both birches at walking height, to judge the look of the bent branch cards (13,000 triangles close up) and
+/// Tree LOD test: a dense wood at walking height (both birches unless told otherwise), to judge the look of the bent branch cards (13,000 triangles close up) and
 /// what they cost. The sun, shadow reach and field of view are those of the raid maps.
 /// Keys: 1-6 pick a setup, Up/Down move the close-up distance, L tints trees by LOD, WASD + mouse walk, Shift fast, Esc frees the mouse.
 /// Dev args after "--": --perf (measure every setup, print <c>TREEPERF</c> lines, quit), --lowest (cheapest shadow filter), --noshadow,
-/// --shots=dir (a picture of every setup, quit), --autumn. Perf needs a window: headless has no renderer to measure.
+/// --shots=dir (a picture of every setup, quit), --autumn, --trees=willow_01,poplar_01 (plant these), --spacing=9 (metres between trees). Perf needs a window: headless has no renderer to measure.
 /// </summary>
 public partial class TreeRange : Node3D
 {
 	private const float HalfSize = 100f;
-	private const float Spacing = 5f;
 	private const float PathHalfWidth = 1.6f;
 	private const float EyeHeight = 1.65f;
 	private const float Never = 100000f;
@@ -36,6 +35,12 @@ public partial class TreeRange : Node3D
 
 	/// <summary>Plant the autumn versions.</summary>
 	[Export] public bool Autumn { get; set; }
+
+	/// <summary>Model ids in assets/models/props/vegetation, planted in turns.</summary>
+	[Export] public string[] Trees { get; set; } = { "birch_02", "birch_01" };
+
+	/// <summary>Metres between trees.</summary>
+	[Export] public float Spacing { get; set; } = 5f;
 
 	private readonly List<(MeshInstance3D Node, int Lod, bool ShadowOnly)> _meshes = new();
 	private readonly List<Vector3> _trees = new();
@@ -58,6 +63,10 @@ public partial class TreeRange : Node3D
 			RenderingServer.DirectionalShadowAtlasSetSize(2048, false);
 			RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.Hard);
 		}
+		if (args.FirstOrDefault(a => a.StartsWith("--trees=")) is { } trees)
+			Trees = trees["--trees=".Length..].Split(',');
+		if (args.FirstOrDefault(a => a.StartsWith("--spacing=")) is { } spacing)
+			Spacing = spacing["--spacing=".Length..].ToFloat();
 		BuildWorld();
 		PlantTrees();
 		Apply(_setup);
@@ -93,7 +102,7 @@ public partial class TreeRange : Node3D
 	private void PlantTrees()
 	{
 		var season = Autumn || OS.GetCmdlineUserArgs().Contains("--autumn") ? "_autumn" : "";
-		var models = new[] { LoadLods("birch_02" + season), LoadLods("birch_01" + season) };
+		var models = Trees.Select(id => LoadLods(ResourceLoader.Exists(ModelPath(id + season)) ? id + season : id)).ToArray();
 		var rng = new RandomNumberGenerator { Seed = 1970 };
 		for (var x = -HalfSize; x <= HalfSize; x += Spacing)
 			for (var z = -HalfSize; z <= HalfSize; z += Spacing)
@@ -102,7 +111,7 @@ public partial class TreeRange : Node3D
 				var basis = new Basis(Vector3.Up, rng.RandfRange(0f, Mathf.Tau)).Scaled(Vector3.One * rng.RandfRange(0.85f, 1.15f));
 				if (Mathf.Abs(at.X) < PathHalfWidth || Mathf.Abs(at.Z) < PathHalfWidth) // two crossing paths to walk
 					continue;
-				var lods = models[_trees.Count % 2];
+				var lods = models[_trees.Count % models.Length];
 				_trees.Add(at);
 				for (var lod = 0; lod < lods.Length; lod++)
 					AddMesh(lods[lod], new Transform3D(basis, at), lod, false);
@@ -117,10 +126,12 @@ public partial class TreeRange : Node3D
 		_meshes.Add((node, lod, shadowOnly));
 	}
 
+	private static string ModelPath(string id) => $"res://assets/models/props/vegetation/{id}.glb";
+
 	/// <summary>The LOD meshes of a tree, with the leaf shader materials put in place of the plain imported ones.</summary>
 	private static Mesh[] LoadLods(string id)
 	{
-		var root = GD.Load<PackedScene>($"res://assets/models/props/vegetation/{id}.glb").Instantiate<Node3D>();
+		var root = GD.Load<PackedScene>(ModelPath(id)).Instantiate<Node3D>();
 		var lods = Enumerable.Range(0, 4).Select(i =>
 		{
 			var mesh = root.FindChildren($"*_LOD{i}", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Single().Mesh;
@@ -199,15 +210,10 @@ public partial class TreeRange : Node3D
 	{
 		_measuring = true;
 		_label.Visible = false;
-		// beside the path, seen from the path 9 m away: nothing stands in between
-		Vector3 Beside(int model) => _trees.Where((t, i) => i % 2 == model && Mathf.Abs(t.X) < 5f && t.Z < -10f).OrderByDescending(t => t.Z).First();
-		(string, Vector3, Vector3) View(string name, Vector3 tree) => (name, new Vector3(0f, EyeHeight, tree.Z + 9f), tree + Vector3.Up * 6f);
-		var views = new (string Name, Vector3 At, Vector3 Look)[]
-		{
-			("wood", new Vector3(0f, EyeHeight, 8f), new Vector3(-1f, 4.5f, -10f)),
-			View("birch_01", Beside(1)),
-			View("birch_02", Beside(0)),
-		};
+		// beside the path, seen from the path: nothing stands in between
+		Vector3 Beside(int model) => _trees.Where((t, i) => i % Trees.Length == model && Mathf.Abs(t.X) < Spacing + 1f && t.Z < -10f).OrderByDescending(t => t.Z).First();
+		(string, Vector3, Vector3) View(string name, Vector3 tree) => (name, new Vector3(0f, EyeHeight, tree.Z + 4f + Spacing), tree + Vector3.Up * 6f);
+		var views = Trees.Select((id, i) => View(id, Beside(i))).Prepend(("wood", new Vector3(0f, EyeHeight, 8f), new Vector3(-1f, 4.5f, -10f))).ToArray();
 		for (var i = 1; i < Setups.Length; i++)
 			foreach (var (name, at, look) in views)
 			{
