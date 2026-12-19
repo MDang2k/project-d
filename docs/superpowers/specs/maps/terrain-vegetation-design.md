@@ -46,7 +46,7 @@ Claude recommended B; the designer picked C and wants to paint the ground by han
 | Player footsteps: a sound and a `NoiseBus` "footstep" event per step, radius by stance (`Player.cs` 1645-1660; `PlayerConfig` walk 7 m, sprint 16 m); one gravel sound set (`data/audio/sfx.json` "footstep"). **AI play no footstep sound** (their only sounds are shots and the grenade pin) | player code | radius and sound set per ground (section 4) |
 | Movement speeds per stance (`MovementModel.cs` 25) | `scripts/systems/MovementModel.cs` | a ground speed multiplier (section 4) |
 | Navigation mesh baked synchronously at raid start from the `Geometry` `NavigationRegion3D` (`RaidLevel.cs` 28, 151-160) | `scripts/raid/RaidLevel.cs` | the bake must include the terrain (section 1) |
-| Trees: beech and oak (`_01`-`_03`, autumn leaves; `_01` also `_summer`), Scots pine `_01`-`_03` (clump-card leaves with albedo and normal textures), spruce `pine_01`-`_03` (palette, low-poly) | `assets/models/props/vegetation`, `assets/textures/vegetation` | summer becomes the default; the autumn ones become the Ewigstein set (section 5) |
+| Trees: beech and oak (`_01`-`_03`, autumn leaves, each also `_summer`), Scots pine `_01`-`_03` (clump-card leaves with albedo and normal textures), spruce `pine_01`-`_03` (palette, low-poly) | `assets/models/props/vegetation`, `assets/textures/vegetation` | summer becomes the default; the autumn ones become the Ewigstein set (section 5) |
 | Layout positions are all on a flat plane at y = 0: a prop's `elevation` and a marker's `height` are above that plane (`MapLayout.cs` 92-93); the Border Strip signals hill stacks props at 4.5 m on mound boxes | `MapLayout.cs` | layout objects keep their heights; the terrain is flattened under them (section 1) |
 | Layout `routes` are walking paths for the validator, not roads; no route kind (`MapLayout.cs` 119-127) | layouts | a `surface` only on real roads (section 3) |
 | No graphics quality settings exist (only `Benchmark.cs` mentions quality) | | the lightweight terrain shader is the default (section 6) |
@@ -184,7 +184,7 @@ All rules are pure logic (`GroundRules`, xUnit), fed by a ground lookup that the
 
 | Id | What | Variants |
 |---|---|---|
-| `beech_02`, `_03`, `oak_02`, `_03` | the existing autumn trees' summer versions | `_summer` (4 files; conifers need none) |
+| `beech_02`, `_03`, `oak_02`, `_03` | the existing autumn trees' summer versions (done) | `_summer` (4 files; conifers need none) |
 | `birch` | birch, white bark, light crown | `_01`, `_02`, each with `_autumn` (yellow) |
 | `fruit_tree` | old apple or pear tree for orchards | `_01`, `_02`, each with `_autumn` |
 | `willow` | riverbank willow | `_01`, `_autumn` |

@@ -3,14 +3,36 @@
 Date: 2026-12-18. For the designer's image model (Nano Banana), same workflow as `prop-reference-prompts-ready.md`. List source: `docs/superpowers/specs/maps/terrain-vegetation-design.md` section 7.
 
 - Each block is complete: paste it alone. Every variant is its own block. Trees, bushes and hedges are three-view sheets; small plants share catalog sheets; grounds are **tileable top-down swatches with no title** (text would spoil the texture: name the saved file after the block id).
-- No prompt for `beech_02`, `beech_03`, `oak_02`, `oak_03` summer versions: the summer leaf textures already exist (`beech_leaves_summer`, `oak_leaves_summer`), so those are a material swap.
+- No prompt for `beech_02`, `beech_03`, `oak_02`, `oak_03` summer versions: they are made, with the same meshes as the autumn files and the summer leaf textures.
 - Autumn variants: generate the summer sheet first, then attach it to the autumn prompt and add: "Same tree as the attached image, same shape and branches, only the leaves change."
 - If a ground swatch shows seams, ask the model: "Make it seamlessly tileable: the left edge must continue into the right edge and the top into the bottom." Save as `ground_<nn>_<name>.png`.
 - Suggested folder (git-excluded like the other references): `.superpowers/vehicle-ref/vegetation/`.
 
+## Status (2026-12-20)
+
+Done means: the model is in `assets/models/props/vegetation/` and imported into Godot. Finished sheets also carry "(done)" in their heading below. Update both when a model is finished.
+
+| Group | Done | Still to do |
+|---|---|---|
+| Birch | `birch_01`, `birch_02`, both with `_autumn` | |
+| Fruit trees | `fruit_tree_01` (apple), `fruit_tree_02` (pear), both with `_autumn` | |
+| Willow, poplar | `willow_01`, `poplar_01`, both with `_autumn` | |
+| Dead and dying trees | `snag_01`, `tree_dying_01`, `tree_dying_02` | |
+| Beech and oak (no prompts here) | `beech_01` to `_03`, `oak_01` to `_03`, all with `_summer` | later: rebuild in the new style (they use the old leaf clumps) |
+| Conifers (no prompts here) | spruce `pine_01` to `_03`, `scots_pine_01` to `_03` | |
+| Saplings and thicket | | `sapling_birch`, `sapling_spruce`, `spruce_thicket_01` |
+| Bushes | | `bush_s`, `bush_m`, `bush_l`, each with `_autumn` |
+| Hedge | | `hedge_section`, `hedge_end`, each with `_autumn` |
+| Fallen log | | `log_fallen_01` |
+| Small plants | | `catalog_plants_1_grasses`, `catalog_plants_2_undergrowth`, `catalog_plants_3_floor_and_plots` |
+| Ivy | | `catalog_ivy` |
+| Ground textures | | all 24, `ground_00` to `ground_23` |
+
+Every sheet still to do needs its reference picture first; the pictures for the finished trees are all in.
+
 ## Trees, bushes and hedges
 
-### `birch_01`
+### `birch_01` (done)
 ```
 Object id: birch_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -20,7 +42,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a mature silver birch, about 16 m tall, crown 7 m wide: a slim white trunk with black horizontal marks and dark rough bark at the base, slender upward branches with thin hanging twigs, a light open oval crown of small bright green leaves in loose clumps, sky visible through it.
 ```
 
-### `birch_01_autumn`
+### `birch_01_autumn` (done)
 ```
 Object id: birch_01_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -30,7 +52,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a mature silver birch, about 16 m tall, crown 7 m wide: a slim white trunk with black horizontal marks, slender branches with thin hanging twigs, a light open oval crown in early autumn: leaves turned yellow and pale gold, a quarter of them already fallen, so the branches show more.
 ```
 
-### `birch_02`
+### `birch_02` (done)
 ```
 Object id: birch_02
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -40,7 +62,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a leaning twin-stemmed silver birch, about 13 m tall: two white trunks forking from one base at knee height and leaning apart, irregular narrow crown of small bright green leaves in loose clumps, a few dead lower twigs.
 ```
 
-### `birch_02_autumn`
+### `birch_02_autumn` (done)
 ```
 Object id: birch_02_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -50,7 +72,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a leaning twin-stemmed silver birch, about 13 m tall: two white trunks forking from one base at knee height and leaning apart, irregular narrow crown in autumn: yellow and gold leaves, a third already fallen.
 ```
 
-### `fruit_tree_01`
+### `fruit_tree_01` (done)
 ```
 Object id: fruit_tree_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -60,7 +82,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: an old unpruned apple tree from an abandoned village orchard, about 6 m tall, crown 6 m wide: short thick gnarled trunk that splits low into crooked branches, a wide rounded dense crown of dark green leaves with a few small green-red apples, water shoots sticking straight up from the branches because nobody pruned it for years.
 ```
 
-### `fruit_tree_01_autumn`
+### `fruit_tree_01_autumn` (done)
 ```
 Object id: fruit_tree_01_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -70,7 +92,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: an old unpruned apple tree, about 6 m tall, crown 6 m wide: short thick gnarled trunk splitting low into crooked branches, water shoots sticking up; leaves turned brown and dull orange, half fallen, a few shrivelled apples still hanging.
 ```
 
-### `fruit_tree_02`
+### `fruit_tree_02` (done)
 ```
 Object id: fruit_tree_02
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -80,7 +102,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: an old tall pear tree from an abandoned orchard, about 9 m tall, crown 5 m wide: straight dark furrowed trunk, upright narrow pyramid crown of glossy dark green leaves, one broken dead branch hanging down on one side.
 ```
 
-### `fruit_tree_02_autumn`
+### `fruit_tree_02_autumn` (done)
 ```
 Object id: fruit_tree_02_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -90,7 +112,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: an old tall pear tree, about 9 m tall, crown 5 m wide: straight dark furrowed trunk, upright narrow pyramid crown with leaves turned dark red and orange-brown, half fallen, one broken dead branch hanging down.
 ```
 
-### `willow_01`
+### `willow_01` (done)
 ```
 Object id: willow_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -100,7 +122,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a mature weeping willow (Trauerweide) on a riverbank, about 14 m tall and 14 m wide: a thick short trunk with grey to dark brown deeply furrowed bark, leaning slightly toward the water, splitting at 2.5 m into a few big arching limbs; from them hang long thin flexible branches in drooping curtains that reach almost to the ground all around, forming a dome you could stand inside. Leaves narrow and spear-shaped, light green with silvery undersides, in long hanging strands with gaps between the strands where the branches show. Not pruned for years: a few dead twigs and one broken limb.
 ```
 
-### `willow_01_autumn`
+### `willow_01_autumn` (done)
 ```
 Object id: willow_01_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -110,7 +132,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a mature weeping willow on a riverbank, about 14 m tall and 14 m wide: thick short trunk with furrowed grey-brown bark leaning slightly toward the water, a few big arching limbs, long drooping curtains of thin branches reaching almost to the ground; the narrow spear-shaped leaves turned golden-yellow, a third already fallen so the hanging branches show through the curtains.
 ```
 
-### `poplar_01`
+### `poplar_01` (done)
 ```
 Object id: poplar_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -120,7 +142,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a tall Lombardy poplar, the kind planted in rows along country roads, about 24 m tall but only 4 m wide: a narrow column-shaped crown from near the ground to the top, branches pointing steeply upward hugging the trunk, small dark green leaves, grey ridged bark at the base.
 ```
 
-### `poplar_01_autumn`
+### `poplar_01_autumn` (done)
 ```
 Object id: poplar_01_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -130,7 +152,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a tall Lombardy poplar, about 24 m tall and 4 m wide, narrow column-shaped crown with steep upward branches; leaves turned bright yellow and pale brown, the top third already bare.
 ```
 
-### `snag_01`
+### `snag_01` (done)
 ```
 Object id: snag_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -140,7 +162,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a dead standing tree (snag), about 10 m tall: a grey barkless trunk with peeling bark strips at the base, the top snapped off jaggedly, four or five thick bare dead branches pointing in different directions, woodpecker holes, a bracket fungus on the side. No leaves.
 ```
 
-### `tree_dying_01`
+### `tree_dying_01` (done)
 ```
 Object id: tree_dying_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -150,7 +172,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a dying beech tree near something wrong, about 14 m tall: a smooth grey trunk, half of the crown bare dead twigs and the other half thin clumps of leaves turned orange and brown out of season, as if autumn came early to only this tree; some bark split open.
 ```
 
-### `tree_dying_02`
+### `tree_dying_02` (done)
 ```
 Object id: tree_dying_02
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
