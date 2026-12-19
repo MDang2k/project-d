@@ -3,7 +3,11 @@ with the method of tools/tree_cards.py: one closed bark mesh for trunk and branc
 Only snag_01 (no "limb_arc": a broken, hollow trunk without leaves) is built from separate tubes here.
 
 Run headless from the repo root:
-  blender -b --factory-startup -P tools/build_trees.py -- birch_01 [more ids | all] [--no-atlas] [--preview-only]
+  blender -b --factory-startup -P tools/build_trees.py -- birch_01 [more ids | all] [--no-atlas] [--no-preview] [--draft] [--cpu]
+
+Work on a tree with --draft: only the summer LOD 0, rendered from three sides for tools/compare_trees.py. It paints
+textures only where they are missing and changes nothing else under assets/. When the designer has approved the shape, build in
+full once and import into Godot; a tree alone needs no test, speed or screenshot runs there (designer).
 
 Writes per family: assets/textures/vegetation/<atlas>_{summer,autumn}_albedo.png, <atlas>_normal.png, <bark>_bark_{albedo,normal}.png;
 per tree: assets/models/props/vegetation/<id>.glb (and <id>_autumn.glb where the tree has an autumn version);
@@ -861,8 +865,9 @@ def build_impostor(lod0, name, coll, wind_top=1.0):
     return link(bpy.data.objects.new(f"{name}_LOD3", me), coll)
 
 
-def build_tree(tid, season, coll):
-    """Empty <name> with <name>_LOD0..LOD3 (one mesh each) and <name>_col-convcolonly. Returns (root, tris per LOD)."""
+def build_tree(tid, season, coll, draft=False):
+    """Empty <name> with <name>_LOD0..LOD3 (one mesh each) and <name>_col-convcolonly; a draft has only LOD 0.
+    Returns (root, tris per LOD)."""
     tree = TREES[tid]
     name = tid if season == "summer" else f"{tid}_autumn"
     root = link(bpy.data.objects.new(name, None), coll)
@@ -875,19 +880,21 @@ def build_tree(tid, season, coll):
         import tree_cards
         card_tree = tree_cards.CardTree(tree)
         branches, wind_top = card_tree.all, card_tree.top + tree_cards.CROWN_OVER
-        lods = card_tree.build_lods(name, mat, coll, lambda: build_extras(tree, branches, name))
+        lods = card_tree.build_lods(name, mat, coll, lambda: build_extras(tree, branches, name), 1 if draft else 3)
     else:
         branches = skeleton(tree)
         wind_top = max(p.z for b in branches for p in b.pts)
         lods = []
-        for lod in range(3):
+        for lod in range(1 if draft else 3):
             parts = [build_trunk(tree, branches, name, lod)]
             if lod < 2:
                 parts += build_extras(tree, branches, name)
             lods.append(join(parts, f"{name}_LOD{lod}", coll))
-    lods.append(build_impostor(lods[0], name, coll, wind_top))
-    col = link(build_collision(tree, branches, name), coll)
-    for o in lods + [col]:
+    col = []
+    if not draft:
+        lods.append(build_impostor(lods[0], name, coll, wind_top))
+        col = [link(build_collision(tree, branches, name), coll)]
+    for o in lods + col:
         o.parent = root
     tris = [sum(len(f.vertices) - 2 for f in o.data.polygons) for o in lods]
     return root, tris
@@ -932,11 +939,12 @@ def write_godot_materials(atlas):
             f.write(GODOT_MAT.format(albedo=f"{atlas}_{season}_albedo.png", normal=f"{atlas}_normal.png"))
 
 
-def view_renders(lod0, name):
+def view_renders(lod0, name, samples=48):
     """Front, side and top of LOD 0, same scale, transparent background: for the comparison with the reference
     sheet (tools/compare_trees.py lays them out)."""
     scn = bpy.context.scene
     preview_light()
+    scn.cycles.samples = samples
     scn.render.film_transparent = True
     scn.render.resolution_x = scn.render.resolution_y = 700
     hidden = [o for o in scn.objects if o.type == "MESH" and o is not lod0 and not o.hide_render]
@@ -1010,6 +1018,37 @@ def preview(columns, path):
         o.hide_render = False
 
 
+def use_gpu():
+    """Cycles on the graphics card, if there is one. --factory-startup forgets the user's setting, so it is made here."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:  # this Blender has no such backend
+            continue
+        prefs.refresh_devices()
+        gpus = [d for d in prefs.devices if d.type == kind]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type == kind
+            bpy.context.scene.cycles.device = "GPU"
+            return print(f"Rendering on {gpus[0].name} ({kind})")
+
+
+def draft(ids):
+    for tid in ids:
+        clear_scene()
+        tree, have = TREES[tid], lambda f: os.path.exists(os.path.join(TEX, f))
+        if not have(f"{tree['bark']}_bark_albedo.png"):
+            make_bark(tree["bark"])
+        if tree["atlas"] and not have(f"{tree['atlas']}_summer_albedo.png"):
+            import tree_cards
+            tree_cards.make_branch_atlas(tree["atlas"])
+        root, tris = build_tree(tid, "summer", bpy.context.scene.collection, draft=True)
+        view_renders(root.children[0], tid, samples=16)
+        print(f"DRAFT {tid}: LOD0 {tris[0]} tris")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ids = [a for a in argv if not a.startswith("--")]
@@ -1018,6 +1057,10 @@ def main():
     no_atlas = "--no-atlas" in argv
     os.makedirs(TEX, exist_ok=True); os.makedirs(SRC, exist_ok=True); os.makedirs(TMP, exist_ok=True)
     clear_scene()
+    if "--cpu" not in argv:
+        use_gpu()
+    if "--draft" in argv:
+        return draft(ids)
     for b in sorted({TREES[t]["bark"] for t in ids}):
         make_bark(b)
     if any(tr.get("broken") for t in ids for tr in TREES[t]["trunks"]):

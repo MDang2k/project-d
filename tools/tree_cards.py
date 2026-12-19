@@ -736,11 +736,10 @@ class CardTree:
         me.materials.append(mat)
         return bpy.data.objects.new("Crown", me)
 
-    def build_lods(self, name, mat, coll, extras):
-        """extras(): more objects for LOD 0 and 1."""
-        """[<name>_LOD0..LOD2], one mesh each, inside their triangle limits."""
+    def build_lods(self, name, mat, coll, extras, count=3):
+        """The first count of [<name>_LOD0..LOD2], one mesh each, inside their triangle limits. extras(): more objects for LOD 0 and 1."""
         bark, cards, out = self.build_bark(), outlines(self.tree["atlas"]) if mat else None, []
-        for i, (n, keep, grow, limit) in enumerate(LODS):
+        for i, (n, keep, grow, limit) in enumerate(LODS[:count]):
             parts = ([self.build_crown(cards, n, keep, grow, mat)] if mat else []) + (extras() if i < 2 else [])
             b = self.lighter_bark(bark, limit - 10 - sum(tris(p) for p in parts), whole=i < 2)
             bpy.context.scene.collection.objects.unlink(b)  # join links it into coll
