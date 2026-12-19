@@ -6,9 +6,9 @@ using Godot;
 namespace ProjectD;
 
 /// <summary>
-/// Tree LOD test: a dense birch wood at walking height, to judge the look of the bent branch cards (14,000 triangles close up) and
+/// Tree LOD test: a dense wood of both birches at walking height, to judge the look of the bent branch cards (13,000 triangles close up) and
 /// what they cost. The sun, shadow reach and field of view are those of the raid maps.
-/// Keys: 1-7 pick a setup, Up/Down move the close-up distance, L tints trees by LOD, WASD + mouse walk, Shift fast, Esc frees the mouse.
+/// Keys: 1-6 pick a setup, Up/Down move the close-up distance, L tints trees by LOD, WASD + mouse walk, Shift fast, Esc frees the mouse.
 /// Dev args after "--": --perf (measure every setup, print <c>TREEPERF</c> lines, quit), --lowest (cheapest shadow filter), --noshadow,
 /// --shots=dir (a picture of every setup, quit), --autumn. Perf needs a window: headless has no renderer to measure.
 /// </summary>
@@ -22,29 +22,28 @@ public partial class TreeRange : Node3D
 
 	/// <summary>One thing to compare. Ends: how far LOD 0, 1 and 2 reach (equal ends skip a LOD); the impostor takes the rest.
 	/// LightShadow: LOD 1 casts the shadow of the trees that show LOD 0.</summary>
-	private record Setup(string Name, bool Cards, float End0, float End1, float End2, bool LightShadow = false, bool Empty = false);
+	private record Setup(string Name, float End0, float End1, float End2, bool LightShadow = false, bool Empty = false);
 
 	private static readonly Setup[] Setups =
 	{
-		new("no trees", true, 0f, 0f, 0f, Empty: true),
-		new("birch_02, old clump cards", false, 30f, 50f, 70f),
-		new("cards, light only", true, 0f, 35f, 70f),
-		new("cards, 6x6 to 10 m", true, 10f, 35f, 70f),
-		new("cards, 6x6 to 10 m, light shadow", true, 10f, 35f, 70f, true),
-		new("cards, 6x6 to 15 m, light shadow", true, 15f, 35f, 70f, true),
-		new("cards, 6x6 to 25 m, light shadow", true, 25f, 35f, 70f, true),
+		new("no trees", 0f, 0f, 0f, Empty: true),
+		new("cards, light only", 0f, 35f, 70f),
+		new("cards, 6x6 to 10 m", 10f, 35f, 70f),
+		new("cards, 6x6 to 10 m, light shadow", 10f, 35f, 70f, true),
+		new("cards, 6x6 to 15 m, light shadow", 15f, 35f, 70f, true),
+		new("cards, 6x6 to 25 m, light shadow", 25f, 35f, 70f, true),
 	};
 
 	/// <summary>Plant the autumn versions.</summary>
 	[Export] public bool Autumn { get; set; }
 
-	private readonly List<(MeshInstance3D Node, bool Cards, int Lod, bool ShadowOnly)> _meshes = new();
+	private readonly List<(MeshInstance3D Node, int Lod, bool ShadowOnly)> _meshes = new();
 	private readonly List<Vector3> _trees = new();
 	private readonly StandardMaterial3D[] _tints = new[] { Colors.Red, Colors.Orange, Colors.Yellow, Colors.SkyBlue }
 		.Select(c => new StandardMaterial3D { AlbedoColor = new Color(c, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha }).ToArray();
 	private Camera3D _cam = null!;
 	private Label _label = null!;
-	private Setup _setup = Setups[4];
+	private Setup _setup = Setups[4]; // 15 m: the spec's distance
 	private bool _tint;
 	private bool _measuring;
 
@@ -103,21 +102,19 @@ public partial class TreeRange : Node3D
 				var basis = new Basis(Vector3.Up, rng.RandfRange(0f, Mathf.Tau)).Scaled(Vector3.One * rng.RandfRange(0.85f, 1.15f));
 				if (Mathf.Abs(at.X) < PathHalfWidth || Mathf.Abs(at.Z) < PathHalfWidth) // two crossing paths to walk
 					continue;
+				var lods = models[_trees.Count % 2];
 				_trees.Add(at);
-				for (var m = 0; m < models.Length; m++)
-				{
-					for (var lod = 0; lod < models[m].Length; lod++)
-						AddMesh(models[m][lod], new Transform3D(basis, at), m == 1, lod, false);
-					AddMesh(models[m][1], new Transform3D(basis, at), m == 1, 1, true);
-				}
+				for (var lod = 0; lod < lods.Length; lod++)
+					AddMesh(lods[lod], new Transform3D(basis, at), lod, false);
+				AddMesh(lods[1], new Transform3D(basis, at), 1, true);
 			}
 	}
 
-	private void AddMesh(Mesh mesh, Transform3D at, bool cards, int lod, bool shadowOnly)
+	private void AddMesh(Mesh mesh, Transform3D at, int lod, bool shadowOnly)
 	{
 		var node = new MeshInstance3D { Mesh = mesh, Transform = at };
 		AddChild(node);
-		_meshes.Add((node, cards, lod, shadowOnly));
+		_meshes.Add((node, lod, shadowOnly));
 	}
 
 	/// <summary>The LOD meshes of a tree, with the leaf shader materials put in place of the plain imported ones.</summary>
@@ -144,11 +141,11 @@ public partial class TreeRange : Node3D
 	{
 		_setup = setup;
 		var ends = new[] { setup.End0, setup.End1, setup.End2, Never };
-		foreach (var (node, cards, lod, shadowOnly) in _meshes)
+		foreach (var (node, lod, shadowOnly) in _meshes)
 		{
 			var begin = shadowOnly || lod == 0 ? 0f : ends[lod - 1];
 			var end = shadowOnly ? ends[0] : ends[lod];
-			node.Visible = !setup.Empty && cards == setup.Cards && end > begin && (!shadowOnly || setup.LightShadow);
+			node.Visible = !setup.Empty && end > begin && (!shadowOnly || setup.LightShadow);
 			node.VisibilityRangeBegin = begin;
 			node.VisibilityRangeEnd = end == Never ? 0f : end;
 			node.CastShadow = shadowOnly ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly
@@ -202,11 +199,14 @@ public partial class TreeRange : Node3D
 	{
 		_measuring = true;
 		_label.Visible = false;
-		var tree = _trees.OrderBy(t => t.DistanceTo(new Vector3(-9f, 0f, -6f))).First();
+		// beside the path, seen from the path 9 m away: nothing stands in between
+		Vector3 Beside(int model) => _trees.Where((t, i) => i % 2 == model && Mathf.Abs(t.X) < 5f && t.Z < -10f).OrderByDescending(t => t.Z).First();
+		(string, Vector3, Vector3) View(string name, Vector3 tree) => (name, new Vector3(0f, EyeHeight, tree.Z + 9f), tree + Vector3.Up * 6f);
 		var views = new (string Name, Vector3 At, Vector3 Look)[]
 		{
 			("wood", new Vector3(0f, EyeHeight, 8f), new Vector3(-1f, 4.5f, -10f)),
-			("close", new Vector3(0f, EyeHeight, 0f), tree + Vector3.Up * 7f),
+			View("birch_01", Beside(1)),
+			View("birch_02", Beside(0)),
 		};
 		for (var i = 1; i < Setups.Length; i++)
 			foreach (var (name, at, look) in views)
@@ -235,7 +235,7 @@ public partial class TreeRange : Node3D
 			case InputEventKey { Pressed: true, Echo: false } k:
 				if (k.PhysicalKeycode >= Key.Key1 && k.PhysicalKeycode < Key.Key1 + Setups.Length)
 					Apply(Setups[k.PhysicalKeycode - Key.Key1]);
-				else if (k.PhysicalKeycode is Key.Up or Key.Down && _setup.Cards && !_setup.Empty)
+				else if (k.PhysicalKeycode is Key.Up or Key.Down && !_setup.Empty)
 				{
 					var end = Mathf.Clamp(_setup.End0 + (k.PhysicalKeycode == Key.Up ? 1f : -1f), 0f, _setup.End1);
 					Apply(_setup with { Name = $"cards, 6x6 to {end:0} m{(_setup.LightShadow ? ", light shadow" : "")}", End0 = end });
@@ -264,7 +264,7 @@ public partial class TreeRange : Node3D
 		var move = new Vector3(Axis(Key.A, Key.D), 0f, Axis(Key.W, Key.S)).Rotated(Vector3.Up, _cam.Rotation.Y);
 		_cam.Position += move.LimitLength(1f) * (Input.IsPhysicalKeyPressed(Key.Shift) ? 12f : 3f) * (float)delta;
 		var vp = GetViewport().GetViewportRid();
-		var close = _setup.Empty || !_setup.Cards ? 0 : _trees.Count(t => t.DistanceTo(_cam.Position) < _setup.End0);
+		var close = _setup.Empty ? 0 : _trees.Count(t => t.DistanceTo(_cam.Position) < _setup.End0);
 		_label.Text = $"{Engine.GetFramesPerSecond():0} fps   gpu {RenderingServer.ViewportGetMeasuredRenderTimeGpu(vp):0.0} ms   " +
 			$"{RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame) / 1000}k triangles\n" +
 			$"{_setup.Name}   ({close} trees at 6x6)\n\n" +

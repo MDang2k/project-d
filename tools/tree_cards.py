@@ -1,14 +1,14 @@
 """The second tree method of tools/build_trees.py: trunk and limbs are ONE closed mesh, the crown is made of bent branch cards.
 
 - Bark: a single vertex extruded into a skeleton, Skin modifier with a radius per vertex (the trunk's measured on the reference
-  sheet: "profile"), Subdivision, Decimate, all applied.
+  sheet: "profile" or "stems"), Subdivision, Decimate, all applied.
 - Atlas (style "branch" in build_trees.ATLASES): 4 pictures of a small branch (stem, twigs, leaves) in a 2 x 2 atlas. "kinds": a
   "fan" spreads up and out, a "hang" is a bundle of long thin twigs, an "arch" is a branch bending over with twigs hanging from it.
 - Crown: groups of 3 or 4 cards along the limbs. A card is a grid cut around its picture's outline and bent; its stem starts on the
   limb. Hang cards leave the limb outwards and bend over until they hang (seen from outside); arch cards stand upright and point
   outwards (seen from the side, where a hang card is edge-on). Every LOD uses the same cards (LOD 2 every third, bigger), so switching does not show.
 
-A tree uses this method when its build_trees.TREES entry has a "profile". Only build_trees.py calls in here.
+A tree uses this method when its build_trees.TREES entry has a "limb_arc". Several "stems": the others fork off the first. Only build_trees.py calls in here.
 """
 import bpy, bmesh, math, os, random
 import numpy as np
@@ -227,6 +227,7 @@ def outline(mask, dist_map, n):
 LIMB_SHARE, LIMB_TIP = 0.42, 0.018  # limb root radius as a share of the trunk there; tip radius in metres
 SINK = 0.25  # the foot goes this deep into the ground
 BARK_TRIS = 1450  # LOD 0; in the other LODs the bark gets what the leaves leave of the limit
+SPLIT_RING = .6  # metres above the point where stems part to the first ring of each
 SITE_GAP = 1.35  # metres between card groups along a limb
 LOWEST_LEAF = 2.9  # metres: cards shrink to end above this, so one can walk and see under the crown (trees are placed down to 0.85 size)
 CROWN_OVER = 1.6  # metres the leaves stand over the trunk's tip, for the wind's height share
@@ -272,17 +273,16 @@ def check_one_piece(o):
 def apply_modifiers(o):
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     o.modifiers.clear(); o.data = me
+    if len({i for p in me.polygons for i in p.vertices}) < len(me.vertices):  # Skin can leave a stray vertex at a fork
+        bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.to_mesh(me); bm.free()
 
 
-class CardTree:
-    def __init__(self, tree):
-        self.tree = tree
-        self.thick = tree.get("thickness", 1.0)
-        self.profile = [(s, r * self.thick) for s, r in tree["profile"]]
-        self.trunk = BT.skeleton(dict(tree, limbs=0))[0]
-        self.top = self.trunk.pts[-1].z
-        self.limbs = self.plan()  # [(height on the trunk, limb, [(limb point it leaves from, fork)])]
-        self.all = [self.trunk] + [b for _, l, f in self.limbs for b in [l] + [x for _, x in f]]
+class Stem:
+    """A trunk. profile: [(share of its top's height, radius)]."""
+    def __init__(self, pts, profile):
+        self.pts, self.profile, self.top = pts, profile, pts[-1].z
 
     def radius(self, z):
         s = z / self.top
@@ -291,23 +291,70 @@ class CardTree:
                 return ra + (rb - ra) * max(0, s - a) / (b - a)
         return self.profile[-1][1]
 
-    def on_trunk(self, z):
-        for a, b in zip(self.trunk.pts, self.trunk.pts[1:]):
+    def at(self, z):
+        z = max(z, self.pts[0].z)
+        for a, b in zip(self.pts, self.pts[1:]):
             if z <= b.z:
                 return a.lerp(b, (z - a.z) / (b.z - a.z))
-        return self.trunk.pts[-1].copy()
+        return self.pts[-1].copy()
 
-    def plan(self):
+
+class Limb:
+    """z: height on its stem; forks: [(limb point it leaves from, Branch)]; dead: a dark twig without leaves."""
+    def __init__(self, stem, z, branch, forks, dead=False):
+        self.stem, self.z, self.branch, self.forks, self.dead = stem, z, branch, forks, dead
+
+
+class CardTree:
+    def __init__(self, tree):
+        self.tree = tree
+        self.thick = tree.get("thickness", 1.0)
+        if "stems" in tree:  # [(height, sideways, radius)] each, in an upright plane turned by "turn" degrees
+            turn = Matrix.Rotation(math.radians(tree["turn"]), 3, "Z")
+            self.stems = [Stem([turn @ Vector((x, 0, z)) for z, x, _ in s], [(z / s[-1][0], r * self.thick) for z, _, r in s])
+                          for s in tree["stems"]]
+        else:
+            self.stems = [Stem(BT.skeleton(dict(tree, limbs=0))[0].pts, [(s, r * self.thick) for s, r in tree["profile"]])]
+        self.top = max(s.top for s in self.stems)
+        self.limbs = [l for s in self.stems for l in sorted(self.plan(s) + self.dead_twigs(s), key=lambda l: l.z)]
+        limbs = [(b, l.dead) for l in self.limbs for b in [l.branch] + [f for _, f in l.forks]]
+        self.all = [BT.Branch(s.pts, [s.radius(p.z) for p in s.pts], 0) for s in self.stems] + [b for b, _ in limbs]
+        self.is_dead = [False] * len(self.stems) + [d for _, d in limbs]
+
+    def outward(self, stem):
+        """Azimuth away from the other stems."""
+        d = stem.pts[-1] - sum((s.pts[-1] for s in self.stems), Vector()) / len(self.stems)
+        return math.atan2(d.y, d.x) if len(self.stems) > 1 else 0
+
+    def dead_twigs(self, stem):
+        """tree["dead"]: (stem number, height, degrees from outwards, length)"""
+        out, rng = [], random.Random(self.tree["seed"] + 5)
+        for i, z, deg, L in self.tree.get("dead", []):
+            if self.stems[i] is not stem:
+                continue
+            az = self.outward(stem) + math.radians(deg); p = stem.at(z); R = stem.radius(z)
+            pts = arc(p, az, 48, 18, L, 4, rng)
+            pts.insert(1, p + (pts[1] - p).normalized() * (R * 1.3 + .05) / math.cos(math.radians(48)))
+            pts = pts[:2] + [q for q in pts[2:] if (q - p).length > (pts[1] - p).length + .12]
+            m = len(pts) - 1
+            twig = BT.Branch(pts, [.045] + [.045 - .035 * (i - 1) / (m - 1) for i in range(1, m + 1)], 1)
+            fork = arc(pts[2], az + rng.choice((-.8, .8)), 60, 30, L * .42, 2, rng)
+            out.append(Limb(stem, z, twig, [(2, BT.Branch(fork, [.024, .018, .009], 2))], True))
+        return out
+
+    def plan(self, stem):
         t, out = self.tree, []
-        rng = random.Random(t["seed"])
+        rng = random.Random(t["seed"] + self.stems.index(stem)); away = self.outward(stem)
         (short, more), (el0, el1) = t["limb_len"], t["limb_arc"]
         for k in range(t["limbs"]):
             x = k / (t["limbs"] - 1)
-            z = self.top * (t["crown_base"] + .67 * x ** .78)
-            R = self.radius(z) / self.thick; r0 = max(.02, R * LIMB_SHARE)  # full size: paths do not move with the thickness
+            z = stem.top * (t["crown_base"] + round(.94 - t["crown_base"], 3) * x ** .78)
+            R = stem.radius(z) / self.thick; r0 = max(.02, R * LIMB_SHARE)  # full size: paths do not move with the thickness
             az = k * 2.39996 + rng.uniform(-.25, .25)
             L = (more * (1 - x) ** .55 + short) * (.78 if k == 0 else 1) * rng.uniform(.92, 1.08)
-            pts = arc(self.on_trunk(z), az, el0, el1, L, 5 if L > 2.6 else 4, rng)
+            if len(self.stems) > 1:  # short towards the other stem
+                L *= 1 - .55 * max(0, -math.cos(az)); az += away
+            pts = arc(stem.at(z), az, el0, el1, L, 5 if L > 2.6 else 4, rng)
             # first ring clear of the trunk's corners (skin rings are square: corners reach 1.41 R)
             e = math.radians(40)
             d = Vector((math.cos(az) * math.cos(e), math.sin(az) * math.cos(e), math.sin(e)))
@@ -324,7 +371,7 @@ class CardTree:
                 fp = arc(pts[i], az + sgn * rng.uniform(.6, .95), el0 + 1, el1 - 2, L * (.5 - .12 * j), 3, rng)
                 fr = limb.radii[i] * .72
                 forks.append((i, BT.Branch(fp, [fr, fr * .8, fr * .5, .012], 2)))
-            out.append((z, limb, forks))
+            out.append(Limb(stem, z, limb, forks))
         return out
 
     # ---- bark
@@ -339,29 +386,40 @@ class CardTree:
             n.co = co; n[skin].radius = (r, r)
             return n
 
-        v = bm.verts.new((0, 0, -SINK)); v[skin].radius = (self.profile[0][1] * 1.05,) * 2
-        joints, zs = [], [z for z, _, _ in self.limbs]
-        stops = [(x * self.top, None) for x in (0, .016, .047, .094, .14, .21)]
-        for i, z in enumerate(zs):  # a trunk ring between every two joints, or the joints pinch
-            # the ring above must clear the limb's first ring, or the joint swallows it and the trunk pinches
-            limb = self.limbs[i][1]
-            above = limb.pts[1].z + limb.radii[1] * .8 + self.radius(z) * .2
-            if i + 1 < len(zs):
-                above = min(above, zs[i + 1] - self.radius(zs[i + 1]) * .7 - .06)
-            stops += [(z - self.radius(z) * .7, None), (z, i), (above, None)]
-            assert above < self.top
-        for z, i in stops + [(self.top, None)]:
-            v = extrude(v, self.on_trunk(z), self.radius(z))
-            if i is None:
-                continue
-            _, limb, forks = self.limbs[i]
-            nodes = [v]; joints.append(v)
-            for q, r in zip(limb.pts[1:], limb.radii[1:]):
-                nodes.append(extrude(nodes[-1], q, r))
-            for start, f in forks:
-                w = nodes[start]
-                for q, r in zip(f.pts[1:], f.radii[1:]):
-                    w = extrude(w, q, r)
+        foot = bm.verts.new((0, 0, -SINK)); foot[skin].radius = (self.stems[0].profile[0][1] * 1.05,) * 2
+        joints, split = [], self.stems[1].pts[0].z if len(self.stems) > 1 else None
+        for stem in self.stems:
+            limbs = [l for l in self.limbs if l.stem is stem]; zs = [l.z for l in limbs]
+            v, stops = foot, [(x * stem.top, None) for x in (0, .016, .047, .094, .14, .21)]
+            if split and stem is self.stems[0]:  # the stems part at a joint
+                stops = [s for s in stops if s[0] < split - .4] + [(split, "split"), (split + SPLIT_RING, None)]
+            elif split:
+                v, stops = fork, [(split + SPLIT_RING, None)]
+            for i, (z, l) in enumerate(zip(zs, limbs)):  # a trunk ring between every two joints, or the joints pinch
+                # the ring above must clear the limb's first ring, or the joint swallows it and the trunk pinches
+                limb = l.branch
+                above = limb.pts[1].z + limb.radii[1] * .8 + stem.radius(z) * .2
+                if i + 1 < len(zs):
+                    above = min(above, zs[i + 1] - stem.radius(zs[i + 1]) * .7 - .06)
+                stops += [(z - stem.radius(z) * .7, None), (z, l), (above, None)]
+                assert above < stem.top
+            stops.append((stem.top, None))
+            assert all(a[0] < b[0] for a, b in zip(stops, stops[1:])), f"limbs too close: {[round(s[0], 2) for s in stops]}"
+            for z, l in stops:
+                v = extrude(v, stem.at(z), stem.radius(z))
+                if l is None:
+                    continue
+                joints.append(v)
+                if l == "split":
+                    fork = v
+                    continue
+                nodes = [v]
+                for q, r in zip(l.branch.pts[1:], l.branch.radii[1:]):
+                    nodes.append(extrude(nodes[-1], q, r))
+                for start, f in l.forks:
+                    w = nodes[start]
+                    for q, r in zip(f.pts[1:], f.radii[1:]):
+                        w = extrude(w, q, r)
         # A joint vertex gets no ring of its own; its radius only tells Skin how finely to split the edges around it.
         # A big one stops the split: an extra ring inside the trunk would cut the limb loose.
         # Trunk joints only: two joints in a row (the forks) would get a ring of that size between them.
@@ -401,7 +459,8 @@ class CardTree:
         return o
 
     def uv_map(self, me):
-        """The bark layout of build_trees.build_trunk. Birch: trunk v = height share, limbs v 0.3-0.9; tiling barks: metres. u once around."""
+        """The bark layout of build_trees.build_trunk. Birch: trunk v = height share, limbs v 0.3-0.9, dead twigs the
+        dark foot; tiling barks: metres. u once around."""
         lines = [segs(b) for b in self.all]
         axes = [(b.pts[-1] - b.pts[0]).normalized() for b in self.all]
         birch, tile = self.tree["bark"] == "birch", BT.BARKS[self.tree["bark"]].get("tile", 2.0)
@@ -421,11 +480,11 @@ class CardTree:
             c, pick = f.center, None
             for bi, b in enumerate(self.all):
                 dist, s, _, q = locate(c, bi)
-                score = dist / (self.radius(q.z) if bi == 0 else b.radii[0] * (1 - s) + b.radii[-1] * s)
+                score = dist / (self.stems[bi].radius(q.z) if bi < len(self.stems) else b.radii[0] * (1 - s) + b.radii[-1] * s)
                 if pick is None or score < pick[0]:
                     pick = (score, bi)
             bi = pick[1]; ax = axes[bi]
-            ref = Vector((1, 0, 0)) if bi == 0 else Vector((0, 0, 1))
+            ref = Vector((1, 0, 0)) if bi < len(self.stems) else Vector((0, 0, 1))
             e1 = (ref - ax * ref.dot(ax)).normalized(); e2 = ax.cross(e1)
             ang = lambda p: (math.atan2(p.dot(e2), p.dot(e1)) / (2 * math.pi)) % 1
             u0 = ang(locate(c, bi)[2])
@@ -434,25 +493,29 @@ class CardTree:
                 _, s, rad, _ = locate(p, bi)
                 u = ang(rad) if rad.length > 1e-4 else u0
                 u += round(u0 - u)  # no jump across the seam
-                v = s * lines[bi][1] / tile if not birch else min(1, max(0, p.z / self.top)) if bi == 0 else .3 + .6 * s
+                v = (s * lines[bi][1] / tile if not birch else min(1, max(0, p.z / self.top)) if bi < len(self.stems)
+                     else .01 + .03 * s if self.is_dead[bi] else .3 + .6 * s)
                 uv.data[li].uv = (u, v)
 
     # ---- crown
 
     def sites(self):
-        """Card groups: (point, branch direction, card size, at the tip?)"""
-        out = []
-        for _, limb, forks in self.limbs:
-            size = min(2.7, max(1.95, segs(limb)[1] * .58))
-            for b, t0 in [(limb, .42)] + [(f, .55) for _, f in forks]:
+        """Card groups: (point, branch direction, card size, at the tip?, stem, on the stem's top?)"""
+        out, small = [], self.tree.get("card", 1.95)
+        for l in self.limbs:
+            if l.dead:
+                continue
+            limb = l.branch; size = min(2.7, max(small, segs(limb)[1] * .58))
+            for b, t0 in [(limb, .42)] + [(f, .55) for _, f in l.forks]:
                 k = max(1, round(segs(b)[1] * (1 - t0) / SITE_GAP))
                 for i in range(k + 1 if b is limb else k):
                     t = t0 + (1 - t0) * (i / k if b is limb else (i + 1) / k)
                     p, d = BT.interp(b.pts, min(.985, t))
                     if all((p - q[0]).length > SITE_GAP * .62 for q in out):
-                        out.append((p, d, size * (1 if b is limb else .88), t > .95))
-        for s in (.80, .87, .93, .985):
-            out.append((self.on_trunk(self.top * s), Vector((0, 0, 1)), 2.1, s > .9))
+                        out.append((p, d, size * (1 if b is limb else .88), t > .95, l.stem, False))
+        for stem in self.stems:
+            for s in (.80, .87, .93, .985):
+                out.append((stem.at(stem.top * s), Vector((0, 0, 1)), small + .15, s > .9, stem, True))
         return out
 
     def build_crown(self, cards, n, keep, grow, mat):
@@ -460,12 +523,13 @@ class CardTree:
         rng = random.Random(self.tree["crown_seed"])
         kinds = BT.ATLASES[self.tree["atlas"]]["kinds"]; of = {k: [v for v in range(4) if kinds[v] == k] for k in ORIGIN}
         bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); wind = bm.loops.layers.uv.new("Wind"); normals = []
+        droop = self.tree.get("droop", 1)  # every how many groups have arch and hang cards
         groups = self.sites(); mid = sum((g[0] for g in groups), Vector()) / len(groups); drawn = 0
-        for gi, (p, d, size, tip) in enumerate(groups):
+        for gi, (p, d, size, tip, stem, leader) in enumerate(groups):
             count = 3 + (gi % 2); base = rng.uniform(0, 2 * math.pi); gc = p + d * size * .45
-            axis = self.on_trunk(min(self.top, max(0, gc.z))); out = gc - axis; out.z = (gc.z - mid.z) * .35
+            axis = stem.at(min(stem.top, max(0, gc.z))); out = gc - axis; out.z = (gc.z - mid.z) * .35
             out = (out.normalized() if out.length > .2 else Vector((0, 0, 1))) * .75 + Vector((0, 0, .3))
-            phase = rng.random(); leader = gi >= len(groups) - 4  # the groups on the trunk's top, see sites()
+            phase = rng.random()
             for k in range(count):
                 pitch = math.radians(rng.uniform(10, 26) if leader else rng.uniform(22, 42) if tip else rng.uniform(42, 66))
                 U = BT.rotate_out(d, pitch, base + k * 2 * math.pi / count + rng.uniform(-.3, .3))
@@ -480,15 +544,15 @@ class CardTree:
                 L = size * rng.uniform(.88, 1.1); v = rng.choice(of["fan"]); mir = rng.random() < .5
                 bend, cup, ph = BEND * rng.uniform(.6, 1.2), CUP * rng.uniform(.6, 1.3), rng.uniform(0, 6.28)
                 drawn += 1; L *= grow
-                side = p - self.on_trunk(min(self.top, max(0, p.z)))
+                side = p - stem.at(min(stem.top, max(0, p.z)))
                 az = gi * 2.39996 if leader else math.atan2(side.y, side.x)
                 turn, el = rng.uniform(-.9, .9), rng.uniform(-.1, .45)
-                if of["arch"] and (k == count - 1 or (leader and k == count - 2)):
+                if gi % droop == 0 and of["arch"] and (k == count - 1 or (leader and k == count - 2)):
                     az += k * 2.2 if leader else turn * .8
                     U, N = Vector((0, 0, 1)), Vector((math.sin(az), -math.cos(az), 0))  # U x N is the way out
                     v, mir, bend = rng.choice(of["arch"]), False, .25
                     L *= rng.uniform(.8, 1.15)
-                elif k == count - 2 and of["hang"] and not leader:
+                elif gi % droop == 0 and k == count - 2 and of["hang"] and not leader:
                     az += turn
                     U = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
                     N = Vector((-math.cos(az) * math.sin(el), -math.sin(az) * math.sin(el), math.cos(el)))
@@ -504,6 +568,8 @@ class CardTree:
                     off = -drop - cup * x * x + RIPPLE * (math.sin(x * 9 + ph) + math.sin(y * 8 + ph * 1.7)) * min(1, abs(y) * 3)
                     made[key] = X * x + U * f + N * off
                 L = min(L, (p.z - LOWEST_LEAF) / max(1e-3, -min(v.z for v in made.values())))
+                # the bigger cards of LOD 2 must not make the tree taller
+                L = min(L, max(.5, (stem.top + CROWN_OVER + .3 - p.z) / max(1e-3, max(v.z for v in made.values()))))
                 assert L > .3, f"a card at {p.z:.1f} m has no room to hang"
                 for key, rel in made.items():
                     co = p + rel * L

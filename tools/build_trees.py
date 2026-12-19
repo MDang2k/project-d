@@ -1,7 +1,7 @@
 """Builds the deciduous trees of the terrain and vegetation spec (docs/superpowers/specs/maps/terrain-vegetation-design.md s7)
 the same way the beech and Scots pine were made: a detailed leaf clump is rendered to a 3 x 3 leaf atlas (3 clump variants
 in columns; front, side and top views in rows), and the game tree is a low-poly trunk plus one 3-plane star card per clump.
-Trees with a "profile" (birch_01) use the newer method of tools/tree_cards.py instead: one closed bark mesh and bent branch cards.
+Trees with a "limb_arc" (the birches) use the newer method of tools/tree_cards.py instead: one closed bark mesh and bent branch cards.
 
 Run headless from the repo root:
   blender -b --factory-startup -P tools/build_trees.py -- birch_01 [more ids | all] [--no-atlas] [--preview-only]
@@ -55,9 +55,6 @@ def lin(hexstr):
 
 # Clump styles: round (outward and up), droop (birch: twigs hang at the ends), hang (willow curtains), column (poplar).
 ATLASES = {
-    "birch_leaves": dict(style="droop", S=3.2, strands=16, leaves=3400, leaf=(0.12, 0.08), attach=-0.05,
-                         summer=["93B44A", "7FA03E", "A8C65A", "6E9036"], autumn=["E8C040", "F2D054", "D8A830", "C8962E"],
-                         autumn_keep=0.75, twig="6A5A4A"),
     # style "branch" (tree_cards.py): pictures of whole small branches, for bent cards
     "birch_branch": dict(style="branch", kinds=("fan", "fan", "hang", "arch"), summer=["8DB446", "7BA03A", "A3C655", "6C9036", "97BC4C"], odd_leaf="B79A48",
                          autumn=["E8C040", "F2D054", "D8A830", "C8962E"], autumn_keep=0.75, twig="4E4036", twig_young="7A6248"),
@@ -100,10 +97,16 @@ TREES = {
                      profile=[(0, .60), (.016, .53), (.047, .43), (.094, .36), (.14, .33), (.28, .30), (.37, .27), (.49, .21),
                               (.57, .18), (.66, .14), (.76, .11), (.85, .06), (1, .02)], thickness=0.9,
                      crown_base=0.27, limbs=14, limb_len=(1.4, 3.9), limb_arc=(50, -48)),
-    "birch_02": dict(family="birches", atlas="birch_leaves", bark="birch", seed=23, autumn=True,
-                     trunks=[dict(h=12.5, r=0.15, lean=(0.16, 0.03), base=0.9), dict(h=12.0, r=0.14, lean=(-0.15, -0.04), base=0.9)],
-                     stump=dict(h=1.1, r=0.27), mode="along", crown_base=0.35, limbs=14, limb_len=2.2, limb_angle=40,
-                     limb_up=0.12, shape="oval", twigs=4, twig_len=1.3, twig_droop=0.06, clumps=70, clump_gap=1.3, dead_twigs=4),
+    # stems: (height, sideways, radius) up each trunk, in an upright plane turned by "turn" degrees so front and side both show the V
+    "birch_02": dict(family="birches", atlas="birch_branch", bark="birch", seed=23, crown_seed=41, autumn=True,
+                     trunks=[dict(h=13.3, r=0.36)], turn=40,
+                     stems=[[(0, 0, .68), (.2, 0, .59), (.4, 0, .54), (.86, 0, .47), (1.76, 0, .40), (2.45, 0, .38), (3.05, -.22, .23),
+                             (3.56, -.40, .21), (4.46, -.74, .21), (5.8, -.96, .19), (7.6, -1.16, .155), (8.96, -1.20, .12),
+                             (10.8, -1.20, .08), (12.1, -1.24, .05), (13.3, -1.44, .02)],
+                            [(2.45, 0, .38), (3.05, .45, .22), (3.56, .59, .20), (4.46, .84, .20), (5.8, .96, .17), (7.16, 1.22, .14),
+                             (8.96, 1.49, .09), (10.8, 1.69, .06), (12.3, 1.88, .02)]], thickness=0.9,
+                     dead=[(0, 4.1, 10, 1.8), (0, 4.95, 165, 1.3), (1, 3.8, -15, 1.3), (1, 4.55, 170, .9)],
+                     crown_base=0.43, limbs=10, limb_len=(1.1, 1.9), limb_arc=(52, -12), card=1.9, droop=2),
     "fruit_tree_01": dict(family="fruit_trees", atlas="apple_leaves", bark="fruit", seed=31, autumn=True,
                           trunks=[dict(h=1.8, r=0.26, lean=(0.06, 0.02), flare=1.5)], mode="whorl", limbs=6, limb_len=3.8,
                           limb_angle=42, limb_up=0.12, shape="round", twigs=7, twig_len=1.6, twig_droop=0.0, clumps=80,
@@ -1102,7 +1105,7 @@ def build_tree(tid, season, attach, coll):
         a = tree["atlas"]
         s = season if ATLASES[a].get("autumn") else "summer"
         mat = tex_mat(f"{a}_{s}", os.path.join(TEX, f"{a}_{s}_albedo.png"), os.path.join(TEX, f"{a}_normal.png"), True)
-    if tree.get("profile"):
+    if "limb_arc" in tree:
         import tree_cards
         card_tree = tree_cards.CardTree(tree)
         branches, wind_top = card_tree.all, card_tree.top + tree_cards.CROWN_OVER
