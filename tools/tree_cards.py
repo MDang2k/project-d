@@ -639,7 +639,8 @@ class CardTree:
             if l.dead:
                 continue
             limb = l.branch; size = min(max(2.7, small), max(small, segs(limb)[1] * .58))
-            for b, t0 in [(limb, .42)] + [(f, .55) for _, f in l.forks]:
+            on_limb, on_fork = self.tree.get("leaves_from", (.42, .55))  # the share of the branch where the leaves start
+            for b, t0 in [(limb, on_limb)] + [(f, on_fork) for _, f in l.forks]:
                 k = max(1, round(segs(b)[1] * (1 - t0) / gap))
                 for i in range(k + 1 if b is limb else k):
                     t = t0 + (1 - t0) * (i / k if b is limb else (i + 1) / k)
@@ -649,6 +650,9 @@ class CardTree:
         for stem in self.stems:
             for s in self.tree.get("leaders", (.80, .87, .93, .985)):
                 out.append((stem.at(stem.top * s), Vector((0, 0, 1)), small + .15, s > .9, stem, True))
+        if "low_card" in self.tree:  # the lowest group's cards are this much bigger, the top's are not
+            zs = [g[0].z for g in out]
+            out = [(p, d, size * (1 + (self.tree["low_card"] - 1) * (max(zs) - p.z) / (max(zs) - min(zs))), *rest) for p, d, size, *rest in out]
         if "leafy" in self.tree:  # leaves on this side only
             side = Vector(self.tree["leafy"])
             out = [g for g in out if (g[0] - self.stems[0].at(min(self.stems[0].top, g[0].z))).to_2d().dot(side) > .25]
@@ -740,6 +744,8 @@ class CardTree:
         """The first count of [<name>_LOD0..LOD2], one mesh each, inside their triangle limits. extras(): more objects for LOD 0 and 1."""
         bark, cards, out = self.build_bark(), outlines(self.tree["atlas"]) if mat else None, []
         for i, (n, keep, grow, limit) in enumerate(LODS[:count]):
+            if i == 2:
+                keep, grow = self.tree.get("far_cards", (keep, grow))  # for crowns of few groups, where a lost card shows
             parts = ([self.build_crown(cards, n, keep, grow, mat)] if mat else []) + (extras() if i < 2 else [])
             b = self.lighter_bark(bark, limit - 10 - sum(tris(p) for p in parts), whole=i < 2)
             bpy.context.scene.collection.objects.unlink(b)  # join links it into coll
