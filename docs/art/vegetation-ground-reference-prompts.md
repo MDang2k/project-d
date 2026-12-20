@@ -24,8 +24,8 @@ Done means: the model is in `assets/models/props/vegetation/` and imported into 
 | Bushes | `bush_s`, `bush_m`, `bush_l`, each with `_autumn` | |
 | Hedge | `hedge_section`, `hedge_end` (4 m long, as its picture shows), each with `_autumn` | |
 | Fallen log | `log_fallen_01` (6.2 m long, as its picture shows) | |
-| Small plants | | `catalog_plants_1_grasses`, `catalog_plants_2_undergrowth`, `catalog_plants_3_floor_and_plots` |
-| Ivy | | `catalog_ivy` |
+| Small plants (in `plants/`; sizes from the prompts, the pictures are out of scale) | `catalog_plants_1_grasses`: `grass_short`, `grass_tall`, `rye_thistle`, `reed`, `grass_dry`, `grass_rimed`<br>`catalog_plants_2_undergrowth`: `bramble`, `fern`, `nettle`, `poppy`, `cornflower`, `dandelion`<br>`catalog_plants_3_floor_and_plots`: `twigs`, `branch_dead`, `cones_bark`, `cabbage_row`, `potato_row`, `tilled_end` | later: the tilled-soil ground texture on the vegetable rows |
+| Ivy | `catalog_ivy`: `ivy_01`, `ivy_02`, `ivy_03` | |
 | Ground textures | | all 24, `ground_00` to `ground_23` |
 
 Every sheet still to do needs its reference picture first; the pictures for the finished ones are all in.
@@ -324,7 +324,7 @@ Object: a fallen spruce trunk lying on the ground, about 12 m long and 0.5 m thi
 
 ## Small plants (catalog sheets)
 
-### `catalog_plants_1_grasses`
+### `catalog_plants_1_grasses` (done)
 ```
 Object id: catalog_plants_1_grasses
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -334,7 +334,7 @@ Orthographic catalog sheet of several small separate plants, made for a 3D model
 Items: 1. short meadow grass tuft, 25 cm, green going yellow at the tips. 2. tall wild grass clump, 90 cm, seed heads, green and straw. 3. self-sown rye and thistle clump, 1.2 m, pale gold rye ears and purple thistle heads. 4. reed clump, 1.8 m, tall stiff green-grey stalks with brown feathery tops. 5. dry dead grass tuft, 30 cm, brown and orange (autumn). 6. frost-rimed grass tuft, 30 cm, green blades coated in thick white frost crystals (no glow, no blue light).
 ```
 
-### `catalog_plants_2_undergrowth`
+### `catalog_plants_2_undergrowth` (done)
 ```
 Object id: catalog_plants_2_undergrowth
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -344,7 +344,7 @@ Orthographic catalog sheet of several small separate plants, made for a 3D model
 Items: 1. bramble clump, 0.8 m tall and 1.5 m wide, arching thorny red-brown stems, dark green leaves, a few blackberries. 2. bracken fern, 70 cm, several large fronds. 3. stinging nettle patch, 80 cm, upright stems with saw-toothed leaves. 4. wild red poppies, 50 cm, a small cluster. 5. blue cornflowers, 50 cm, a small cluster. 6. dandelions and dandelion clocks, 20 cm, a small cluster.
 ```
 
-### `catalog_plants_3_floor_and_plots`
+### `catalog_plants_3_floor_and_plots` (done)
 ```
 Object id: catalog_plants_3_floor_and_plots
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -354,7 +354,7 @@ Orthographic catalog sheet of several small separate plants, made for a 3D model
 Items: 1. a scatter of small dry twigs, 60 cm across. 2. a fallen dead branch with side twigs, 2 m long. 3. a few pine cones and a broken bark piece. 4. a short row of five cabbages, 2 m long, some leaves eaten by pests. 5. a short row of potato plants, 2 m long, bushy green tops. 6. a tilled-soil strip end with a stick marker, 1 m.
 ```
 
-### `catalog_ivy`
+### `catalog_ivy` (done)
 ```
 Object id: catalog_ivy
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.

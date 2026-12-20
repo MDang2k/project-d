@@ -175,7 +175,7 @@ All rules are pure logic (`GroundRules`, xUnit), fed by a ground lookup that the
 
 - Terrain3D: the `lightweight` shader variant is the default (no graphics settings exist yet; a settings menu may offer the full shader later) **(verify the look)**; textures 1024 px **(tune)**, BC-compressed with mipmaps; world background none.
 - Plant draw calls: about 10 for painted plant layers, one per instancer mesh LOD per visible cell; target under 200 extra draw calls at the busiest viewpoint, measured with the `--perf` probe before and after **(tune)**.
-- Trees, triangles by distance **(tune)**: LOD 0 up to 15,000, only within 15 m of the camera (designer: bent 6x6 branch cards); LOD 1 up to 2,500 to 35 m, built from the same cards as LOD 0 so the switch does not show; LOD 2 up to 600 to 70 m; then the impostor. LOD 0 casts no shadow itself, LOD 1 casts it. Bushes: LOD 0 up to 2,800, then up to 900 and 550. Hedge 3,600 / 1,200 / 720, spruce thicket (seven trees) 5,200 / 2,700 / 1,000, fallen log 2,800 / 1,500 / 800, saplings 1,300 / 450 / 250; same distances as the trees (designer approved LOD 0). Painted plant clumps 8-60 **(tune)**. `snag_01` has no leaves and no LOD 0 above 1,500; `tree_dying_02` has no cards either and spends about 7,000 on its bare twigs.
+- Trees, triangles by distance **(tune)**: LOD 0 up to 15,000, only within 15 m of the camera (designer: bent 6x6 branch cards); LOD 1 up to 2,500 to 35 m, built from the same cards as LOD 0 so the switch does not show; LOD 2 up to 600 to 70 m; then the impostor. LOD 0 casts no shadow itself, LOD 1 casts it. Bushes: LOD 0 up to 2,800, then up to 900 and 550. Hedge 3,600 / 1,200 / 720, spruce thicket (seven trees) 5,200 / 2,700 / 1,000, fallen log 2,800 / 1,500 / 800, saplings 1,300 / 450 / 250; same distances as the trees (designer approved LOD 0). Painted plants have two versions, near and far (designer): grasses, reeds and rye 32-48 / 10-14, fern, nettle and bramble 42-82 / 12-30, flowers 84-92 / 24-30, ivy 32-60 / 2-8; the few pieces of wood 400-650 / 150-210, the vegetable rows and the tilled end 190-810 / 40-270 **(tune)**. `snag_01` has no leaves and no LOD 0 above 1,500; `tree_dying_02` has no cards either and spends about 7,000 on its bare twigs.
 - Measured in `scenes/maps/tree_range.tscn` (1,600 birches, RTX 4060 Laptop, 1080p): LOD 0 within 10, 15 or 25 m costs no measurable GPU time. Leaf overdraw and sun shadows are the cost of a wood, not triangles. Still to be measured on the GTX 1060 class target.
 
 ## 7. The model and texture list (designer: Claude's picks)
@@ -201,11 +201,11 @@ The spruce (`pine_01`-`_03`) and Scots pine already exist.
 
 ### Painted plant clumps (`assets/models/props/vegetation/plants/`)
 
-Short grass tuft, tall grass clump, rye and thistle clump, reed clump, bramble clump, fern, wildflowers (poppy, cornflower, dandelion), nettles, dry tuft (autumn), rimed tuft (frost), twigs and branch, cabbage and potato rows. About 15 small files.
+Done, 18 files from `tools/ground_plants.py`: `grass_short`, `grass_tall` (0.9 m), `rye_thistle` (1.2 m), `reed` (1.8 m), `grass_dry` (autumn), `grass_rimed` (frost), `bramble`, `fern`, `nettle`, `poppy`, `cornflower`, `dandelion`, `twigs`, `branch_dead`, `cones_bark`, `cabbage_row`, `potato_row`, `tilled_end` (rows lie along x). All plants share one texture and the material `assets/materials/vegetation/ground_plants.tres`, so each layer is one draw call per version; wood, cones and soil have their own materials.
 
 ### Wall plants
 
-Ivy patches for kit walls (`ivy_01`-`_03`, flat cards), placed as layout `object` props with no collision by building passes (Claude's call).
+Ivy patches for kit walls (done: `ivy_01` climbing 2 m, `ivy_02` hanging 1.4 m with its origin on the wall's top edge, `ivy_03` young tendrils 1.2 m; the wall is the plane z 0 in Godot, the leaves look to +z; material `ivy.tres`), placed as layout `object` props with no collision by building passes (Claude's call).
 
 ### Ground textures (`assets/textures/ground/`)
 
