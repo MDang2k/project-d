@@ -10,7 +10,7 @@ Date: 2026-12-18. For the designer's image model (Nano Banana), same workflow as
 
 ## Status (2026-12-20)
 
-Done means: the model is in `assets/models/props/vegetation/` and imported into Godot. Finished sheets also carry "(done)" in their heading below. Update both when a model is finished.
+All 57 sheets are done. Done means: the model is in `assets/models/props/vegetation/` (textures: `assets/textures/ground/`) and imported into Godot. Finished sheets also carry "(done)" in their heading below. Update both when a model is finished.
 
 | Group | Done | Still to do |
 |---|---|---|
@@ -24,11 +24,11 @@ Done means: the model is in `assets/models/props/vegetation/` and imported into 
 | Bushes | `bush_s`, `bush_m`, `bush_l`, each with `_autumn` | |
 | Hedge | `hedge_section`, `hedge_end` (4 m long, as its picture shows), each with `_autumn` | |
 | Fallen log | `log_fallen_01` (6.2 m long, as its picture shows) | |
-| Small plants (in `plants/`; sizes from the prompts, the pictures are out of scale) | `catalog_plants_1_grasses`: `grass_short`, `grass_tall`, `rye_thistle`, `reed`, `grass_dry`, `grass_rimed`<br>`catalog_plants_2_undergrowth`: `bramble`, `fern`, `nettle`, `poppy`, `cornflower`, `dandelion`<br>`catalog_plants_3_floor_and_plots`: `twigs`, `branch_dead`, `cones_bark`, `cabbage_row`, `potato_row`, `tilled_end` | later: the tilled-soil ground texture on the vegetable rows |
+| Small plants (in `plants/`; sizes from the prompts, the pictures are out of scale) | `catalog_plants_1_grasses`: `grass_short`, `grass_tall`, `rye_thistle`, `reed`, `grass_dry`, `grass_rimed`<br>`catalog_plants_2_undergrowth`: `bramble`, `fern`, `nettle`, `poppy`, `cornflower`, `dandelion`<br>`catalog_plants_3_floor_and_plots`: `twigs`, `branch_dead`, `cones_bark`, `cabbage_row`, `potato_row`, `tilled_end` | |
 | Ivy | `catalog_ivy`: `ivy_01`, `ivy_02`, `ivy_03` | |
-| Ground textures | | all 24, `ground_00` to `ground_23` |
+| Ground textures (in `assets/textures/ground/`, from `tools/ground_textures.py`) | all 24, `ground_00` to `ground_23` | optional: a new `ground_17_frost_grass` picture (its blades come out about 60 cm long) |
 
-Every sheet still to do needs its reference picture first; the pictures for the finished ones are all in.
+The reference pictures for all sheets are in.
 
 ## Trees, bushes and hedges
 
@@ -366,168 +366,168 @@ Items: draw each ivy patch FLAT against an invisible wall, as a FRONT VIEW only 
 
 ## Ground swatches (no title)
 
-### `ground_00_meadow`
+### `ground_00_meadow` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: short unmown meadow grass seen from above, green going yellow and straw at the tips, a few clover patches and tiny wildflowers, small glimpses of dark soil between the blades.
 ```
 
-### `ground_01_worn_grass`
+### `ground_01_worn_grass` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: trampled worn grass with bare brown dirt patches showing through in irregular blotches, flattened blades, a few small stones.
 ```
 
-### `ground_02_conifer_floor`
+### `ground_02_conifer_floor` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: spruce forest floor: a carpet of brown and rust fallen needles, a few spruce cones, small twigs, dark soil showing in places, a little green moss.
 ```
 
-### `ground_03_broadleaf_floor`
+### `ground_03_broadleaf_floor` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: beech wood floor in summer: last year's brown fallen leaves pressed flat, patches of green moss, small twigs, beech nut husks, dark soil.
 ```
 
-### `ground_04_packed_earth`
+### `ground_04_packed_earth` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: bare hard-packed brown earth of a farmyard or footpath, dry and slightly cracked, small embedded pebbles, a few flattened grass blades at random.
 ```
 
-### `ground_05_mud`
+### `ground_05_mud` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: wet dark brown mud of a forest track, small shallow puddles reflecting grey sky, churned with boot prints, a few stones and bits of straw.
 ```
 
-### `ground_06_pebbles`
+### `ground_06_pebbles` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: riverbank of rounded pebbles and coarse gravel, 1 to 8 cm, grey, beige and brown, some sand between them, dry.
 ```
 
-### `ground_07_quarry_rock`
+### `ground_07_quarry_rock` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 4 m x 4 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: bare grey quarry rock floor, flat broken stone slabs with cracks, rock dust and chips, a few rust-coloured stains.
 ```
 
-### `ground_08_asphalt`
+### `ground_08_asphalt` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 4 m x 4 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: old grey asphalt road surface from the 1960s, worn and faded, a network of cracks with grass and weeds growing in them, a few patched repairs, loose grit.
 ```
 
-### `ground_09_cobbles`
+### `ground_09_cobbles` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: German village street of grey granite cobblestones (Kopfsteinpflaster), each stone about 10 to 12 cm, laid in arcs, dark joints with moss and small weeds, some stones sunk.
 ```
 
-### `ground_10_gravel`
+### `ground_10_gravel` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: crushed grey stone gravel and rail ballast, sharp-edged stones 2 to 5 cm, a few rust stains and weeds.
 ```
 
-### `ground_11_concrete_slabs`
+### `ground_11_concrete_slabs` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 4 m x 4 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: East German border patrol road of perforated concrete slabs (Lochplatten): rectangular grey slabs about 3 m x 1 m laid lengthwise across the image, each with a regular grid of rectangular holes about 10 cm wide, grass and dirt growing in the holes, cracked edges. The slab joints must line up at the image edges.
 ```
 
-### `ground_12_raked_sand`
+### `ground_12_raked_sand` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 4 m x 4 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: the raked control strip of a border: fine pale beige sand with faint parallel rake lines running left to right, softened by five years of rain, small weeds and tufts of grass poking through here and there.
 ```
 
-### `ground_13_rubble`
+### `ground_13_rubble` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: ground of a collapsed building: broken red bricks, chunks of grey plaster and mortar, splintered wood bits, dust, a few weeds.
 ```
 
-### `ground_14_farm_track`
+### `ground_14_farm_track` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 4 m x 4 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: a country farm track running left to right across the whole image: two bare brown wheel ruts about 40 cm wide and 1.4 m apart, a strip of grass in the middle, grass on both outer edges. The track must continue seamlessly at the left and right edges.
 ```
 
-### `ground_15_scorched`
+### `ground_15_scorched` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: burnt ground: blackened earth and grey ash, charred grass stubble, small bits of charcoal, a few patches of brown singed grass at random.
 ```
 
-### `ground_16_autumn_leaves`
+### `ground_16_autumn_leaves` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: a thick carpet of freshly fallen autumn leaves (beech, oak, birch) in orange, rust, brown and yellow, dry and curled, a little dead grass showing through. Natural colours only, nothing glowing.
 ```
 
-### `ground_17_frost_grass`
+### `ground_17_frost_grass` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: green summer grass coated in thick white hoarfrost crystals, as if frozen overnight in July; white rime on every blade, darker green showing in between. Plain white frost: no blue light, no glow, no green tint.
 ```
 
-### `ground_18_tall_grass`
+### `ground_18_tall_grass` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: the soil level under a dense stand of tall wild grass, seen from above: dense green and straw grass blades, many flattened and dry at the bottom, dark shadows between the stems, seed heads.
 ```
 
-### `ground_19_wild_field`
+### `ground_19_wild_field` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: an abandoned crop field gone wild, seen from above: pale gold self-sown rye stalks, thistle rosettes, weeds and grass, faint old plough furrows running left to right underneath.
 ```
 
-### `ground_20_reed_bed`
+### `ground_20_reed_bed` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: wet muddy ground of a reed bed at a riverbank, seen from above: dark wet mud, standing water in small patches, broken brown reed stalks lying flat, green shoots.
 ```
 
-### `ground_21_bramble`
+### `ground_21_bramble` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: the ground under a bramble patch seen from above: a tangle of thorny red-brown stems and dark green bramble leaves over dry leaf litter and soil.
 ```
 
-### `ground_22_fern_floor`
+### `ground_22_fern_floor` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Surface: forest clearing floor full of bracken, seen from above: green fern fronds overlapping, brown dead fronds from last year, leaf litter and moss underneath.
 ```
 
-### `ground_23_tilled_soil`
+### `ground_23_tilled_soil` (done)
 ```
 Seamless tileable ground texture, square 1:1, seen straight down from directly above (orthographic, no perspective, no horizon). The image covers 2 m x 2 m of ground. Soft even overcast light from above: no directional shadows, no highlights, no vignette, no darker edges, so it repeats without visible seams. Lightly stylized game texture: readable shapes, muted natural colours, moderate detail, nothing that draws the eye or repeats obviously (no single big stone, puddle or leaf that would be spotted repeating). Fill the whole frame edge to edge with the surface. No text, no title, no labels, no border, no objects other than the surface itself. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 

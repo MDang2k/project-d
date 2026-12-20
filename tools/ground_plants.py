@@ -8,7 +8,7 @@ These plants are drawn by the thousand, so they are a few bent cards each, and a
 petals), like the branch pictures of tree_cards.py. Only wood, cones and soil are real meshes with their own materials.
 
 --draft: only LOD 0 of each plant, rendered from three sides into .superpowers/tree-build/; changes nothing under assets/ except
-textures that are missing. --far: the far version too. --paint: paint the textures again, all or only these pictures. Without --draft: LOD 0 and 1, the GLB files, the materials.
+textures that are missing. --far: the far version too. --paint: paint the textures again, all or only these pictures. Without --draft: LOD 0 and 1, the GLB files, the materials; the .blend only with all.
 
 Sizes in metres. A plant is scaled to its "size" (height, width): the prompts' sizes, because hiding depends on them.
 """
@@ -711,8 +711,8 @@ class GroundPlant:
                 for j in range(len(across) - 1):
                     f = bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
                     for lp in f.loops:
-                        lp[uv].uv = (lp.vert.co.x / .45, lp.vert.co.y / .45)
-            soil = BT.tex_mat("soil_bark", *[os.path.join(BT.TEX, f"soil_bark_{k}.png") for k in ("albedo", "normal")], False)
+                        lp[uv].uv = (lp.vert.co.x / 2 + .5, lp.vert.co.y / 2 + .5)  # the picture covers 2 x 2 m, furrows along x
+            soil = BT.tex_mat("soil_tilled", *[os.path.join(BT.TEX, f"soil_tilled_{k}.png") for k in ("albedo", "normal")], False)
             return [self.solid("Soil", bm, soil)]
         self.solids.append(make)
         return top
@@ -891,7 +891,7 @@ def main():
             bpy.context.view_layer.update(); BT.view_renders(lod, lod.name if lod.name[-1] != "0" else r.name, samples=24); lod.location.z = 0
             for i, m in enumerate(mats):
                 lod.data.materials[i] = m
-    if not draft:
+    if not draft and set(ids) == set(PLANTS):  # a build of a few plants must not drop the others from the source file
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BT.SRC, "ground_plants.blend"))
 
 

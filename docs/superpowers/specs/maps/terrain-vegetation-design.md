@@ -118,6 +118,9 @@ One table of ground types, `data/world/ground_types.tres` (a `GroundTypeSet` res
 
 24 grounds of the 32 Terrain3D allows; 8 left for later maps.
 
+- **Looks (designer approved the pictures):** a ground must not show a repeating pattern or straight borders.
+  - The textures are never turned or shifted per tile: `detiling_rotation` and `detiling_shift` stay 0 on every Terrain3D texture. Where two turned tiles meet, height blending keeps the higher pixel, which leaves pale streaks. The repetition is broken in the texture itself (section 7), by broad patches of colour (`macro_variation_enabled`, colours and scales **(tune)**), by scattered patches of related grounds (section 3, first pass) and by the plants.
+  - Grounds meet by height (Terrain3D's own blending, `blend_sharpness` 0.5 **(tune)**): stones stay on top, grass fills the gaps.
 - **Which ground counts** at a position: Terrain3D's `get_texture_id` gives base id, overlay id and blend; the overlay counts when blend is 0.5 or more, else the base **(Claude's call)**. A hole or a position outside the terrain counts as "no ground" (graybox floors, buildings): rules fall back to today's values (loudness 1, no rustle, no hiding, speed 1).
 - **Inside buildings and on floors** the character is not on terrain; the ground lookup is skipped when the character's floor is not the terrain (Claude's call: the floor collider under the feet is not the Terrain3D body).
 
@@ -153,6 +156,13 @@ The generator's first pass reads new layout markers (raid map standard additions
 | `forest` | rect or polygon, `mix` (`spruce_stand`, `beech_wood`, `mixed`, `birch_regrowth`, `orchard`, `willow_bank`), `density` | scatters instancer trees, bushes, logs and snags by the mix and the map seed; paints the matching forest floor underneath |
 | `autumn` | rect or polygon, `falloff` metres | swaps deciduous trees and bushes inside to their autumn models, paints autumn leaf carpet in the middle and blends to the normal ground over the falloff (section 5) |
 
+**How the first pass paints (designer approved the pictures), all widths (tune), all noise seeded:**
+  - **Wandering edges:** every border between two grounds is moved in and out by noise, up to about 1 m for roads, the `edge` width for `ground` areas. No straight painted borders, except paving (cobbles, concrete slabs).
+  - **Bands along roads:** from the road outward: road, bare packed earth (about 0.5 m), worn grass (about 1.5 m), meadow.
+  - **Farm tracks** are two painted lanes of packed earth or gravel with a strip of worn grass between them, so they follow curves. `ground_14_farm_track` has straight ruts in the picture: only for straight stretches along the x axis and for hand painting. For the rules, each point counts as the ground painted there.
+  - **Scattered patches:** large meadows get patches of worn grass and tall grass, a few metres wide, at random. Tall grass scattered this way is painted with a blend under 0.5, so it is only a look: it does not count as hiding ground (rule in section 2).
+  - **Plants thin out** towards roads: full density on meadow, sparse on worn grass, none on the road and the earth band.
+
 Mixes live in `data/world/forest_mixes.tres` (models, weights, spacing) **(Claude's call)**. Every existing `foliage` volume keeps working; the first pass also fills each one with bushes (visual only inside it, above).
 
 ## 4. Footsteps, rustle, slowdown, hiding (code)
@@ -173,7 +183,7 @@ All rules are pure logic (`GroundRules`, xUnit), fed by a ground lookup that the
 
 ## 6. Budgets (GTX 1060 6 GB, 60 fps at 1080p lowest)
 
-- Terrain3D: the `lightweight` shader variant is the default (no graphics settings exist yet; a settings menu may offer the full shader later) **(verify the look)**; textures 1024 px **(tune)**, BC-compressed with mipmaps; world background none.
+- Terrain3D: the `lightweight` shader variant is the default (no graphics settings exist yet; a settings menu may offer the full shader later) **(verify the look)**; ground textures 2048 px, BC3 with mipmaps: 256 MB of graphics memory for the 24 grounds (1024 px would be 64 MB; halve them if the GTX 1060 class target runs short) **(tune)**; world background none. The lightweight shader supports no detiling, projection or painted rotation and scale, which this design does not use; it keeps the broad colour patches.
 - Plant draw calls: about 10 for painted plant layers, one per instancer mesh LOD per visible cell; target under 200 extra draw calls at the busiest viewpoint, measured with the `--perf` probe before and after **(tune)**.
 - Trees, triangles by distance **(tune)**: LOD 0 up to 15,000, only within 15 m of the camera (designer: bent 6x6 branch cards); LOD 1 up to 2,500 to 35 m, built from the same cards as LOD 0 so the switch does not show; LOD 2 up to 600 to 70 m; then the impostor. LOD 0 casts no shadow itself, LOD 1 casts it. Bushes: LOD 0 up to 2,800, then up to 900 and 550. Hedge 3,600 / 1,200 / 720, spruce thicket (seven trees) 5,200 / 2,700 / 1,000, fallen log 2,800 / 1,500 / 800, saplings 1,300 / 450 / 250; same distances as the trees (designer approved LOD 0). Painted plants have two versions, near and far (designer): grasses, reeds and rye 32-48 / 10-14, fern, nettle and bramble 42-82 / 12-30, flowers 84-92 / 24-30, ivy 32-60 / 2-8; the few pieces of wood 400-650 / 150-210, the vegetable rows and the tilled end 190-810 / 40-270 **(tune)**. `snag_01` has no leaves and no LOD 0 above 1,500; `tree_dying_02` has no cards either and spends about 7,000 on its bare twigs.
 - Measured in `scenes/maps/tree_range.tscn` (1,600 birches, RTX 4060 Laptop, 1080p): LOD 0 within 10, 15 or 25 m costs no measurable GPU time. Leaf overdraw and sun shadows are the cost of a wood, not triangles. Still to be measured on the GTX 1060 class target.
@@ -209,7 +219,11 @@ Ivy patches for kit walls (done: `ivy_01` climbing 2 m, `ivy_02` hanging 1.4 m w
 
 ### Ground textures (`assets/textures/ground/`)
 
-The 24 grounds of section 2: tileable, 1024 px **(tune)**, albedo with height and normal with roughness, packed with Terrain3D's channel packer. Made from the designer's reference images (top-down tileable swatches).
+Done, 48 files from `tools/ground_textures.py`: two per ground, `<name>_albedo_height.png` (alpha = height) and `<name>_normal_rough.png` (OpenGL normal, alpha = roughness), already packed for Terrain3D, 2048 px. Made from the designer's reference images (top-down tileable swatches): each texture is sewn from irregular pieces of the swatch, cut where they differ least, and softened with a brush filter to match the painted plants. Cobbles and concrete slabs are only repeated; raked sand, farm track, wild field and tilled soil keep their rows, which run along the texture's x axis.
+
+- **Size on the ground:** 8 m per repeat for quarry rock, asphalt, concrete slabs, raked sand and farm track (`uv_scale` 0.25), 4 m for all others (`uv_scale` 0.5). Terrain3D's shaders halve the value, so one repeat is 2 / `uv_scale` metres **(verify in the pinned Terrain3D version)**.
+- **Import:** VRAM compressed with mipmaps. `<name>_normal_rough` must never be imported as a normal map (`compress/normal_map` stays 0 or 2): that drops the alpha, the roughness.
+- `soil_tilled_albedo` / `_normal` in `assets/textures/vegetation/` are a 2 m cut of the tilled soil for the vegetable row models.
 
 **Order for the model designer:** (1) the four summer versions (every map gets summer at once); (2) bush set and hedge; (3) birch, fruit tree, willow, poplar; (4) painted plant clumps; (5) snag, log, saplings, dying trees, spruce thicket; (6) autumn variants; (7) ivy. Plant models follow the existing trees' look so forests read as one style (Claude's call). The trees of `tools/build_trees.py` (birch, fruit, poplar, willow, dying) have one closed bark mesh for trunk and branches and bent cards with pictures of leafy branches; the beech, oak and pines keep their older clump cards. Bushes, hedges, saplings, thicket and log come from `tools/small_plants.py` (same cards, thin stems). Wind: leaves and grass sway gently in the shader; no wind gameplay.
 
@@ -231,9 +245,9 @@ Pure logic with xUnit: `GroundRules` (loudness, rustle by stance, speed, hide by
 
 ## 9. Build order
 
-1. Terrain3D install and a test map: terrain, collision, navigation bake, ground lookup, player and AI footsteps by ground (with placeholder textures).
+1. Terrain3D install and a test map: terrain, collision, navigation bake, ground lookup, player and AI footsteps by ground (the ground textures are ready: section 7).
 2. First pass generator for the Border Strip and Kreuzdorf (ground areas, road surfaces, forests, flat pads, cut walls and holes) and the re-sync rules. Neither map has Ewigstein, so autumn is tested on the test map until the Cascade Site or Hochwald exist.
-3. Rustle, slowdown and hiding; painted plant layers with placeholder clumps.
+3. Rustle, slowdown and hiding; painted plant layers (the plant models are ready).
 4. `VegetationColliders`; forests on the instancer with the existing trees.
 5. Models and textures as they arrive; each lands on every map through the asset tables.
 6. Designer paints each map by hand.
@@ -241,7 +255,7 @@ Pure logic with xUnit: `GroundRules` (loudness, rustle by stance, speed, hide by
 ## Docs updated with this spec
 
 - Raid map standard: the `ground`, `forest` and `autumn` markers, route `surface`, terrain data ownership.
-- Pipeline spec: section 7 gets the vegetation and ground set; ground textures as a texture exception (tileable 1024 px).
+- Pipeline spec: section 7 gets the vegetation and ground set; ground textures as a texture exception (tileable 2048 px).
 - Hochwald spec: heights come from the terrain.
 - CLAUDE.md approved addons: Terrain3D (with the build).
 - README "Not built yet": a line for this spec.
