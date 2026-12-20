@@ -77,6 +77,8 @@ def spray(atlas, variant, season):
     rng, fall = random.Random(BT.stable(atlas) * 31 + variant), random.Random(BT.stable(atlas + "_autumn") + variant)
     autumn = season == "autumn"
     bm = bmesh.new(); col = bm.loops.layers.color.new("Col")  # byte colours: sRGB hex goes in as is
+    if spec.get("needles"):
+        return frond(bm, col, spec, variant, rng)
     pal = [BT.vcol(h) for h in spec["summer"]]
     pal_autumn = [BT.vcol(h) for h in spec.get("autumn") or spec["summer"]]
     dark, young = BT.vcol(spec["twig"]), BT.vcol(spec["twig_young"])
@@ -160,9 +162,46 @@ def spray(atlas, variant, season):
     for k in range(spec.get("fruit_n", 0)):  # in front of the leaves, under a twig
         q, _, _ = fall.choice([s for s in spots if abs(s[0].x) < .36 and .25 < s[0].z < .8])
         ball(bm, col, Vector((q.x, -.10, q.z - .02)), .042 * fall.uniform(.85, 1.1), BT.vcol(spec["fruit"][k % len(spec["fruit"])]))
+    if variant == 3 and "berries" in spec:  # (clusters, berries in each, radius, summer colours, autumn colours): only in the last picture
+        n, count, r, summer, fallen = spec["berries"]; tones = [BT.vcol(h) for h in (fallen if autumn else summer)]
+        for mid in rng.sample([s[0] for s in spots if abs(s[0].x) < .30 and .40 < s[0].z < .86], n):
+            for k in range(count):
+                q = rng.uniform(0, 1) ** .5 * r * 3.2; a = rng.uniform(0, 6.28)
+                ball(bm, col, Vector((mid.x + math.cos(a) * q * 1.25, -.10 - rng.uniform(0, .04), mid.z + math.sin(a) * q * .8)), r * rng.uniform(.8, 1.15), rng.choice(tones))
+    return picture(bm, variant)
+
+
+def picture(bm, variant):
     ob = BT.link(bpy.data.objects.new(f"spray{variant}", BT.mesh_from_bm(f"spray{variant}", bm)))
     ob.location = (0, 0, -.5)
     return ob
+
+
+def frond(bm, col, spec, variant, rng):
+    """Spruce: a stem with side twigs in one plane, needles close together on both sides. The last picture is the upright leading shoot."""
+    pal, tip = [BT.vcol(h) for h in spec["summer"]], BT.vcol(spec["tip"]); dark = BT.vcol(spec["twig"]); lead = variant == 3
+    main = curve(Vector((0, 0, 0)), (.05, -.06, .02, 0)[variant], .93, (.15, -.2, .1, 0)[variant], rng, 12); twigs = [(main, .011, 1.0)]
+    for k in range(7 if lead else 17):
+        t = (.05 + .5 * k / 6) if lead else (.07 + .84 * k / 16); p, d = at(main, t); s = 1 if k % 2 else -1
+        L = (.30 - .12 * k / 6 if lead else .47 * (1 - t) ** .72 * min(1, .55 + 2.2 * t) + .05) * rng.uniform(.88, 1.1)
+        pts = curve(p, math.atan2(d.x, d.z) + s * rng.uniform(.72, .92) * (.7 if lead else 1), L, -s * rng.uniform(.1, .4), rng, 7); twigs.append((pts, .007, .9))
+        for j in range(0 if lead or L < .2 else 2):
+            q, e = at(pts, .35 + .3 * j); u = 1 if j % 2 else -1
+            twigs.append((curve(q, math.atan2(e.x, e.z) + u * .7, L * .34, 0, rng, 4), .005, .8))
+    for pts, r, size in twigs:
+        pts = [q for q in pts if abs(q.x) < .46 and q.z < .95]
+        if len(pts) < 2:
+            continue
+        BT.tube(bm, pts, [r * (1 - .6 * i / len(pts)) for i in range(len(pts))], 5, col, dark, cap=False); length = sum((b - a).length for a, b in zip(pts, pts[1:]))
+        n = max(4, int(length / .0075))
+        for i in range(n + 1):
+            t = i / n; q, e = at(pts, min(t, .999)); s = 1 if i % 2 else -1; a = math.atan2(e.x, e.z) + (0 if i == n else s * rng.uniform(.45, .95))
+            up = Vector((math.sin(a), 0, math.cos(a))); L = spec["leaf"][0] * size * rng.uniform(.8, 1.15) * (1 - .35 * t); p = q.copy(); p.y = rng.uniform(-.05, .05)
+            if abs((p + up * L).x) > .49 or not .0 < (p + up * L).z < .985:
+                continue
+            c = rng.choice(pal); w = max(0, t - .6) * 1.6; c = [x * (1 - w) + y * w for x, y in zip(c, tip)]
+            leaf(bm, col, p, up, (rng.gauss(0, .5), rng.gauss(0, .3)), L, c, rng.uniform(.75, 1.08), HALF_LEAF["willow"], spec["leaf"][1])
+    return picture(bm, variant)
 
 
 def make_branch_atlas(atlas):
@@ -203,7 +242,7 @@ ORIGIN = {"fan": (.5, 0), "hang": (.5, 0), "arch": (.06, .59)}  # where the stem
 M = 128  # cells per side of the coarse distance map
 
 
-def outlines(atlas):
+def outlines(atlas, grids=None):
     """{grid size: [(points, quads) per picture]}: flat grids over the pictures, empty cells dropped, the border pulled in to the leaves."""
     px = BT.load_px(os.path.join(BT.TEX, f"{atlas}_summer_albedo.png"))[..., 3] > .5
     A = px.shape[0] // 2
@@ -215,7 +254,7 @@ def outlines(atlas):
         for y in range(M):
             d[y] = np.sqrt(((ys[None] - y) ** 2 + (xs[None] - np.arange(M)[:, None]) ** 2).min(axis=1))
         dists.append(d / M)
-    return {n: [outline(masks[v], dists[v], n) for v in range(4)] for n, *_ in LODS}
+    return {n: [outline(masks[v], dists[v], n) for v in range(4)] for n in grids or [l[0] for l in LODS]}
 
 
 def outline(mask, dist_map, n):

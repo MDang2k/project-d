@@ -1,11 +1,11 @@
 """Builds the deciduous trees of the terrain and vegetation spec (docs/superpowers/specs/maps/terrain-vegetation-design.md s7)
 with the method of tools/tree_cards.py: one closed bark mesh for trunk and branches, and bent cards with pictures of leafy branches.
-Only snag_01 (no "limb_arc": a broken, hollow trunk without leaves) is built from separate tubes here.
+Entries with "plant" (bushes, hedges, saplings, thicket, log) come from tools/small_plants.py. Only snag_01 (no "limb_arc": a broken, hollow trunk without leaves) is built from separate tubes here.
 
 Run headless from the repo root:
   blender -b --factory-startup -P tools/build_trees.py -- birch_01 [more ids | all] [--no-atlas] [--no-preview] [--draft] [--cpu]
 
-Work on a tree with --draft: only the summer LOD 0, rendered from three sides for tools/compare_trees.py. It paints
+Work on a tree with --draft: only LOD 0 (summer; <id>_autumn drafts the autumn version), rendered from three sides for tools/compare_trees.py. It paints
 textures only where they are missing and changes nothing else under assets/. When the designer has approved the shape, build in
 full once and import into Godot; a tree alone needs no test, speed or screenshot runs there (designer).
 
@@ -68,6 +68,17 @@ ATLASES = {
     "willow_branch": dict(kinds=("hang", "hang", "arch", "arch"), outline="willow", leaf=(.080, .19), strands=17, fall=.6,
                           summer=["A9C274", "98B264", "B9CE88", "88A458", "B0C87C"], odd_leaf="C4B458",
                           autumn=["C8B040", "D4BC52", "B89E36", "A88E34"], autumn_keep=0.7, twig="6A5E40", twig_young="8A8A50"),
+    # "berries" only in the last picture, so a plant without them leaves that picture out ("pictures")
+    "hazel_branch": dict(kinds=("fan",) * 4, outline="oval", leaf=(.150, .70), step=1.45,
+                         summer=["7C9C4C", "6C8C42", "8CAC58", "5E7C3A", "84A452"], odd_leaf="A89A48",
+                         autumn=["C8A844", "B88C38", "D4B850", "A0702E"], autumn_keep=0.72, twig="5E4C3C", twig_young="7A6248",
+                         berries=(1, 30, .034, ["2E2638", "3C3048", "241E2C"], ["2E2638", "3C3048", "241E2C"])),
+    "hawthorn_branch": dict(kinds=("fan",) * 4, outline="birch", leaf=(.125, .80), step=1.2,
+                            summer=["5E7E3C", "507034", "6E8E48", "44602C", "668644"], odd_leaf="94883E",
+                            autumn=["B07A3A", "9A6430", "C08E44", "84522A"], autumn_keep=0.74, twig="4A3E34", twig_young="66543F",
+                            berries=(1, 30, .030, ["E8E2C4", "DAD2AC", "F0ECD8"], ["A82A24", "8E201E", "C03A2C"])),
+    "spruce_branch": dict(kinds=("fan",) * 4, needles=True, leaf=(.060, .20), summer=["5C824C", "4E7542", "6B925A", "44673B"], tip="8FB26C",
+                          autumn=None, twig="6A5038"),
     "dying_beech_branch": dict(kinds=("fan",) * 4, outline="oval", leaf=(.095, .62), step=1.15,
                                summer=["C2762E", "A85E2A", "D08A3A", "8E4E26"], odd_leaf="D8A050", autumn=None, twig="7E7A72", twig_young="8E8B84"),
 }
@@ -78,6 +89,10 @@ BARKS = {
     "fruit": dict(kind="furrowed", dark="3A322B", light="6A5E52", cells=(14, 3), tile=1.6),
     "poplar": dict(kind="furrowed", dark="4A453E", light="7E776C", cells=(18, 4), tile=2.0),
     "willow": dict(kind="furrowed", dark="3E372F", light="72685A", cells=(12, 3), tile=2.0),
+    "bush": dict(kind="furrowed", dark="5A4636", light="8C7258", cells=(10, 2), tile=.6),
+    "spruce": dict(kind="furrowed", dark="4A382A", light="7C624A", cells=(22, 5), tile=.8),
+    "soil": dict(kind="furrowed", dark="3A2A1E", light="6A5038", cells=(9, 9), tile=1.2),
+    "log": dict(kind="log"),
     "deadwood": dict(kind="dead", tile=2.5),
     "beech": dict(kind="existing", tile=2.0),
     "grey_beech": dict(kind="furrowed", dark="7A7770", light="A8A59C", cells=(5, 2), tile=2.5),  # smooth, pale, dying
@@ -159,6 +174,30 @@ TREES = {
                           crown_base=0.5, limbs=[8, 8, 6, 6, 6, 6], limb_len=(1.5, 1.8), limb_arc=(32, 48), limb_segs=6, forks=3, fork_turn=1.3, twigs=True,
                           wild=4.5, bark_tris=7000,
                           single_leaves=dict(n=30, size=0.55, colors=["8A5A30", "6E4628", "A06A38"])),
+    # small plants (small_plants.py). size: (height, radius), hedge (length, depth, height), log (length, height of the root plate)
+    "bush_s": dict(family="bushes", plant="bush", atlas="hazel_branch", bark="bush", seed=101, autumn=True, pictures=(0, 1, 2),
+                   size=(.95, .54), clumps=13, clump=.175, stems=5, stem_r=.010, cards=6, bark_tris=350),
+    "bush_m": dict(family="bushes", plant="bush", atlas="hazel_branch", bark="bush", seed=103, autumn=True,
+                   pictures=(0, 1, 2, 0, 1, 2, 3),
+                   size=(1.68, 1.02), clumps=26, clump=.28, inner=.15, stems=8, stem_r=.022, cards=6, bark_tris=700),
+    "bush_l": dict(family="bushes", plant="bush", atlas="hawthorn_branch", bark="bush", seed=107, autumn=True,
+                   pictures=(0, 1, 2, 0, 1, 2, 3),
+                   size=(2.85, 1.62), clumps=34, clump=.42, stems=11, stem_r=.036, cards=6, bare=7, bark_tris=1100),
+    "hedge_section": dict(family="hedges", plant="hedge", atlas="hawthorn_branch", bark="bush", seed=109, autumn=True, pictures=(0, 1, 2),
+                          size=(4.0, 1.25, 1.95), clump=.40, gap=.57, rows=3, cards=5, lods=[(2, 1, 1.0), (1, 1, 1.08), (1, 2, 1.4)], shoots=9, stem_r=.026, bark_tris=600),
+    "hedge_end": dict(family="hedges", plant="hedge", end=True, atlas="hawthorn_branch", bark="bush", seed=113, autumn=True, pictures=(0, 1, 2),
+                      size=(4.0, 1.25, 1.95), clump=.40, gap=.57, rows=3, cards=5, lods=[(2, 1, 1.0), (1, 1, 1.08), (1, 2, 1.4)], shoots=8, stem_r=.026, bark_tris=600),
+    "sapling_birch": dict(family="saplings", plant="sapling", atlas="birch_branch", bark="birch", seed=127, autumn=False, pictures=(0, 1),
+                          size=(3.0, .6), stem_r=.026, limbs=10, limb_len=.62, clump=.24, cards=4, bark_tris=450),
+    "sapling_spruce": dict(family="saplings", plant="spruce", atlas="spruce_branch", bark="spruce", seed=131, autumn=False,
+                           size=(2.25, .56), stem_r=.026, tiers=16, fronds=7, bark_tris=80, lods=[(2, 1, 1.0), (0, 1, 1.0), (0, 2, 1.1)]),
+    "spruce_thicket_01": dict(family="saplings", plant="thicket", atlas="spruce_branch", bark="spruce", seed=137, autumn=False,
+                              size=(3.0, .72), stem_r=.032, tiers=14, fronds=7, bare=6, bark_tris=500,
+                              at=[(.05, .15, 3.0), (-.80, -.10, 2.55), (.52, -.50, 2.65), (-.30, -.72, 2.05), (.98, .25, 2.1), (-.55, .75, 2.3), (.45, .85, 2.45)],
+                              lods=[(2, 1, 1.0), (0, 1, 1.0), (0, 3, 1.25)]),
+    "log_fallen_01": dict(family="logs", plant="log", atlas=None, bark="log", seed=139, autumn=False, size=(6.2, 1.8), smooth=1, roots=13, bark_tris=2200,
+                          stubs=[(1.60, 250, .14, .05), (2.04, 60, .34, .06), (2.48, 200, .22, .05), (2.92, 120, .16, .04), (3.36, 300, .24, .05),
+                                 (3.80, 75, .30, .045), (4.24, 215, .20, .045), (4.68, 50, .28, .04), (5.12, 320, .22, .035), (5.56, 110, .16, .03)]),
 }
 
 
@@ -396,6 +435,17 @@ def make_bark(name):
         col = col * (1 - m[..., None]) + dark * m[..., None]
         hgt = hgt * (1 - m) + fis * m
         nrm = normal_from_height(hgt, 2.0)
+    elif spec["kind"] == "log":  # not tiled: v along the log, u around it, .5 = the top
+        h, w = 4096, 1024
+        u, v = np.arange(w)[None] / w, np.arange(h)[:, None] / h
+        ridges = np.clip((fbm(h, w, 60, 22, rng, 4) - .35) * 2.2, 0, 1); grain = fbm(h, w, 24, 90, rng, 3)
+        t = ridges[..., None]; col = srgb("463C33") * (1 - t) + srgb("82766A") * t
+        peel = fbm(h, w, 20, 7, rng, 4) + .16 * np.clip((v - .80) / .12, 0, 1.6)
+        p = np.clip((peel - .655) * 60, 0, 1) * (v > .12); pale = srgb("9A845F") * (.82 + .3 * grain[..., None]); rim = np.clip(1 - np.abs(peel - .645) * 45, 0, 1) * (v > .12)
+        col = col * (1 - .55 * rim[..., None]); col = col * (1 - p[..., None]) + pale * p[..., None]
+        up = np.clip(1 - np.abs(u - .5) / .17, 0, 1); moss = np.clip((fbm(h, w, 13, 4, rng, 4) + .60 * up - 1.0) * 14, 0, 1) * (v > .10) * (v < .88); fuzz = fbm(h, w, 300, 80, rng, 2)[..., None]
+        col = col * (1 - moss[..., None]) + (srgb("46562A") * (1 - fuzz) + srgb("76854A") * fuzz) * moss[..., None]
+        nrm = normal_from_height((ridges * .8 + grain * .1) * (1 - p) * (1 - moss) + p * grain * .25 + moss * (1 + .3 * fuzz[..., 0]), 5.0)
     else:
         h = w = 1024
         if spec["kind"] == "furrowed":
@@ -804,9 +854,10 @@ def bake_material(src, mode):
     return m
 
 
-def build_impostor(lod0, name, coll, wind_top=1.0):
-    """LOD 3: the LOD 0 tree rendered unlit from the front and the side onto two crossed quads standing on the trunk."""
-    xs = [abs((lod0.matrix_world @ v.co).x) for v in lod0.data.vertices]
+def build_impostor(lod0, name, coll, wind_top=1.0, centre=0.0):
+    """LOD 3: the LOD 0 tree rendered unlit from the front and the side onto two crossed quads standing on the trunk
+    (or at x = centre, for a plant whose origin is at its end)."""
+    xs = [abs((lod0.matrix_world @ v.co).x - centre) for v in lod0.data.vertices]
     ys = [abs((lod0.matrix_world @ v.co).y) for v in lod0.data.vertices]
     top = max((lod0.matrix_world @ v.co).z for v in lod0.data.vertices)
     L = 1.02 * max(top, 2 * max(xs), 2 * max(ys))  # square views; the quads run from the ground up
@@ -825,7 +876,7 @@ def build_impostor(lod0, name, coll, wind_top=1.0):
         for i, m in enumerate(originals):
             lod0.data.materials[i] = bake_material(m, mode)
         scn.view_settings.view_transform = "Raw" if mode == "normal" else "Standard"
-        for k, (loc, rot) in enumerate([((0, -60, L / 2), (math.pi / 2, 0, 0)), ((60, 0, L / 2), (math.pi / 2, 0, math.pi / 2))]):
+        for k, (loc, rot) in enumerate([((centre, -60, L / 2), (math.pi / 2, 0, 0)), ((60, 0, L / 2), (math.pi / 2, 0, math.pi / 2))]):
             cam.location, cam.rotation_euler = loc, rot
             path = os.path.join(TMP, f"{name}_impostor_{mode}_{k}.png")
             scn.render.filepath = path
@@ -852,7 +903,7 @@ def build_impostor(lod0, name, coll, wind_top=1.0):
     h, e = L / 2, 2 / (2 * IMPOSTOR_RES)
     cn = []
     for k, quad in enumerate([[(-h, 0, 0), (h, 0, 0), (h, 0, L), (-h, 0, L)], [(0, -h, 0), (0, h, 0), (0, h, L), (0, -h, L)]]):
-        vs = [bm.verts.new(q) for q in quad]
+        vs = [bm.verts.new((q[0] + centre, q[1], q[2])) for q in quad]
         f = bm.faces.new(vs)
         for loop, (uu, vv) in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
             loop[uv].uv = ((k + uu) / 2 + (e if uu == 0 else -e), vv)
@@ -877,7 +928,11 @@ def build_tree(tid, season, coll, draft=False):
         a = tree["atlas"]
         s = season if ATLASES[a].get("autumn") else "summer"
         mat = tex_mat(f"{a}_{s}", os.path.join(TEX, f"{a}_{s}_albedo.png"), os.path.join(TEX, f"{a}_normal.png"), True)
-    if "limb_arc" in tree:
+    if "plant" in tree:
+        import small_plants
+        plant = small_plants.Plant(tree); wind_top = plant.wind_top
+        lods = plant.build_lods(name, mat, coll, 1 if draft else 3)
+    elif "limb_arc" in tree:
         import tree_cards
         card_tree = tree_cards.CardTree(tree)
         branches, wind_top = card_tree.all, card_tree.top + tree_cards.CROWN_OVER
@@ -893,8 +948,8 @@ def build_tree(tid, season, coll, draft=False):
             lods.append(join(parts, f"{name}_LOD{lod}", coll))
     col = []
     if not draft:
-        lods.append(build_impostor(lods[0], name, coll, wind_top))
-        col = [link(build_collision(tree, branches, name), coll)]
+        lods.append(build_impostor(lods[0], name, coll, wind_top, tree["size"][0] / 2 if tree.get("end") else 0))
+        col = [link(build_collision(tree, branches, name), coll)] if "plant" not in tree else []
     for o in lods + col:
         o.parent = root
     tris = [sum(len(f.vertices) - 2 for f in o.data.polygons) for o in lods]
@@ -953,14 +1008,14 @@ def view_renders(lod0, name, samples=48):
         o.hide_render = True
     vs = [lod0.matrix_world @ v.co for v in lod0.data.vertices]
     top = max(v.z for v in vs)
-    reach = max(max(abs(v.x), abs(v.y)) for v in vs)
-    L = 1.05 * max(top, 2 * reach)
+    (x0, x1), (y0, y1) = [(min(v[i] for v in vs), max(v[i] for v in vs)) for i in (0, 1)]
+    cx, cy, L = (x0 + x1) / 2, (y0 + y1) / 2, 1.05 * max(top, x1 - x0, y1 - y0)
     cam = bpy.data.objects.get("PreviewCam") or link(bpy.data.objects.new("PreviewCam", bpy.data.cameras.new("PreviewCam")))
     cam.data.type, cam.data.ortho_scale, cam.data.clip_end = "ORTHO", L, 300
     scn.camera = cam
-    for view, loc, rot in [("front", (0, -100, L / 2), (math.pi / 2, 0, 0)),
-                           ("side", (100, 0, L / 2), (math.pi / 2, 0, math.pi / 2)),
-                           ("top", (0, 0, 100), (0, 0, 0))]:
+    for view, loc, rot in [("front", (cx, -100, L / 2), (math.pi / 2, 0, 0)),
+                           ("side", (100, cy, L / 2), (math.pi / 2, 0, math.pi / 2)),
+                           ("top", (cx, cy, 100), (0, 0, 0))]:
         cam.location, cam.rotation_euler = loc, rot
         scn.render.filepath = os.path.join(TMP, f"{name}_view_{view}.png")
         bpy.ops.render.render(write_still=True)
@@ -1037,15 +1092,18 @@ def use_gpu():
 
 
 def draft(ids):
-    for tid in ids:
+    for tid in ids:  # <id>_autumn drafts the autumn version
         clear_scene()
-        tree, have = TREES[tid], lambda f: os.path.exists(os.path.join(TEX, f))
+        base, season = (tid[:-7], "autumn") if tid.endswith("_autumn") else (tid, "summer")
+        tree, have = TREES[base], lambda f: os.path.exists(os.path.join(TEX, f))
         if not have(f"{tree['bark']}_bark_albedo.png"):
             make_bark(tree["bark"])
         if tree["atlas"] and not have(f"{tree['atlas']}_summer_albedo.png"):
             import tree_cards
             tree_cards.make_branch_atlas(tree["atlas"])
-        root, tris = build_tree(tid, "summer", bpy.context.scene.collection, draft=True)
+        if tree.get("plant") == "log" and not have("soil_bark_albedo.png"):
+            make_bark("soil")
+        root, tris = build_tree(base, season, bpy.context.scene.collection, draft=True)
         view_renders(root.children[0], tid, samples=16)
         print(f"DRAFT {tid}: LOD0 {tris[0]} tris")
 
@@ -1062,9 +1120,9 @@ def main():
         use_gpu()
     if "--draft" in argv:
         return draft(ids)
-    for b in sorted({TREES[t]["bark"] for t in ids}):
+    for b in sorted({TREES[t]["bark"] for t in ids} | ({"soil"} if "log_fallen_01" in ids else set())):
         make_bark(b)
-    if any(tr.get("broken") for t in ids for tr in TREES[t]["trunks"]):
+    if any(tr.get("broken") for t in ids for tr in TREES[t].get("trunks", ())):
         make_inner_wood()
     for a in sorted({TREES[t]["atlas"] for t in ids if TREES[t]["atlas"]}):
         have = no_atlas and os.path.exists(os.path.join(TEX, f"{a}_summer_albedo.png"))

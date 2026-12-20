@@ -20,15 +20,15 @@ Done means: the model is in `assets/models/props/vegetation/` and imported into 
 | Dead and dying trees | `snag_01`, `tree_dying_01`, `tree_dying_02` | |
 | Beech and oak (no prompts here) | `beech_01` to `_03`, `oak_01` to `_03`, all with `_summer` | later: rebuild in the new style (they use the old leaf clumps) |
 | Conifers (no prompts here) | spruce `pine_01` to `_03`, `scots_pine_01` to `_03` | |
-| Saplings and thicket | | `sapling_birch`, `sapling_spruce`, `spruce_thicket_01` |
-| Bushes | | `bush_s`, `bush_m`, `bush_l`, each with `_autumn` |
-| Hedge | | `hedge_section`, `hedge_end`, each with `_autumn` |
-| Fallen log | | `log_fallen_01` |
+| Saplings and thicket | `sapling_birch`, `sapling_spruce`, `spruce_thicket_01` | |
+| Bushes | `bush_s`, `bush_m`, `bush_l`, each with `_autumn` | |
+| Hedge | `hedge_section`, `hedge_end` (4 m long, as its picture shows), each with `_autumn` | |
+| Fallen log | `log_fallen_01` (6.2 m long, as its picture shows) | |
 | Small plants | | `catalog_plants_1_grasses`, `catalog_plants_2_undergrowth`, `catalog_plants_3_floor_and_plots` |
 | Ivy | | `catalog_ivy` |
 | Ground textures | | all 24, `ground_00` to `ground_23` |
 
-Every sheet still to do needs its reference picture first; the pictures for the finished trees are all in.
+Every sheet still to do needs its reference picture first; the pictures for the finished ones are all in.
 
 ## Trees, bushes and hedges
 
@@ -182,7 +182,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a dying oak, about 12 m tall: a thick furrowed trunk, wide crooked branches, most of the crown bare, a few sparse clumps of brown and rust-orange dead leaves clinging on, dead twigs everywhere.
 ```
 
-### `sapling_birch`
+### `sapling_birch` (done)
 ```
 Object id: sapling_birch
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -192,7 +192,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a young self-sown birch sapling growing in an abandoned field, about 3 m tall: a thin white stem 4 cm thick, a few slender branches, a small loose crown of bright green leaves.
 ```
 
-### `sapling_spruce`
+### `sapling_spruce` (done)
 ```
 Object id: sapling_spruce
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -202,7 +202,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a young self-sown spruce, about 2.2 m tall: a narrow cone of dense dark green needled branches in tiers down to the ground, a single upright leading shoot at the top.
 ```
 
-### `spruce_thicket_01`
+### `spruce_thicket_01` (done)
 ```
 Object id: spruce_thicket_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -212,7 +212,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a dense thicket of about seven young spruces growing close together, each 1.8 to 3 m tall, the clump about 3.5 m wide: overlapping dark green needled cones reaching the ground with no gaps, impossible to see through, a few brown dead lower branches.
 ```
 
-### `bush_s`
+### `bush_s` (done)
 ```
 Object id: bush_s
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -222,7 +222,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a small wild broadleaf bush (young hazel), about 0.9 m tall and 1.1 m wide: a few thin stems from one base, rounded clumps of mid-green leaves.
 ```
 
-### `bush_s_autumn`
+### `bush_s_autumn` (done)
 ```
 Object id: bush_s_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -232,7 +232,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a small wild hazel bush, about 0.9 m tall and 1.1 m wide: a few thin stems, leaves turned yellow and brown, a third fallen.
 ```
 
-### `bush_m`
+### `bush_m` (done)
 ```
 Object id: bush_m
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -242,7 +242,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a medium wild broadleaf bush (hazel and elder), about 1.7 m tall and 2.2 m wide: many stems from the ground, dense rounded clumps of mid-green leaves, a few clusters of dark elderberries.
 ```
 
-### `bush_m_autumn`
+### `bush_m_autumn` (done)
 ```
 Object id: bush_m_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -252,7 +252,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a medium wild hazel and elder bush, about 1.7 m tall and 2.2 m wide: many stems, leaves turned yellow, orange and brown, a third fallen.
 ```
 
-### `bush_l`
+### `bush_l` (done)
 ```
 Object id: bush_l
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -262,7 +262,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a large overgrown wild bush (hawthorn and hazel), about 2.8 m tall and 3.5 m wide: dense tangled stems, a heavy rounded mass of dark green leaves down to the ground, a few white hawthorn flower clusters gone over.
 ```
 
-### `bush_l_autumn`
+### `bush_l_autumn` (done)
 ```
 Object id: bush_l_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -272,7 +272,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: a large overgrown hawthorn and hazel bush, about 2.8 m tall and 3.5 m wide: dense tangled stems, leaves turned rust-orange and brown, many red haws, a third of the leaves fallen.
 ```
 
-### `hedge_section`
+### `hedge_section` (done)
 ```
 Object id: hedge_section
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -282,7 +282,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: one straight 4 m section of an old untrimmed field hedgerow (hawthorn, hazel, blackthorn), about 1.9 m tall and 1.3 m deep: a dense continuous wall of leaves you cannot see through, uneven top with shoots sticking up because nobody has cut it for five years, both ends cut off flat so sections can join in a row.
 ```
 
-### `hedge_section_autumn`
+### `hedge_section_autumn` (done)
 ```
 Object id: hedge_section_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -292,7 +292,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: one straight 4 m section of an untrimmed hedgerow, about 1.9 m tall and 1.3 m deep, uneven shooting top, both ends flat for joining; leaves turned rust, orange and brown, thinner so a few branches show.
 ```
 
-### `hedge_end`
+### `hedge_end` (done)
 ```
 Object id: hedge_end
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -302,7 +302,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: the rounded end piece of an untrimmed field hedgerow, 2 m long, about 1.9 m tall and 1.3 m deep at the joining end (cut flat there) and tapering to a rounded low bush at the far end.
 ```
 
-### `hedge_end_autumn`
+### `hedge_end_autumn` (done)
 ```
 Object id: hedge_end_autumn
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
@@ -312,7 +312,7 @@ Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-
 Object: the rounded end piece of an untrimmed hedgerow, 2 m long, flat joining end 1.9 m tall tapering to a rounded low end; leaves rust, orange and brown, thinner.
 ```
 
-### `log_fallen_01`
+### `log_fallen_01` (done)
 ```
 Object id: log_fallen_01
 Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
