@@ -339,9 +339,9 @@ public class WeaponModdingIntegrationTests
 		var inv = new CharacterInventory();
 		inv.TryEquip(rifle, EquipSlot.Primary);
 		var run = new RunProgress();
-		var json = SaveSerializer.ToJson(SaveSerializer.ToFile(run, new GameProfile(), inv, false));
+		var json = SaveSerializer.ToJson(run, new GameProfile(), inv, false);
 		var loaded = new RunProgress();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), loaded, new GameProfile(), Lookup, new List<string>());
+		SaveSerializer.Read(json, loaded, new GameProfile(), Lookup, new List<string>());
 		var back = loaded.Inventory!.InSlot(EquipSlot.Primary)!;
 		Assert.Equal("scope", back.Parts["dovetail"].Parts["optic"].Spec.Id);
 		Assert.Equal(4f, WeaponBuild.Stats(back).Zoom);
@@ -358,7 +358,7 @@ public class WeaponModdingIntegrationTests
 			""";
 		var profile = new GameProfile();
 		var warnings = new List<string>();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), new RunProgress(), profile, Lookup, warnings);
+		SaveSerializer.Read(json, new RunProgress(), profile, Lookup, warnings);
 		var rifle = profile.Stash.Items.First(i => i.Spec.Id == "rifle");
 		Assert.Contains(warnings, w => w.Contains("no longer fits"));
 		Assert.Contains(profile.Stash.Items, i => i.Spec.Id == "scope");
@@ -374,7 +374,7 @@ public class WeaponModdingIntegrationTests
 			 "character":{"slots":{"Primary":{"id":"rifle"}},"pockets":[]}}
 			""";
 		var run = new RunProgress();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), run, new GameProfile(), Lookup, new List<string>());
+		SaveSerializer.Read(json, run, new GameProfile(), Lookup, new List<string>());
 		Assert.NotNull(run.Inventory!.InSlot(EquipSlot.Primary));
 	}
 }
@@ -654,9 +654,9 @@ public class WeaponWorkshopTests
 		var profile = new GameProfile();
 		profile.ExaminedParts.Add("brake");
 		profile.Presets.Add(new PartPreset("sniper", "rifle", new Dictionary<string, string> { ["muzzle"] = "brake" }));
-		var json = SaveSerializer.ToJson(SaveSerializer.ToFile(run, profile, null, false));
+		var json = SaveSerializer.ToJson(run, profile, null, false);
 		var loaded = new GameProfile();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), new RunProgress(), loaded, Lookup, new List<string>());
+		SaveSerializer.Read(json, new RunProgress(), loaded, Lookup, new List<string>());
 		Assert.Contains("brake", loaded.ExaminedParts);
 		Assert.Equal("brake", Assert.Single(loaded.Presets).Parts["muzzle"]);
 	}

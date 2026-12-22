@@ -48,18 +48,19 @@ public partial class SaveManager : Node
 	{
 		if (_store is null)
 			return;
-		var file = SaveSerializer.ToFile(RunState.Current, Profile, character, raidInProgress);
-		if (!_store.TryWrite(SaveSerializer.ToJson(file), out var error))
+		if (!_store.TryWrite(SaveSerializer.ToJson(RunState.Current, Profile, character, raidInProgress), out var error))
 			GD.PushError($"[Save] could not write the save: {error}");
 	}
 
 	private void Load()
 	{
-		SaveFile? file;
+		LoadedSave? file;
 		SaveSource source;
 		try
 		{
-			(file, source) = _store!.Load(json => SaveSerializer.Parse(json),
+			// Parts read into a fresh profile and run; a part that throws makes the file unreadable (backup next).
+			(file, source) = _store!.Load(json => SaveSerializer.ReadFresh(json,
+					() => GameState.Instance?.NewProfile() ?? new GameProfile(), id => ItemDb.Instance?.Registry.Spec(id)),
 				(path, e) => GD.PushWarning($"[Save] unreadable file moved aside ({path}): {e.Message}"));
 		}
 		catch (SaveTooNewException e)
@@ -75,12 +76,13 @@ public partial class SaveManager : Node
 		}
 		if (source == SaveSource.Backup)
 			GD.PushWarning("[Save] main save unreadable, loaded the backup");
-		var warnings = new List<string>();
-		SaveSerializer.Apply(file, RunState.Current, Profile, id => ItemDb.Instance?.Registry.Spec(id), warnings);
-		foreach (var w in warnings)
+		// Only a completely read save replaces the live state.
+		RunState.Current = file.Run;
+		GameState.Instance?.ReplaceProfile(file.Profile);
+		foreach (var w in file.Warnings)
 			GD.PushWarning($"[Save] {w}");
-		GD.Print($"SAVE loaded raids={RunState.Current.Raids} inRaid={file.RaidInProgress}");
-		if (RaidRecovery.Apply(file.RaidInProgress, RunState.Current, lost =>
+		GD.Print($"SAVE loaded raids={RunState.Current.Raids} inRaid={file.Header.RaidInProgress}");
+		if (RaidRecovery.Apply(file.Header.RaidInProgress, RunState.Current, lost =>
 			InsuranceService.OnRaidEnd(RaidOutcome.Killed, lost, Profile, RunState.Current.Inventory, LevelOf, Random.Shared.NextDouble)))
 		{
 			GD.Print("SAVE raid was in progress at launch: counted as death");

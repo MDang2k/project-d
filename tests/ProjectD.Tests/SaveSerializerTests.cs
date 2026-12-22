@@ -22,9 +22,9 @@ public class SaveSerializerTests
 
 	private static RunProgress RoundTrip(RunProgress run, CharacterInventory? character, bool raid, List<string> warnings)
 	{
-		var json = SaveSerializer.ToJson(SaveSerializer.ToFile(run, character, raid));
+		var json = SaveSerializer.ToJson(run, new GameProfile(), character, raid);
 		var loaded = new RunProgress();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), loaded, Lookup, warnings);
+		SaveSerializer.Read(json, loaded, new GameProfile(), Lookup, warnings);
 		return loaded;
 	}
 
@@ -95,7 +95,7 @@ public class SaveSerializerTests
 			""";
 		var run = new RunProgress();
 		var warnings = new List<string>();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), run, Lookup, warnings);
+		SaveSerializer.Read(json, run, new GameProfile(), Lookup, warnings);
 		Assert.Contains(warnings, w => w.Contains("gone_weapon"));
 		Assert.NotNull(run.Inventory!.InSlot(EquipSlot.Melee));
 		Assert.Null(run.Inventory.InSlot(EquipSlot.Primary));
@@ -111,7 +111,7 @@ public class SaveSerializerTests
 			              "pockets":[{"width":1,"height":2,"items":[{"x":0,"y":0,"item":{"id":"bandage"}}]}]}}
 			""";
 		var run = new RunProgress();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), run, Lookup, new List<string>());
+		SaveSerializer.Read(json, run, new GameProfile(), Lookup, new List<string>());
 		Assert.Equal(-1f, run.Inventory!.InSlot(EquipSlot.Vest)!.Durability);
 		Assert.Equal(1, run.Inventory.Pockets[0].Items.Single().Count);
 	}
@@ -126,7 +126,7 @@ public class SaveSerializerTests
 			""";
 		var run = new RunProgress();
 		var warnings = new List<string>();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), run, Lookup, warnings);
+		SaveSerializer.Read(json, run, new GameProfile(), Lookup, warnings);
 		Assert.Empty(run.Inventory!.Pockets[0].Items);
 		Assert.Single(warnings);
 	}
@@ -137,8 +137,8 @@ public class SaveSerializerTests
 	[InlineData("""{"version":1,"raidInProgress":false,"needsKit":false,"counters":{"raids":0,"extractions":0,"deaths":0,"mia":0},"quickUse":[],"character":{"slots":{"Melee":null},"pockets":[]}}""")]
 	[InlineData("""{"version":1,"raidInProgress":false,"needsKit":false,"counters":{"raids":0,"extractions":0,"deaths":0,"mia":0},"quickUse":[],"character":{"slots":{},"pockets":[{"width":1,"height":2}]}}""")]
 	[InlineData("""{"version":1,"raidInProgress":false,"needsKit":false,"counters":{"raids":0,"extractions":0,"deaths":0,"mia":0},"quickUse":[],"character":{"slots":{"Melee":{}},"pockets":[]}}""")]
-	public void IncompleteButValidJsonIsRejectedAtParse(string json)
-		=> Assert.Throws<System.Text.Json.JsonException>(() => SaveSerializer.Parse(json));
+	public void IncompleteButValidJsonIsRejectedAtRead(string json)
+		=> Assert.Throws<System.Text.Json.JsonException>(() => SaveSerializer.Read(json, new RunProgress(), new GameProfile(), Lookup, new List<string>()));
 
 	[Fact]
 	public void PocketLayoutComesFromTheCurrentDesignNotTheFile()
@@ -150,7 +150,7 @@ public class SaveSerializerTests
 			""";
 		var run = new RunProgress();
 		var warnings = new List<string>();
-		SaveSerializer.Apply(SaveSerializer.Parse(json), run, Lookup, warnings);
+		SaveSerializer.Read(json, run, new GameProfile(), Lookup, warnings);
 		Assert.Equal(CharacterInventory.DefaultPockets.Length, run.Inventory!.Pockets.Count);
 		Assert.Equal(CharacterInventory.DefaultPockets[0].Width, run.Inventory.Pockets[0].Width);
 		Assert.Single(warnings);

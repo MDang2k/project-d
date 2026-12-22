@@ -2,7 +2,7 @@
 
 Date: 2026-11-21
 
-Status: approved design, not implemented. A refactor from the architecture review of 2026-11-21 (candidate 2) and the design session that followed. Every decision below was confirmed by the designer. Do it **first**, before the faction rules refactor (`docs/superpowers/specs/architecture/faction-rules-design.md`) and the Plünderer merge.
+Status: built 2026-12-22 (`ISavePart`, `LoadContext` and `ItemSaves` in `scripts/systems/SaveParts.cs`, the 13 parts in `ProfileSaveParts.cs`, fixture `tests/ProjectD.Tests/fixtures/save_v10.json`, tests in `SavePartsTests.cs`). Builder's choices: `GameState.ReplaceProfile` and a settable `RunState.Current`; `SaveSerializer.ReadFresh` reads into a new run and profile; the fixture holds no part that fails to fit (it must write back unchanged), the leak test adds two such parts to it. Was: approved design, not implemented. A refactor from the architecture review of 2026-11-21 (candidate 2) and the design session that followed. Every decision below was confirmed by the designer. Do it **first**, before the faction rules refactor (`docs/superpowers/specs/architecture/faction-rules-design.md`) and the Plünderer merge.
 
 ## Intent
 

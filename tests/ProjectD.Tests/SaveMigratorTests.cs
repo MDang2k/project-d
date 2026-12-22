@@ -19,17 +19,17 @@ public class SaveMigratorTests
 	[Fact]
 	public void FrozenV1FixtureStillParses()
 	{
-		var file = SaveSerializer.Parse(V1Fixture);
-		Assert.Equal(SaveFile.CurrentVersion, file.Version);
-		Assert.NotNull(file.Traders);
-		Assert.Empty(file.Traders!);
-		Assert.Null(file.Side);
-		Assert.NotNull(file.Stash);
-		Assert.Empty(file.Stash!.Items);
-		Assert.Equal(GameProfile.StashHeight, file.Stash.Height);
-		Assert.True(file.RaidInProgress);
-		Assert.Equal(4, file.Counters.Raids);
-		Assert.Equal("morphine", file.QuickUse[1]);
+		var run = new RunProgress();
+		var profile = new GameProfile();
+		var header = SaveSerializer.Read(V1Fixture, run, profile, _ => null, new List<string>());
+		Assert.Equal(SaveSerializer.CurrentVersion, header.Version);
+		Assert.True(header.RaidInProgress);
+		Assert.Empty(profile.Traders);
+		Assert.Null(profile.Side);
+		Assert.Equal(0, profile.Stash.ItemCount);
+		Assert.Equal(GameProfile.StashHeight, profile.Stash.Height);
+		Assert.Equal(4, run.Raids);
+		Assert.Equal("morphine", run.QuickUse.IdAt(1));
 	}
 
 	[Fact]

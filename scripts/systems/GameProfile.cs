@@ -103,18 +103,6 @@ public sealed class GameProfile
 	/// <summary>Replaces the stash (loading a save).</summary>
 	public void ReplaceStash(InventoryGrid stash) => Stash = stash;
 
-	public void Reset()
-	{
-		Side = null;
-		Stash = new InventoryGrid(StashWidth, StashHeight);
-		_traders.Clear();
-		_unlockedTraders.Clear();
-		InsuranceReturns.Clear();
-		Quests.Clear();
-		ExaminedParts.Clear();
-		Presets.Clear();
-	}
-
 	/// <summary>Every item in the stash, nested grids included.</summary>
 	public IEnumerable<ItemInstance> AllStashItems()
 	{

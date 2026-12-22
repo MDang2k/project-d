@@ -1,0 +1,296 @@
+{
+  "version": 10,
+  "raidInProgress": false,
+  "counters": {
+    "raids": 7,
+    "extractions": 4,
+    "deaths": 2,
+    "mia": 1
+  },
+  "quickUse": [
+    "bandage",
+    "morphine",
+    "canned_food",
+    "water_canteen"
+  ],
+  "character": {
+    "slots": {
+      "Primary": {
+        "id": "rifle",
+        "count": 1,
+        "rotated": false,
+        "durability": -1,
+        "insured": true,
+        "insuredWith": "medic",
+        "foundInRaid": false,
+        "parts": {
+          "stock": {
+            "id": "stock_wood",
+            "count": 1,
+            "rotated": false,
+            "durability": -1,
+            "insured": false,
+            "foundInRaid": false
+          },
+          "handguard": {
+            "id": "hg_wood",
+            "count": 1,
+            "rotated": false,
+            "durability": -1,
+            "insured": false,
+            "foundInRaid": false
+          },
+          "dovetail": {
+            "id": "mount",
+            "count": 1,
+            "rotated": false,
+            "durability": -1,
+            "insured": false,
+            "foundInRaid": false,
+            "parts": {
+              "optic": {
+                "id": "scope",
+                "count": 1,
+                "rotated": false,
+                "durability": -1,
+                "insured": false,
+                "foundInRaid": false
+              }
+            }
+          }
+        }
+      },
+      "Vest": {
+        "id": "vest",
+        "count": 1,
+        "rotated": false,
+        "durability": 31.5,
+        "insured": false,
+        "foundInRaid": true
+      }
+    },
+    "pockets": [
+      {
+        "width": 1,
+        "height": 2,
+        "items": [
+          {
+            "x": 0,
+            "y": 0,
+            "item": {
+              "id": "bandage",
+              "count": 3,
+              "rotated": false,
+              "durability": -1,
+              "insured": false,
+              "foundInRaid": false
+            }
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "height": 2,
+        "items": []
+      }
+    ]
+  },
+  "side": "Soviet",
+  "stash": {
+    "width": 10,
+    "height": 30,
+    "items": [
+      {
+        "x": 0,
+        "y": 0,
+        "item": {
+          "id": "rifle",
+          "count": 1,
+          "rotated": false,
+          "durability": -1,
+          "insured": false,
+          "foundInRaid": false,
+          "parts": {
+            "stock": {
+              "id": "stock_wood",
+              "count": 1,
+              "rotated": false,
+              "durability": -1,
+              "insured": false,
+              "foundInRaid": false
+            },
+            "handguard": {
+              "id": "hg_wood",
+              "count": 1,
+              "rotated": false,
+              "durability": -1,
+              "insured": false,
+              "foundInRaid": false
+            },
+            "muzzle": {
+              "id": "comp",
+              "count": 1,
+              "rotated": false,
+              "durability": -1,
+              "insured": false,
+              "foundInRaid": false
+            }
+          }
+        }
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "item": {
+          "id": "bandage",
+          "count": 2,
+          "rotated": false,
+          "durability": -1,
+          "insured": false,
+          "foundInRaid": false
+        }
+      }
+    ]
+  },
+  "traders": {
+    "medic": {
+      "level": 2,
+      "spent": 41000
+    }
+  },
+  "insuranceReturns": [
+    {
+      "item": {
+        "id": "vest",
+        "count": 1,
+        "rotated": false,
+        "durability": -1,
+        "insured": false,
+        "foundInRaid": false
+      },
+      "raidsRemaining": 1
+    }
+  ],
+  "quests": {
+    "first_delivery": {
+      "state": "Active",
+      "progress": [
+        1,
+        0
+      ]
+    },
+    "old_job": {
+      "state": "Completed",
+      "progress": [
+        1
+      ]
+    }
+  },
+  "tracked": "first_delivery",
+  "unlockedTraders": [
+    "allied_qm"
+  ],
+  "pendingRewards": [
+    {
+      "itemId": "bandage",
+      "count": 2
+    }
+  ],
+  "reputation": {
+    "medic": 12,
+    "allied_pmc": -5
+  },
+  "examined": [
+    "scope",
+    "comp"
+  ],
+  "presets": [
+    {
+      "name": "long glass",
+      "weaponId": "rifle",
+      "parts": {
+        "dovetail": "mount",
+        "optic": "scope"
+      }
+    }
+  ],
+  "skills": {
+    "endurance": 140.5,
+    "strength": 20
+  },
+  "nemeses": [
+    {
+      "id": "nem_1",
+      "name": "Kurt",
+      "nickname": "Der Fuchs",
+      "faction": "Looters",
+      "mapId": "border_strip",
+      "x": 12.5,
+      "z": -40,
+      "rank": 2,
+      "raidCreated": 3,
+      "friendlyOrigin": false,
+      "kills": [
+        {
+          "raid": 3,
+          "mapId": "border_strip",
+          "x": 11,
+          "z": -38,
+          "place": "the signals hill"
+        }
+      ],
+      "gear": {
+        "slots": {
+          "Primary": {
+            "id": "rifle",
+            "count": 1,
+            "rotated": false,
+            "durability": -1,
+            "insured": false,
+            "foundInRaid": false,
+            "parts": {
+              "stock": {
+                "id": "stock_wood",
+                "count": 1,
+                "rotated": false,
+                "durability": -1,
+                "insured": false,
+                "foundInRaid": false
+              },
+              "handguard": {
+                "id": "hg_wood",
+                "count": 1,
+                "rotated": false,
+                "durability": -1,
+                "insured": false,
+                "foundInRaid": false
+              }
+            }
+          }
+        },
+        "pockets": [
+          {
+            "width": 1,
+            "height": 2,
+            "items": []
+          },
+          {
+            "width": 1,
+            "height": 2,
+            "items": []
+          }
+        ]
+      }
+    }
+  ],
+  "knowledge": {
+    "door_7": {
+      "state": "Unlocked",
+      "raidsLeft": 0
+    },
+    "lab_note_1": {
+      "state": "Translating",
+      "raidsLeft": 2
+    }
+  }
+}

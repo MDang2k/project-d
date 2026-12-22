@@ -63,8 +63,8 @@ public sealed class RunProgress
 	}
 }
 
-/// <summary>Process-wide holder of the current run (an autoload GameState replaces it in M7).</summary>
+/// <summary>Process-wide holder of the current run. Replaced as a whole when a save has been read completely.</summary>
 public static class RunState
 {
-	public static RunProgress Current { get; } = new();
+	public static RunProgress Current { get; set; } = new();
 }
