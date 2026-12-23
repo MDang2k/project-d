@@ -143,7 +143,7 @@ Full looks are in the Bosses sheet (`Look` column). The one hook each boss is re
 
 | Boss | Hook |
 |---|---|
-| Kurt "Eisenhand" Vogt | steel prosthetic right hand, black-painted helmet, the cut-down MG |
+| Kurt "Eisenhand" Vogt | steel prosthetic right hand, flared dark grey steel helmet, the cut-down MG |
 | Old Mattes | doctor's bag on his hip, stooped walk |
 | Die Jägerin | leafy shoulder cape, the long scoped G43 |
 | Major Dale Harker | bandaged face, insignia torn off |
