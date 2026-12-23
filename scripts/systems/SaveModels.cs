@@ -15,10 +15,12 @@ public sealed record ItemSave(
 	/// <summary>Insured for the next raid, and by whom (v4).</summary>
 	bool Insured = false,
 	string? InsuredWith = null,
-	/// <summary>Taken from a container or body during a raid (v5).</summary>
+	/// <summary>Not yours at raid start and kept at raid end (v5).</summary>
 	bool FoundInRaid = false,
 	/// <summary>Attached weapon parts by slot id, each with its own children (v6).</summary>
-	Dictionary<string, ItemSave>? Parts = null);
+	Dictionary<string, ItemSave>? Parts = null,
+	/// <summary>Carried into the raid in progress (v11); written only when true.</summary>
+	bool? BroughtIn = null);
 
 public sealed record PlacedItemSave(int X, int Y, ItemSave Item);
 

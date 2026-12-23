@@ -31,7 +31,9 @@ public class SavePartsTests
 	{
 		var loaded = Load(Fixture);
 		Assert.Empty(loaded.Warnings);
-		Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Fixture), JsonNode.Parse(Write(loaded))));
+		var expected = JsonNode.Parse(Fixture)!;
+		expected["version"] = SaveSerializer.CurrentVersion; // v10 -> 11 adds only brought-in marks, and only mid-raid
+		Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(Write(loaded))));
 	}
 
 	[Fact]

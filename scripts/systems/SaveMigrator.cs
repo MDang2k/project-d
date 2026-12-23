@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -27,6 +28,13 @@ public sealed class SaveMigrator
 	// Each entry N upgrades a version-N object in place to the shape of N+1; the migrator stamps the version.
 	public static SaveMigrator Default { get; } = new(SaveSerializer.CurrentVersion, new Dictionary<int, Action<JsonObject>>
 	{
+		// 10 -> 11: brought-in marks. A save written mid-raid marks everything carried, so a crash recovery cannot flag
+		// the player's own secure container contents as found.
+		[10] = root =>
+		{
+			if (root["raidInProgress"] is JsonValue v && v.TryGetValue<bool>(out var inRaid) && inRaid && root["character"] is JsonObject character)
+				MarkBroughtIn(character);
+		},
 		// 1 -> 2: side and stash arrive with the hub; needsKit is retired (extra properties are ignored on read).
 		[1] = root =>
 		{
@@ -63,6 +71,24 @@ public sealed class SaveMigrator
 			root["reputation"] = new JsonObject();
 		},
 	});
+
+	/// <summary>Sets broughtIn on every item object under this node (slots, pockets, grids, magazines, parts).</summary>
+	private static void MarkBroughtIn(JsonNode? node)
+	{
+		switch (node)
+		{
+			case JsonObject obj:
+				if (obj.ContainsKey("id") && obj.ContainsKey("count"))
+					obj["broughtIn"] = true;
+				foreach (var (_, child) in obj.ToList())
+					MarkBroughtIn(child);
+				break;
+			case JsonArray arr:
+				foreach (var child in arr)
+					MarkBroughtIn(child);
+				break;
+		}
+	}
 
 	public JsonObject Migrate(string json)
 	{

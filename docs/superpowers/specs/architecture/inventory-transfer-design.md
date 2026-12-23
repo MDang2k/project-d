@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 
-Status: approved design, not implemented. A refactor plus one rule fix, from the architecture review of 2026-11-21 (candidate 6) and the design session that followed. Every decision below was confirmed by the designer. Build after the raid end refactor (`docs/superpowers/specs/architecture/raid-end-design.md`), which hosts the found-in-raid step.
+Status: built 2026-12-23 (`FoundInRaid` and `InventoryTransfer` in `scripts/systems/`, `InventoryPanel` in `scripts/ui/`, save version 11 adds `broughtIn`, tests in `FoundInRaidTests.cs` and `InventoryTransferTests.cs`). Builder's choices: rounds are ammo ids with no flag, so rounds taken out of a magazine come out brought in (never found; a found magazine with your rounds stays found); a merge is found only when both stacks were; `broughtIn` is written only when true; brought-in marks are set in `RaidManager.Start`, before the raid-start save. No code splits stacks today, so the split rule needs none. The GUT smoke test does not open the screens (opening the hub writes the save); headless runs cover them (AI range `--killall --openbody --takebody`, hub boot on a temporary save). Was: approved design, not implemented. A refactor plus one rule fix, from the architecture review of 2026-11-21 (candidate 6) and the design session that followed. Every decision below was confirmed by the designer. Build after the raid end refactor (`docs/superpowers/specs/architecture/raid-end-design.md`), which hosts the found-in-raid step.
 
 ## Intent
 

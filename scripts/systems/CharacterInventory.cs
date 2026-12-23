@@ -159,6 +159,7 @@ public sealed class CharacterInventory
 			&& target.Spec.MaxStack > 1 && target.Count < target.Spec.MaxStack)
 		{
 			var moved = Math.Min(item.Count, target.Spec.MaxStack - target.Count);
+			FoundInRaid.Merge(target, item);
 			target.Count += moved;
 			item.Count -= moved;
 			if (item.Count == 0)

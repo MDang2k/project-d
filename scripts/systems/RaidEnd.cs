@@ -75,7 +75,8 @@ public static class RaidEnd
 		// 3. death and MIA take everything but the secure container
 		var lost = RaidOutcomeRules.Apply(outcome, carried);
 
-		// 3b. found in raid: added by the inventory transfer spec (s1)
+		// 3b. found in raid: what was not brought in and is kept (inventory transfer spec s1)
+		FoundInRaid.OnRaidEnd(outcome, carried, lost);
 
 		// 4. counters and the gear for the next raid
 		run.Record(outcome, carried);

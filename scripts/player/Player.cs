@@ -561,17 +561,9 @@ public partial class Player : CharacterBody3D, IPerceivable
 	private void PickUp(DroppedItem dropped)
 	{
 		var item = dropped.Item;
-		var inv = Inventory.Inventory;
-		var taken = inv.TryAutoStore(item);
-		if (!taken)
+		if (InventoryTransfer.PickUp(Inventory.Inventory, item) is { IsDone: false } refused)
 		{
-			var action = InventoryActions.Quick(inv, item, null);
-			if (action is { Kind: QuickActionKind.Equip, Slot: { } slot } && inv.InSlot(slot) is null)
-				taken = inv.TryEquip(item, slot);
-		}
-		if (!taken)
-		{
-			WeaponMessage?.Invoke(GameText.Get("msg.pickup.no_room"));
+			WeaponMessage?.Invoke(GameText.Get(refused.ReasonKey ?? "msg.pickup.no_room"));
 			return;
 		}
 		dropped.QueueFree();
@@ -1095,7 +1087,7 @@ public partial class Player : CharacterBody3D, IPerceivable
 	private void OnRoundUnloaded(string ammoId)
 	{
 		var itemId = ItemDb.AmmoItemId(ammoId);
-		var stack = itemId is null ? null : InventoryComponent.Make(itemId);
+		var stack = itemId is null ? null : InventoryComponent.Make(itemId) is { } made ? FoundInRaid.Unloaded(made) : null;
 		if (stack is null)
 			return;
 		if (!Inventory.Inventory.TryAutoStore(stack))

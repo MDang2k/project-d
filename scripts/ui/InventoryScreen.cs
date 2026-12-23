@@ -42,21 +42,11 @@ public partial class InventoryScreen : CanvasLayer
 	private DragOverlay _drag = null!;
 	private HealthPanel _health = null!;
 	private FieldStripPanel _strip = null!;
-	private readonly List<GridView> _grids = new();
-	private readonly List<SlotView> _slots = new();
+	private readonly InventoryPanel _panel = new();
 
 	private LootContainer? _container;
 	private ProgressBar? _searchBar;
 	private Label? _searchLabel;
-	/// <summary>Equipment slots of a searched body: their inventory is not the player's.</summary>
-	private readonly Dictionary<SlotView, CharacterInventory> _slotOwner = new();
-	/// <summary>Grids that belong to the open container or body (taking from them counts as finding).</summary>
-	private readonly HashSet<InventoryGrid> _containerGrids = new();
-	private CharacterInventory? _heldSlotOwner;
-	private ItemInstance? _held;
-	private ItemLocation _heldFrom;
-	private bool _heldWasRotated;
-	private Vector2 _grabOffset;
 
 	public bool IsOpen => _root.Visible;
 	public LootContainer? Container => _container;
@@ -118,7 +108,7 @@ public partial class InventoryScreen : CanvasLayer
 		_tooltip.AddChild(_tooltipText);
 		_root.AddChild(_tooltip);
 
-		_drag = new DragOverlay { Source = HeldForDraw };
+		_drag = new DragOverlay { Source = () => _panel.HeldForDraw(GetViewport().GetMousePosition()) };
 		_root.AddChild(_drag);
 	}
 
@@ -134,8 +124,8 @@ public partial class InventoryScreen : CanvasLayer
 			return;
 		switch (@event)
 		{
-			case InputEventKey { Pressed: true, PhysicalKeycode: Key.R, Echo: false } when _held is not null:
-				_held.Rotated = !_held.Rotated;
+			case InputEventKey { Pressed: true, PhysicalKeycode: Key.R, Echo: false } when _panel.Held is not null:
+				_panel.Rotate();
 				_drag.QueueRedraw();
 				GetViewport().SetInputAsHandled();
 				break;
@@ -143,16 +133,16 @@ public partial class InventoryScreen : CanvasLayer
 				Close();
 				GetViewport().SetInputAsHandled();
 				break;
-			case InputEventKey { Pressed: true, Echo: false } when _held is null && TryBindQuickUse(@event):
+			case InputEventKey { Pressed: true, Echo: false } when _panel.Held is null && TryBindQuickUse(@event):
 				GetViewport().SetInputAsHandled();
 				break;
-			case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when _held is null
-				&& ItemAt(GetViewport().GetMousePosition()) is { } read && read.Item.Spec.Category == ItemCategory.Knowledge:
+			case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when _panel.Held is null
+				&& _panel.ItemAt(GetViewport().GetMousePosition()) is { } read && read.Item.Spec.Category == ItemCategory.Knowledge:
 				_player.StartRead(read.Item); // right-click a document to read it
 				GetViewport().SetInputAsHandled();
 				break;
-			case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when _held is null
-				&& ItemAt(GetViewport().GetMousePosition()) is { } flare && flare.Item.Spec.Id == "signal_flare":
+			case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when _panel.Held is null
+				&& _panel.ItemAt(GetViewport().GetMousePosition()) is { } flare && flare.Item.Spec.Id == "signal_flare":
 				_player.UseFlare(flare.Item); // right-click a flare to fire it
 				GetViewport().SetInputAsHandled();
 				break;
@@ -176,7 +166,7 @@ public partial class InventoryScreen : CanvasLayer
 		{
 			if (!e.IsActionPressed($"quick_use_{slot + 1}"))
 				continue;
-			if (ItemAt(GetViewport().GetMousePosition()) is not { } hit
+			if (_panel.ItemAt(GetViewport().GetMousePosition()) is not { } hit
 				|| ItemDb.Data(hit.Item.Spec.Id)?.Payload is not (MedicalData or ConsumableData or GrenadeData))
 				return true;
 			_player.QuickUse.Bind(slot, hit.Item.Spec.Id);
@@ -245,10 +235,7 @@ public partial class InventoryScreen : CanvasLayer
 			_searchBar.Value = m.Progress * 100.0;
 			_searchLabel.Text = m.FullyRevealed ? "Search complete" : $"Searching... {m.HiddenCount} unknown";
 		}
-		foreach (var g in _grids)
-			g.QueueRedraw();
-		foreach (var s in _slots)
-			s.QueueRedraw();
+		_panel.QueueRedraw();
 		_health.QueueRedraw();
 	}
 
@@ -258,10 +245,7 @@ public partial class InventoryScreen : CanvasLayer
 	{
 		foreach (var child in _content.GetChildren())
 			child.QueueFree();
-		_grids.Clear();
-		_slots.Clear();
-		_slotOwner.Clear();
-		_containerGrids.Clear();
+		_panel.Clear();
 		var inv = _player.Inventory.Inventory;
 
 		_header = new Label();
@@ -272,15 +256,7 @@ public partial class InventoryScreen : CanvasLayer
 		_content.AddChild(columns);
 
 		// Left: equipment slots.
-		var equip = new VBoxContainer();
-		equip.AddChild(new Label { Text = "Equipment" });
-		equip.AddChild(Row(Slot(EquipSlot.Head, inv, 90, 90), Slot(EquipSlot.Vest, inv, 90, 90)));
-		equip.AddChild(Row(Slot(EquipSlot.Rig, inv, 90, 70), Slot(EquipSlot.Backpack, inv, 90, 70)));
-		equip.AddChild(Slot(EquipSlot.Primary, inv, 280, 90));
-		equip.AddChild(Slot(EquipSlot.Secondary, inv, 280, 90));
-		equip.AddChild(Row(Slot(EquipSlot.Pistol, inv, 90, 70), Slot(EquipSlot.Melee, inv, 90, 90)));
-		equip.AddChild(Slot(EquipSlot.SecureContainer, inv, 90, 90));
-		columns.AddChild(equip);
+		columns.AddChild(_panel.Equipment(inv));
 
 		// Middle: health screen (the body column takes its place while searching a body).
 		_health = new HealthPanel();
@@ -296,14 +272,7 @@ public partial class InventoryScreen : CanvasLayer
 		// Right: carrying grids.
 		var right = new VBoxContainer();
 		right.AddThemeConstantOverride("separation", 6);
-		right.AddChild(new Label { Text = "Pockets" });
-		var pockets = new HBoxContainer();
-		foreach (var p in inv.Pockets)
-			pockets.AddChild(Grid(p, "Pocket"));
-		right.AddChild(pockets);
-		AddItemGrids(right, inv, EquipSlot.Rig, "Rig");
-		AddItemGrids(right, inv, EquipSlot.Backpack, "Backpack");
-		AddItemGrids(right, inv, EquipSlot.SecureContainer, "Secure container");
+		_panel.AddCarried(right, inv);
 		columns.AddChild(right);
 
 		if (_container is { Body: { } body })
@@ -322,14 +291,7 @@ public partial class InventoryScreen : CanvasLayer
 			};
 			box.AddChild(_searchBar);
 			var model = _container.Model;
-			var view = new GridView(model.Grid, "Container")
-			{
-				Dragged = () => _held,
-				IsHidden = item => !model.IsRevealed(item),
-			};
-			_grids.Add(view);
-			_containerGrids.Add(model.Grid);
-			box.AddChild(view);
+			box.AddChild(_panel.Grid(model.Grid, "Container", item => !model.IsRevealed(item), foreign: true));
 			columns.AddChild(box);
 		}
 
@@ -356,26 +318,14 @@ public partial class InventoryScreen : CanvasLayer
 		box.AddChild(_searchBar);
 		var model = container.Model;
 
-		SlotView BodySlot(EquipSlot slot, float w, float h)
-		{
-			var view = new SlotView(slot, body, new Vector2(w, h)) { Dragged = () => _held };
-			_slots.Add(view);
-			_slotOwner[view] = body;
-			return view;
-		}
+		SlotView BodySlot(EquipSlot slot, float w, float h) => _panel.Slot(slot, body, w, h, body);
 
-		GridView BodyGrid(InventoryGrid grid, string title)
-		{
-			var view = new GridView(grid, title) { Dragged = () => _held, IsHidden = item => !model.IsRevealed(item) };
-			_grids.Add(view);
-			_containerGrids.Add(grid);
-			return view;
-		}
+		GridView BodyGrid(InventoryGrid grid, string title) => _panel.Grid(grid, title, item => !model.IsRevealed(item), foreign: true);
 
-		box.AddChild(Row(BodySlot(EquipSlot.Head, 64, 64), BodySlot(EquipSlot.Vest, 64, 64),
+		box.AddChild(InventoryPanel.Row(BodySlot(EquipSlot.Head, 64, 64), BodySlot(EquipSlot.Vest, 64, 64),
 			BodySlot(EquipSlot.Rig, 64, 64), BodySlot(EquipSlot.Backpack, 64, 64)));
 		box.AddChild(BodySlot(EquipSlot.Primary, 264, 64));
-		box.AddChild(Row(BodySlot(EquipSlot.Pistol, 64, 64), BodySlot(EquipSlot.Melee, 64, 64)));
+		box.AddChild(InventoryPanel.Row(BodySlot(EquipSlot.Pistol, 64, 64), BodySlot(EquipSlot.Melee, 64, 64)));
 		var pockets = new HBoxContainer();
 		foreach (var p in body.Pockets)
 			pockets.AddChild(BodyGrid(p, "Body pocket"));
@@ -392,176 +342,54 @@ public partial class InventoryScreen : CanvasLayer
 		return box;
 	}
 
-	private void AddItemGrids(VBoxContainer parent, CharacterInventory inv, EquipSlot slot, string title)
-	{
-		if (inv.InSlot(slot) is not { } item)
-			return;
-		parent.AddChild(new Label { Text = $"{title}: {GameText.ItemName(item.Spec.Id)}" });
-		foreach (var g in item.Grids)
-			parent.AddChild(Grid(g, title));
-	}
-
-	private static HBoxContainer Row(params Control[] children)
-	{
-		var row = new HBoxContainer();
-		foreach (var c in children)
-			row.AddChild(c);
-		return row;
-	}
-
-	private SlotView Slot(EquipSlot slot, CharacterInventory inv, float w, float h)
-	{
-		var view = new SlotView(slot, inv, new Vector2(w, h)) { Dragged = () => _held };
-		_slots.Add(view);
-		return view;
-	}
-
-	private GridView Grid(InventoryGrid grid, string title)
-	{
-		var view = new GridView(grid, title) { Dragged = () => _held };
-		_grids.Add(view);
-		return view;
-	}
-
 	// --- dragging -------------------------------------------------------------------------------
-
-	private (ItemInstance, Vector2)? HeldForDraw()
-		=> _held is null ? null : (_held, GetViewport().GetMousePosition() - _grabOffset);
-
-	private (ItemInstance Item, ItemLocation From, Vector2 Offset, CharacterInventory? SlotOwner)? ItemAt(Vector2 pos)
-	{
-		foreach (var g in _grids)
-		{
-			if (!g.GetGlobalRect().HasPoint(pos) || g.ItemAtGlobal(pos) is not { } item)
-				continue;
-			if (g.IsHidden?.Invoke(item) == true)
-				return null;
-			var cell = g.Grid.PositionOf(item)!.Value;
-			var topLeft = g.GlobalPosition + new Vector2(cell.X, cell.Y) * GridView.Cell;
-			return (item, new ItemLocation(null, g.Grid), pos - topLeft, null);
-		}
-		foreach (var s in _slots)
-		{
-			if (s.GetGlobalRect().HasPoint(pos) && s.Item is { } item)
-			{
-				var half = new Vector2(item.Width, item.Height) * GridView.Cell * 0.5f;
-				return (item, new ItemLocation(s.Slot, null), half, _slotOwner.GetValueOrDefault(s));
-			}
-		}
-		return null;
-	}
 
 	private void OnPress(Vector2 pos, bool doubleClick)
 	{
-		if (ItemAt(pos) is not { } hit)
+		if (_panel.ItemAt(pos) is not { } hit)
 			return;
 		if (doubleClick)
 		{
 			CancelDrag();
-			DoQuickAction(hit.Item, hit.From, hit.SlotOwner);
+			DoQuickAction(hit.Item, hit.From, hit.Body);
 			return;
 		}
-		_held = hit.Item;
-		_heldSlotOwner = hit.SlotOwner;
-		_heldFrom = hit.From;
-		_heldWasRotated = hit.Item.Rotated;
-		_grabOffset = hit.Offset;
+		_panel.Grab(hit);
 		_tooltip.Visible = false;
 		_drag.QueueRedraw();
 	}
 
 	private void OnRelease(Vector2 pos)
 	{
-		if (_held is not { } item)
+		if (_panel.Held is not { } item)
 			return;
-		var inv = _player.Inventory.Inventory;
-		var done = false;
-		var topLeft = pos - _grabOffset;
-		foreach (var g in _grids)
-		{
-			if (!g.GetGlobalRect().HasPoint(pos))
-				continue;
-			var x = (int)Mathf.Floor((topLeft.X - g.GlobalPosition.X + GridView.Cell * 0.5f) / GridView.Cell);
-			var y = (int)Mathf.Floor((topLeft.Y - g.GlobalPosition.Y + GridView.Cell * 0.5f) / GridView.Cell);
-			// Ammo dropped on a magazine loads it over time instead of moving the stack.
-			var (px, py) = g.CellAt(pos);
-			if (g.Grid.ItemAt(px, py) is { } under && under != item && MagazineLoader.CanLoad(under, item))
-			{
-				_player.TryLoadMagazine(under, item);
-				item.Rotated = _heldWasRotated;
-				_held = null;
-				_drag.QueueRedraw();
-				return;
-			}
-			if (_heldSlotOwner is { } deadInv && _heldFrom.Slot is { } deadSlot)
-			{
-				// From a worn slot of a searched body into a grid of yours.
-				if (g.Grid.CanPlace(item, x, y) && deadInv.Remove(item))
-				{
-					done = g.Grid.TryPlace(item, x, y);
-					if (!done)
-						deadInv.TryEquip(item, deadSlot);
-					else if (!_containerGrids.Contains(g.Grid))
-						MarkFound(item);
-				}
-				break;
-			}
-			done = inv.TryMoveToGrid(item, _heldFrom, g.Grid, x, y);
-			// Taking something out of a container or body counts as finding it (quests).
-			if (done && _heldFrom.Grid is { } srcGrid && _containerGrids.Contains(srcGrid) && !_containerGrids.Contains(g.Grid))
-				MarkFound(item);
-			break;
-		}
-		if (!done)
-		{
-			foreach (var s in _slots)
-			{
-				if (!s.GetGlobalRect().HasPoint(pos))
-					continue;
-				if (_slotOwner.ContainsKey(s))
-					break; // slots of a body only give, they do not take
-				if (_heldSlotOwner is { } fromBody && _heldFrom.Slot is { } bodySlot)
-				{
-					if (CharacterInventory.SlotAccepts(s.Slot, item.Spec) && inv.InSlot(s.Slot) is null && fromBody.Remove(item))
-					{
-						done = inv.TryEquip(item, s.Slot);
-						if (!done)
-							fromBody.TryEquip(item, bodySlot);
-						else
-							MarkFound(item);
-					}
-					break;
-				}
-				done = inv.TryEquipFrom(item, _heldFrom, s.Slot);
-				break;
-			}
-		}
-		if (!done && !OverAnyPanel(pos) && _heldSlotOwner is null)
-			done = DropHeld(item);
-		if (!done)
-			item.Rotated = _heldWasRotated;
-		_held = null;
-		_heldSlotOwner = null;
+		var result = _panel.Release(pos, _player.Inventory.Inventory);
+		// Ammo dropped on a magazine loads it over time instead of moving the stack.
+		if (result.Kind == TransferKind.LoadMagazine)
+			_player.TryLoadMagazine(result.Magazine!, item);
+		var done = result.IsDone;
+		if (result.Kind == TransferKind.Refused && !OverAnyPanel(pos) && _panel.HeldBody is null)
+			done = DropHeld(item, _panel.HeldFrom);
+		_panel.EndDrag(done);
 		_drag.QueueRedraw();
 		if (done)
 			_player.Inventory.NotifyChanged();
 	}
 
 	private bool OverAnyPanel(Vector2 pos)
-		=> _grids.Any(g => g.GetGlobalRect().HasPoint(pos)) || _slots.Any(s => s.GetGlobalRect().HasPoint(pos))
-			|| (_health.IsInsideTree() && _health.GetGlobalRect().HasPoint(pos));
+		=> _panel.OverAny(pos) || (_health.IsInsideTree() && _health.GetGlobalRect().HasPoint(pos));
 
 	/// <summary>Releasing an item over empty space drops it on the ground (a pickup you can search).</summary>
-	private bool DropHeld(ItemInstance item)
+	private bool DropHeld(ItemInstance item, ItemLocation from)
 	{
 		var inv = _player.Inventory.Inventory;
-		if (_heldFrom.Slot is { } slot)
+		if (from.Slot is { } slot)
 		{
 			if (inv.InSlot(slot) != item)
 				return false;
 			inv.Remove(item);
 		}
-		else if (_heldFrom.Grid is { } grid)
+		else if (from.Grid is { } grid)
 		{
 			if (!grid.Remove(item))
 				return false;
@@ -574,53 +402,26 @@ public partial class InventoryScreen : CanvasLayer
 		return true;
 	}
 
-	private static void MarkFound(ItemInstance item)
-	{
-		foreach (var i in InsuranceService.WithNested(item))
-			i.FoundInRaid = true;
-	}
-
 	private void CancelDrag()
 	{
-		if (_held is { } item)
-			item.Rotated = _heldWasRotated;
-		_held = null;
+		_panel.EndDrag(false);
 		_drag.QueueRedraw();
 	}
 
-	private void DoQuickAction(ItemInstance item, ItemLocation from, CharacterInventory? slotOwner = null)
+	private void DoQuickAction(ItemInstance item, ItemLocation from, CharacterInventory? body = null)
 	{
 		var inv = _player.Inventory.Inventory;
-		// Double-click on a worn item of a searched body: take it into your own storage or equip it.
-		if (slotOwner is { } dead && from.Slot is { } deadSlot)
-		{
-			dead.Remove(item);
-			var taken = inv.TryAutoStore(item)
-				|| CharacterInventory.SlotAccepts(deadSlot, item.Spec) && inv.InSlot(deadSlot) is null && inv.TryEquip(item, deadSlot);
-			if (taken)
-			{
-				MarkFound(item);
-				_player.Inventory.NotifyChanged();
-			}
-			else
-			{
-				dead.TryEquip(item, deadSlot);
-			}
-			return;
-		}
 		var action = InventoryActions.Quick(inv, item, from);
-		var changed = false;
-		// Double-click on something in a world container: equip it if it is gear, otherwise take it.
-		if (from.Grid is { } sourceGrid && _containerGrids.Contains(sourceGrid)
-			&& action.Kind != QuickActionKind.Equip)
+		// Double-click on a worn item of a searched body takes it into your storage or equips it; on something in a
+		// world container it takes it, unless it is gear to equip.
+		var foreign = from.Grid is { } sourceGrid && _panel.IsForeign(sourceGrid);
+		if ((body is not null && from.Slot is not null) || (foreign && action.Kind != QuickActionKind.Equip))
 		{
-			if (inv.TryTake(item, from))
-			{
-				MarkFound(item);
+			if (InventoryTransfer.Take(inv, item, from, body).IsDone)
 				_player.Inventory.NotifyChanged();
-			}
 			return;
 		}
+		var changed = false;
 		switch (action.Kind)
 		{
 			case QuickActionKind.Equip:
@@ -647,15 +448,15 @@ public partial class InventoryScreen : CanvasLayer
 	{
 		if (!IsOpen)
 			Open();
-		foreach (var g in _grids)
+		foreach (var g in _panel.Grids)
 		{
 			var item = g.Grid.Items.FirstOrDefault(i => i.Spec.Id == itemId);
 			if (item is null || g.Grid.PositionOf(item) is not { } p)
 				continue;
-			if (gridIndex < 0 || gridIndex >= _grids.Count)
+			if (gridIndex < 0 || gridIndex >= _panel.Grids.Count)
 				return false;
 			var from = g.GlobalPosition + new Vector2(p.X + 0.5f, p.Y + 0.5f) * GridView.Cell;
-			var target = _grids[gridIndex];
+			var target = _panel.Grids[gridIndex];
 			var to = target.GlobalPosition + new Vector2(cellX + 0.5f, cellY + 0.5f) * GridView.Cell;
 			OnPress(from, false);
 			OnRelease(to);
@@ -669,7 +470,7 @@ public partial class InventoryScreen : CanvasLayer
 	{
 		if (!IsOpen)
 			Open();
-		foreach (var g in _grids)
+		foreach (var g in _panel.Grids)
 		{
 			var item = g.Grid.Items.FirstOrDefault(i => i.Spec.Id == itemId);
 			if (item is null || g.Grid.PositionOf(item) is not { } p)
@@ -685,7 +486,7 @@ public partial class InventoryScreen : CanvasLayer
 	/// <summary>Dev: double-clicks a worn slot of the open body (takes the item into your storage).</summary>
 	public bool DebugTakeFromBody(EquipSlot slot)
 	{
-		foreach (var (view, _) in _slotOwner)
+		foreach (var (view, _) in _panel.BodySlots)
 		{
 			if (view.Slot != slot || view.Item is null)
 				continue;
@@ -698,11 +499,11 @@ public partial class InventoryScreen : CanvasLayer
 	/// <summary>Dev: drags a worn body item to a grid of yours by index (see DebugDescribeGrids).</summary>
 	public bool DebugDragBodySlotToGrid(EquipSlot slot, int gridIndex, int cellX, int cellY)
 	{
-		foreach (var (view, _) in _slotOwner)
+		foreach (var (view, _) in _panel.BodySlots)
 		{
-			if (view.Slot != slot || view.Item is null || gridIndex < 0 || gridIndex >= _grids.Count)
+			if (view.Slot != slot || view.Item is null || gridIndex < 0 || gridIndex >= _panel.Grids.Count)
 				continue;
-			var target = _grids[gridIndex];
+			var target = _panel.Grids[gridIndex];
 			OnPress(view.GlobalPosition + view.Size * 0.5f, false);
 			OnRelease(target.GlobalPosition + new Vector2(cellX + 0.5f, cellY + 0.5f) * GridView.Cell);
 			return true;
@@ -712,18 +513,18 @@ public partial class InventoryScreen : CanvasLayer
 
 	/// <summary>Dev: how the grid views are ordered (index, title, size).</summary>
 	public string DebugDescribeGrids()
-		=> string.Join("; ", _grids.Select((g, i) => $"{i}:{g.Title} {g.Grid.Width}x{g.Grid.Height}"));
+		=> string.Join("; ", _panel.Grids.Select((g, i) => $"{i}:{g.Title} {g.Grid.Width}x{g.Grid.Height}"));
 
 	// --- tooltip --------------------------------------------------------------------------------
 
 	private void OnMove(Vector2 pos)
 	{
-		if (_held is not null)
+		if (_panel.Held is not null)
 		{
 			_drag.QueueRedraw();
 			return;
 		}
-		if (ItemAt(pos) is not { } hit)
+		if (_panel.ItemAt(pos) is not { } hit)
 		{
 			_tooltip.Visible = false;
 			return;

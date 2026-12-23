@@ -89,6 +89,7 @@ public sealed class LoadContext(Func<string, ItemSpec?> lookup, List<string> war
 		item.Insured = save.Insured;
 		item.InsuredWith = save.InsuredWith;
 		item.FoundInRaid = save.FoundInRaid;
+		item.BroughtIn = save.BroughtIn == true;
 		foreach (var (slotId, partSave) in save.Parts ?? new Dictionary<string, ItemSave>())
 		{
 			if (Item(partSave) is not { } part)
@@ -149,7 +150,8 @@ public static class ItemSaves
 		item.Chambered,
 		item.Grids.Count > 0 ? item.Grids.Select(ToSave).ToList() : null,
 		item.Insured, item.InsuredWith, item.FoundInRaid,
-		item.Parts.Count > 0 ? item.Parts.ToDictionary(kv => kv.Key, kv => ToSave(kv.Value)) : null);
+		item.Parts.Count > 0 ? item.Parts.ToDictionary(kv => kv.Key, kv => ToSave(kv.Value)) : null,
+		item.BroughtIn ? true : null);
 }
 
 /// <summary>JSON settings and key access shared by the parts. Keys are camelCase; null values are not written.</summary>

@@ -25,14 +25,9 @@ public partial class HubScreen : CanvasLayer
 	private CharacterScreen _character = null!;
 	private NemesisScreen _nemeses = null!;
 	private JournalScreen _journal = null!;
-	private readonly List<GridView> _grids = new();
-	private readonly List<SlotView> _slots = new();
+	private readonly InventoryPanel _panel = new();
 
 	private string _pendingNote = "";
-	private ItemInstance? _held;
-	private ItemLocation _heldFrom;
-	private bool _heldWasRotated;
-	private Vector2 _grabOffset;
 
 	private GameProfile Profile => GameState.Instance?.Profile ?? _fallbackProfile;
 	private readonly GameProfile _fallbackProfile = new();
@@ -61,7 +56,7 @@ public partial class HubScreen : CanvasLayer
 		_tooltip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
 		_tooltip.AddChild(_tooltipText);
 		_root.AddChild(_tooltip);
-		_drag = new DragOverlay { Source = () => _held is null ? null : (_held, GetViewport().GetMousePosition() - _grabOffset) };
+		_drag = new DragOverlay { Source = () => _panel.HeldForDraw(GetViewport().GetMousePosition()) };
 		_root.AddChild(_drag);
 		_traders = new TraderScreen(Profile, Rebuild);
 		_root.AddChild(_traders);
@@ -296,8 +291,7 @@ public partial class HubScreen : CanvasLayer
 			_pendingNote = (_pendingNote == "" ? "" : _pendingNote + "  ") + questNote;
 		foreach (var child in _content.GetChildren())
 			child.QueueFree();
-		_grids.Clear();
-		_slots.Clear();
+		_panel.Clear();
 		_tooltip.Visible = false;
 		if (!Profile.HasChosenSide)
 		{
@@ -386,29 +380,14 @@ public partial class HubScreen : CanvasLayer
 		columns.MouseFilter = Control.MouseFilterEnum.Ignore;
 		_content.AddChild(columns);
 
-		var equip = new VBoxContainer();
-		equip.AddChild(new Label { Text = "Equipment" });
-		equip.AddChild(Row(Slot(EquipSlot.Head, character, 90, 90), Slot(EquipSlot.Vest, character, 90, 90)));
-		equip.AddChild(Row(Slot(EquipSlot.Rig, character, 90, 70), Slot(EquipSlot.Backpack, character, 90, 70)));
-		equip.AddChild(Slot(EquipSlot.Primary, character, 280, 90));
-		equip.AddChild(Slot(EquipSlot.Secondary, character, 280, 90));
-		equip.AddChild(Row(Slot(EquipSlot.Pistol, character, 90, 70), Slot(EquipSlot.Melee, character, 90, 90)));
-		equip.AddChild(Slot(EquipSlot.SecureContainer, character, 90, 90));
-		columns.AddChild(equip);
+		columns.AddChild(_panel.Equipment(character));
 
 		var carry = new VBoxContainer();
 		carry.AddThemeConstantOverride("separation", 6);
 		carry.AddChild(new Label { Text = "Carried" });
 		var carryList = new VBoxContainer();
 		carryList.AddThemeConstantOverride("separation", 6);
-		var pockets = new HBoxContainer();
-		foreach (var p in character.Pockets)
-			pockets.AddChild(Grid(p, "Pocket"));
-		carryList.AddChild(new Label { Text = "Pockets" });
-		carryList.AddChild(pockets);
-		AddItemGrids(carryList, character, EquipSlot.Rig, "Rig");
-		AddItemGrids(carryList, character, EquipSlot.Backpack, "Backpack");
-		AddItemGrids(carryList, character, EquipSlot.SecureContainer, "Secure container");
+		_panel.AddCarried(carryList, character);
 		var carryScroll = new ScrollContainer { CustomMinimumSize = new Vector2(280f, 0f), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
 		carryScroll.AddChild(carryList);
 		carry.AddChild(carryScroll);
@@ -421,40 +400,9 @@ public partial class HubScreen : CanvasLayer
 			CustomMinimumSize = new Vector2(GameProfile.StashWidth * GridView.Cell + 20f, 0f),
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 		};
-		stashScroll.AddChild(Grid(Profile.Stash, "Stash"));
+		stashScroll.AddChild(_panel.Grid(Profile.Stash, "Stash"));
 		stash.AddChild(stashScroll);
 		columns.AddChild(stash);
-	}
-
-	private void AddItemGrids(VBoxContainer parent, CharacterInventory inv, EquipSlot slot, string title)
-	{
-		if (inv.InSlot(slot) is not { } item)
-			return;
-		parent.AddChild(new Label { Text = $"{title}: {GameText.ItemName(item.Spec.Id)}" });
-		foreach (var g in item.Grids)
-			parent.AddChild(Grid(g, title));
-	}
-
-	private static HBoxContainer Row(params Control[] children)
-	{
-		var row = new HBoxContainer();
-		foreach (var c in children)
-			row.AddChild(c);
-		return row;
-	}
-
-	private SlotView Slot(EquipSlot slot, CharacterInventory inv, float w, float h)
-	{
-		var view = new SlotView(slot, inv, new Vector2(w, h)) { Dragged = () => _held };
-		_slots.Add(view);
-		return view;
-	}
-
-	private GridView Grid(InventoryGrid grid, string title)
-	{
-		var view = new GridView(grid, title) { Dragged = () => _held };
-		_grids.Add(view);
-		return view;
 	}
 
 	public override void _Process(double delta)
@@ -467,10 +415,7 @@ public partial class HubScreen : CanvasLayer
 			(Profile.InsuranceReturns.Count > 0
 				? $"\nInsured returns waiting: {Profile.InsuranceReturns.Count}"
 				: "");
-		foreach (var g in _grids)
-			g.QueueRedraw();
-		foreach (var s in _slots)
-			s.QueueRedraw();
+		_panel.QueueRedraw();
 	}
 
 	// --- profile actions -----------------------------------------------------------------------
@@ -525,8 +470,8 @@ public partial class HubScreen : CanvasLayer
 			return;
 		switch (@event)
 		{
-			case InputEventKey { Pressed: true, PhysicalKeycode: Key.R, Echo: false } when _held is not null:
-				_held.Rotated = !_held.Rotated;
+			case InputEventKey { Pressed: true, PhysicalKeycode: Key.R, Echo: false } when _panel.Held is not null:
+				_panel.Rotate();
 				_drag.QueueRedraw();
 				GetViewport().SetInputAsHandled();
 				break;
@@ -542,45 +487,11 @@ public partial class HubScreen : CanvasLayer
 		}
 	}
 
-	/// <summary>A view inside a scroll container only counts where the container is actually visible.</summary>
-	private static bool Reachable(Control view, Vector2 pos)
-	{
-		if (!view.GetGlobalRect().HasPoint(pos))
-			return false;
-		for (var n = view.GetParent(); n is not null; n = n.GetParent())
-		{
-			if (n is ScrollContainer sc && !sc.GetGlobalRect().HasPoint(pos))
-				return false;
-		}
-		return true;
-	}
-
-	private (ItemInstance Item, ItemLocation From, Vector2 Offset)? ItemAt(Vector2 pos)
-	{
-		foreach (var g in _grids)
-		{
-			if (!Reachable(g, pos) || g.ItemAtGlobal(pos) is not { } item)
-				continue;
-			var cell = g.Grid.PositionOf(item)!.Value;
-			var topLeft = g.GlobalPosition + new Vector2(cell.X, cell.Y) * GridView.Cell;
-			return (item, new ItemLocation(null, g.Grid), pos - topLeft);
-		}
-		foreach (var s in _slots)
-		{
-			if (Reachable(s, pos) && s.Item is { } item)
-				return (item, new ItemLocation(s.Slot, null), new Vector2(item.Width, item.Height) * GridView.Cell * 0.5f);
-		}
-		return null;
-	}
-
 	private void OnPress(Vector2 pos)
 	{
-		if (ItemAt(pos) is not { } hit)
+		if (_panel.ItemAt(pos) is not { } hit)
 			return;
-		_held = hit.Item;
-		_heldFrom = hit.From;
-		_heldWasRotated = hit.Item.Rotated;
-		_grabOffset = hit.Offset;
+		_panel.Grab(hit);
 		_tooltip.Visible = false;
 		_drag.QueueRedraw();
 		GetViewport().SetInputAsHandled();
@@ -588,33 +499,10 @@ public partial class HubScreen : CanvasLayer
 
 	private void OnRelease(Vector2 pos)
 	{
-		if (_held is not { } item)
+		if (_panel.Held is null)
 			return;
-		var inv = Run.Inventory!;
-		var done = false;
-		var topLeft = pos - _grabOffset;
-		foreach (var g in _grids)
-		{
-			if (!Reachable(g, pos))
-				continue;
-			var x = (int)Mathf.Floor((topLeft.X - g.GlobalPosition.X + GridView.Cell * 0.5f) / GridView.Cell);
-			var y = (int)Mathf.Floor((topLeft.Y - g.GlobalPosition.Y + GridView.Cell * 0.5f) / GridView.Cell);
-			done = inv.TryMoveToGrid(item, _heldFrom, g.Grid, x, y);
-			break;
-		}
-		if (!done)
-		{
-			foreach (var s in _slots)
-			{
-				if (!Reachable(s, pos))
-					continue;
-				done = inv.TryEquipFrom(item, _heldFrom, s.Slot);
-				break;
-			}
-		}
-		if (!done)
-			item.Rotated = _heldWasRotated;
-		_held = null;
+		var done = _panel.Release(pos, Run.Inventory!).IsDone; // ammo on a magazine does nothing here: loading is a raid action
+		_panel.EndDrag(done);
 		_drag.QueueRedraw();
 		GetViewport().SetInputAsHandled();
 		if (!done)
@@ -625,12 +513,12 @@ public partial class HubScreen : CanvasLayer
 
 	private void OnMove(Vector2 pos)
 	{
-		if (_held is not null)
+		if (_panel.Held is not null)
 		{
 			_drag.QueueRedraw();
 			return;
 		}
-		if (ItemAt(pos) is not { } hit)
+		if (_panel.ItemAt(pos) is not { } hit)
 		{
 			_tooltip.Visible = false;
 			return;

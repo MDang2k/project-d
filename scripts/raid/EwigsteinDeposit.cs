@@ -71,7 +71,6 @@ public partial class EwigsteinDeposit : Node3D
 	{
 		if (_player is not { } player || ItemDb.Create("ewigstein_shard") is not { } shard)
 			return;
-		shard.FoundInRaid = true;
 		if (!EwigsteinRules.StoreShard(player.Inventory.Inventory, shard))
 		{
 			player.NotifyMessage(GameText.Get("deposit.noroom")); // the deposit keeps its shard

@@ -26,6 +26,7 @@ public partial class RaidManager : Node
 	public void Start(Player player)
 	{
 		_player = player;
+		FoundInRaid.OnRaidStart(player.Inventory.Inventory); // before the raid-start save, so a crash still knows
 		var cfg = Config ?? new RaidConfig();
 		var zones = GetTree().GetNodesInGroup("extraction_zones").OfType<ExtractionZone>().Select(z => z.ToSpec());
 		_session = new RaidSession(cfg.DurationS, zones);

@@ -352,18 +352,20 @@ public partial class AiRange : Node3D
 			{
 				GD.Print($"BODY items={body.Body!.AllItems().Count()} hidden={body.Model.HiddenCount} primary={body.Body.InSlot(EquipSlot.Primary)?.Spec.Id ?? "none"} " +
 					$"vest={body.Body.InSlot(EquipSlot.Vest)?.Spec.Id ?? "none"} rig={body.Body.InSlot(EquipSlot.Rig)?.Spec.Id ?? "none"}");
+				_player.GlobalPosition = body.GlobalPosition + new Vector3(0.8f, 0.2f, 0f); // in reach, or the screen closes the body
 				_player.Screen.OpenWithContainer(body);
 				await ToSignal(GetTree().CreateTimer(6.0), SceneTreeTimer.SignalName.Timeout);
 				GD.Print($"BODY after search hidden={body.Model.HiddenCount}");
 				if (userArgs.Contains("--takebody"))
 				{
 					var before = _player.Inventory.Inventory.AllItems().Count();
-					var tookVest = _player.Screen.DebugTakeFromBody(EquipSlot.Primary);
+					var slot = body.Body!.EquippedItems.Select(kv => kv.Key).DefaultIfEmpty(EquipSlot.Primary).First();
+					var worn = body.Body.InSlot(slot);
+					var took = _player.Screen.DebugTakeFromBody(slot);
 					await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
 					var inv = _player.Inventory.Inventory;
-					var found = inv.AllItems().FirstOrDefault(i => i.Spec.Id == "fal_type");
-					GD.Print($"BODY take primary: clicked={tookVest} carried {before}->{inv.AllItems().Count()} fal found={found is not null} " +
-						$"foundInRaid={found?.FoundInRaid} bodyPrimary={body.Body!.InSlot(EquipSlot.Primary)?.Spec.Id ?? "none"}");
+					GD.Print($"BODY take {slot}: clicked={took} carried {before}->{inv.AllItems().Count()} {worn?.Spec.Id ?? "none"} " +
+						$"taken={worn is not null && FoundInRaid.Carried(inv).Contains(worn)} broughtIn={worn?.BroughtIn} bodyLeft={body.Body.InSlot(slot)?.Spec.Id ?? "none"}");
 				}
 			}
 		}

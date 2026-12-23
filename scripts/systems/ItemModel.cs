@@ -86,8 +86,10 @@ public sealed class ItemInstance
 	public bool Insured { get; set; }
 	/// <summary>Id of the trader that sold the insurance; null when not insured.</summary>
 	public string? InsuredWith { get; set; }
-	/// <summary>Taken from a container or body during a raid (GDD s14); quests can ask for found items.</summary>
+	/// <summary>Not yours at raid start and kept at raid end (see <see cref="ProjectD.FoundInRaid"/>); quests can ask for found items.</summary>
 	public bool FoundInRaid { get; set; }
+	/// <summary>Carried into the current raid; set at raid start, cleared at raid end (saved, so a crash still knows).</summary>
+	public bool BroughtIn { get; set; }
 	/// <summary>Weapons and parts: attached parts keyed by slot id (each part may hold its own children).</summary>
 	public Dictionary<string, ItemInstance> Parts { get; } = new();
 
@@ -234,6 +236,8 @@ public sealed class InventoryGrid
 			if (other == item || other.Spec.Id != item.Spec.Id || other.Count >= other.Spec.MaxStack)
 				continue;
 			var moved = Math.Min(item.Count, other.Spec.MaxStack - other.Count);
+			if (moved > 0)
+				ProjectD.FoundInRaid.Merge(other, item);
 			other.Count += moved;
 			item.Count -= moved;
 			if (item.Count == 0)
