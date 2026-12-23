@@ -7,7 +7,7 @@ Status: approved design; section 1 (the player) implemented 2026-10-29 with the 
 ## Intent
 
 - Every named character reads in one glance: one silhouette hook and one colour or prop nobody else has.
-- Same low-poly cuboid look and shared rig as everyone else; every character uses the same small pixel-art texture style (decision 8); no special shaders.
+- Same low-poly cuboid look and shared rig as everyone else; new characters use clean flat-colour textures like the boxy Vogt (decision 12), existing ones keep their pixel-art textures for now (decision 8); no special shaders.
 - Faces tell the story where words don't: the player learns things about traders by looking (pillar: information is earned).
 
 ## 1. The player
@@ -191,10 +191,11 @@ Full looks are in the Bosses sheet (`Look` column). The one hook each boss is re
 5. Rauch is the only unmasked Abteilung Ewig soldier; Albrecht wears his old lab coat.
 6. Survey team in bright orange parkas; the hollowed survivor's eyes track the player.
 7. ~~Raid time only from an analog wristwatch.~~ Superseded by decision 11 and the O-key readout (`docs/superpowers/specs/ui/raid-time-readout-design.md`).
-8. (2026-10-24) Character style is BattleBit Remastered-like: cuboid, stiff-limbed bodies (smooth shading with sharp edges, asset pipeline decision 2026-11-11) with small pixel-art textures per outfit (nearest filtering), simple visible box-head faces. This overrides "no hand-painted textures" for characters only (pipeline spec section 1).
+8. (Texture part replaced by decision 12 for new characters.) (2026-10-24) Character style is BattleBit Remastered-like: cuboid, stiff-limbed bodies (smooth shading with sharp edges, asset pipeline decision 2026-11-11) with small pixel-art textures per outfit (nearest filtering), simple visible box-head faces. This overrides "no hand-painted textures" for characters only (pipeline spec section 1).
 9. (2026-10-29) Hands are mitten blocks with no finger bones; the hand turns to the grip marker and the forearm twist bone takes part of the roll.
 10. (2026-10-29) Outfits carry no cap; headgear (caps, helmets) are separate items worn on the head.
 11. (2026-10-29) The wristwatch is removed from the player model (it did not bend with the hand); raid time is read with the O key (2026-11-05).
+12. (2026-12-24) New characters follow the boxy Vogt (`assets/models/characters/boss_vogt_boxy.glb`): cuboid body, box head with a flat painted face and no nose, mitten hands with one thumb, and clean flat colours: one colour per face, thin dark seam and edge lines, a few hard-edged folds, no pixel pattern. The full style wording is in `docs/art/character-reference-prompts.md`. The player, PMCs, looters and other finished bodies and outfits keep their pixel-art textures until the designer decides to repaint them.
 
 ## Open items
 

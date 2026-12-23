@@ -13,7 +13,7 @@ Low-poly but attractive, in the spirit of BattleBit Remastered: simple readable 
 - **Shapes:** chunky, bevelled-by-geometry silhouettes; read at a glance at 30 m; detail suggested by a few cuts, not dense geometry.
 - **Shading (designer decision 2026-11-11):** smooth shading with sharp edges marked (auto-smooth / smooth by angle about 30°, plus manual sharp edges where a crease must read). Large planes stay crisp and chunky; curved parts (barrels, helmets, magazines) read rounder. Not flat-per-face: every hard edge duplicates vertices, and per-face flat shading triples them.
 - **Surfaces:** flat colours from one shared palette texture (UV islands placed on palette swatches), or small textures with normal maps where they read better; the palette is not a limit (designer decision 2026-12-11). Optional: a small shared grime/wear overlay.
-- **Characters (exception, designer decision 2026-10-24):** BattleBit-style cuboid bodies (box head, rectangular torso, blocky stiff limbs) with small per-outfit pixel-art textures (64-128 px, nearest filtering) for faces, fabric shading, seams, pockets and insignia. Faces are simple and visible (box head, minimal pixel face). Lettering on signs, boards, posters and phone boxes uses one shared 256 px sign texture with nearest filtering, a second material on those props only (props common set spec, 2026-12-02).
+- **Characters (exception, designer decisions 2026-10-24 and 2026-12-24):** BattleBit-style cuboid bodies (box head, rectangular torso, blocky stiff limbs) with simple, visible faces. New characters have clean flat-colour textures like the boxy Vogt: one colour per face, thin dark seam and edge lines, no pixel pattern (character visuals decision 12). Characters finished before that keep their small per-outfit pixel-art textures (64-128 px, nearest filtering) for faces, fabric shading, seams, pockets and insignia. Lettering on signs, boards, posters and phone boxes uses one shared 256 px sign texture with nearest filtering, a second material on those props only (props common set spec, 2026-12-02).
 - **Printed items (designer decision 2026-11-05):** small printed items (ammo boxes, packets) may use a shared pixel-art label atlas like characters (128 px, nearest filtering, e.g. `assets/textures/items/ammo_boxes.png`), with invented unreadable text and no real logos.
 - **Palette (starting swatches, tune):** olive drab, field grey, khaki, faded green, rust brown, gunmetal, worn steel, wood brown, concrete grey, brick red, dirty white, black rubber, faded red (red cross, warning signs), canvas tan, Ewigstein frost (pale grey-blue, unlit, low saturation). One swatch row per family so variants are a UV shift.
 - **Brass/gold family (added 2026-11-04):** column 0, rows 3-5 of `palette.png` (base 176,141,62; dark 122,96,40; light 214,180,96) for brass casings, gold jewellery and brass fittings; all other cells unchanged.
@@ -66,7 +66,7 @@ Markers are Blender **empties** with exact names; they export as nodes and the g
 
 ### Character body: blended joints (designer decision 2026-11-29, replaces overlapping rigid boxes)
 
-- Joints stay connected and bend smoothly, BattleBit style: limbs are continuous surfaces with vertex weights blended across each joint, not separate rigid boxes. The low-poly, blocky look and the pixel-art textures stay.
+- Joints stay connected and bend smoothly, BattleBit style: limbs are continuous surfaces with vertex weights blended across each joint, not separate rigid boxes. The low-poly, blocky look stays; textures follow the Characters rule in section 1.
 - Order of work: the Allied character first, until the designer approves it; every other body and outfit is rebuilt after that.
 - Every step is checked in the posed gun hold (hip and aim, first person and outside) and in motion before the next one.
 - Not built yet. The files in the game are still the rigid boxes described below, and that description holds only until each is rebuilt.
@@ -99,7 +99,7 @@ Markers are Blender **empties** with exact names; they export as nodes and the g
 - Categories: `weapons`, `parts`, `characters`, `gear`, `items`, `props`, `vehicles`, `kit`.
 - Shared palette texture: `assets/textures/palette.png` (256 x 256 **(tune)**), one shared material.
 - **One palette, not copies (revised 2026-11-11):** exported models must reference the shared `palette.png`, not embed their own copy (found 2026-11-11: `fal_type_palette.png`, `makarov_pm_palette.png` and others are embedded per model). Export with the image as a reference to the shared file, or remap the material to the shared palette material on import.
-- **Filtering (revised 2026-11-11):** the palette and the pixel-art atlases import with **nearest filtering with mipmaps** (`NearestWithMipmaps`) set in the import settings and the shared material, not only in code. Linear filtering lets a dark swatch bleed into a bright neighbour at a distance.
+- **Filtering (revised 2026-11-11):** the palette and the pixel-art atlases import with **nearest filtering with mipmaps** (`NearestWithMipmaps`) set in the import settings and the shared material, not only in code. Linear filtering lets a dark swatch bleed into a bright neighbour at a distance. Exception (2026-12-24): the flat-colour textures of new characters use linear filtering with mipmaps, because nearest filtering makes their thin lines jagged.
 - **Gutters:** each colour family on the palette keeps at least 4 px of padding from the next family, and UV islands sit in the middle of their swatch, so mipmaps never mix families.
 - **glTF export settings:** binary glTF, Y-up, apply modifiers, **custom properties on** (`export_extras=True`), no cameras or lights, materials pointing at the shared palette.
 - Git LFS already tracks `.blend`, `.glb`, `.png`. Original assets need no `CREDITS.md` entry; any third-party mesh, texture or reference asset must be added there with source and licence before use.
@@ -142,6 +142,7 @@ Also checked (revised 2026-11-11):
 7. (2026-11-11) Smooth shading with sharp edges; shared palette referenced with nearest filtering and gutters; no auto LOD under 600 triangles; custom properties exported and markers at unit scale; weapons' 5,000-triangle budget is first person, with a low-poly world version later; characters skinned with rigid-style weights (replaced by decision 8).
 8. (2026-11-16) Characters are overlapping rigid boxes, one bone each, with outfits as per-part Solidify shells on the same bones; exported as skinned meshes with one 100% weight per vertex. (Replaced by decision 9.)
 9. (2026-11-29) Characters have continuous limbs with blended weights at the joints; the Allied character is rebuilt and approved first, then all others.
+10. (2026-12-24) New characters use clean flat-colour textures instead of pixel art, with the boxy Vogt as the model to match; finished characters are not repainted for now.
 
 ## Open items
 
