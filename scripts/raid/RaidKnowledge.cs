@@ -57,14 +57,11 @@ public partial class RaidKnowledge : Node
 	}
 
 	/// <summary>
-	/// The raid is over: an extraction unlocks the knowledge of every document carried out, unread or not, and the running
-	/// translation comes one raid closer whatever the outcome. Returns the lines for the result screen.
+	/// The lines for the result screen once <see cref="RaidEnd"/> has settled the raid: what was learned this raid (read,
+	/// or unlocked by the extraction) and the translation that finished, if any.
 	/// </summary>
-	public IReadOnlyList<string> OnRaidEnded(RaidOutcome outcome, CharacterInventory carried)
+	public IReadOnlyList<string> Lines(RaidOutcome outcome, KnowledgeSpec? translated)
 	{
-		if (outcome == RaidOutcome.Extracted)
-			KnowledgeRules.OnExtracted(Book, carried);
-		var translated = Book.OnRaidEnded();
 		GD.Print($"KNOWLEDGE raid ended {outcome}: translating {Book.ActiveTranslation ?? "-"} ({Book.RaidsLeft(Book.ActiveTranslation ?? "")} left), translated now {translated?.Id ?? "-"}");
 		var lines = _learned.Select(k => GameText.Get("knowledge.raid.learned", GameText.Get(k.TitleKey))).ToList();
 		if (translated is not null)

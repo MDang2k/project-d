@@ -203,11 +203,9 @@ public class InsuranceTests
 		character.TryEquip(rifle, EquipSlot.Primary);
 		run.Restore(character, 0, 0, 0, 0);
 		var profile = Profile();
-		InsuranceRaidResult? result = null;
-		var applied = RaidRecovery.Apply(true, run, lost =>
-			result = InsuranceService.OnRaidEnd(RaidOutcome.Killed, lost, profile, run.Inventory, LevelOf, () => 0.0));
-		Assert.True(applied);
-		Assert.Single(result!.Returned);
+		var end = RaidRecovery.Apply(true, run, profile, LevelOf, () => 0.0);
+		Assert.NotNull(end);
+		Assert.Single(end!.Insurance.Returned);
 		Assert.Equal(1, profile.InsuranceReturns.Count);
 	}
 }

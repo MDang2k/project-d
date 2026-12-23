@@ -20,7 +20,7 @@ public class RaidRecoveryTests
 		var run = new RunProgress();
 		run.Restore(inv, 3, 2, 0, 1);
 
-		Assert.True(RaidRecovery.Apply(true, run));
+		Assert.NotNull(RaidRecovery.Apply(true, run, new GameProfile(), _ => null, () => 0.0));
 
 		Assert.Equal(4, run.Raids);
 		Assert.Equal(1, run.Deaths);
@@ -32,7 +32,7 @@ public class RaidRecoveryTests
 	{
 		var run = new RunProgress();
 		run.Restore(new CharacterInventory(), 3, 2, 0, 1);
-		Assert.False(RaidRecovery.Apply(false, run));
+		Assert.Null(RaidRecovery.Apply(false, run, new GameProfile(), _ => null, () => 0.0));
 		Assert.Equal(3, run.Raids);
 	}
 
@@ -40,7 +40,7 @@ public class RaidRecoveryTests
 	public void RaidInProgressWithNoSavedGearStillCountsTheDeath()
 	{
 		var run = new RunProgress();
-		Assert.True(RaidRecovery.Apply(true, run));
+		Assert.NotNull(RaidRecovery.Apply(true, run, new GameProfile(), _ => null, () => 0.0));
 		Assert.NotNull(run.Inventory);
 		Assert.Equal(1, run.Deaths);
 	}

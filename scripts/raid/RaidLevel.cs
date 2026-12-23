@@ -102,32 +102,33 @@ public partial class RaidLevel : Node3D
 		ApplyDevArgs();
 	}
 
-	private async void OnRaidEnded(RaidOutcome outcome, System.Collections.Generic.IReadOnlyList<ItemInstance> lost)
+	/// <summary>Gathers the facts, lets <see cref="RaidEnd"/> settle the raid, saves, then shows the result.</summary>
+	private async void OnRaidEnded(RaidOutcome outcome)
 	{
-		var inv = Player.Inventory.Inventory;
 		var run = RunState.Current;
-		run.Record(outcome, inv);
-		if (GameState.Instance?.Profile.Skills is { } skills)
-		{
-			skills.EndRaid(); // XP is kept whatever the outcome
-			GD.Print($"SKILLS raid xp: {string.Join(", ", skills.RaidGains.Select(g => $"{g.Key} +{g.Value:0.#}"))}");
-		}
-		if (outcome == RaidOutcome.Extracted && Raid.Session.ExtractedZoneId is { } zoneId)
-			_quests.OnExtracted(zoneId);
-		// Insurance rolls for the lost gear and ages the return queue, before the save is written.
 		var profile = GameState.Instance?.Profile ?? new GameProfile();
-		var insurance = InsuranceService.OnRaidEnd(outcome, lost, profile, inv, SaveManager.LevelOf,
-			System.Random.Shared.NextDouble);
-		InsuranceService.TryDeliver(profile);
-		_nemesis.OnRaidEnded(outcome, lost, insurance); // a killer becomes a nemesis before the profile is saved
-		var knowledgeLines = _knowledge.OnRaidEnded(outcome, inv); // an extraction unlocks the documents it carried out; a translation counts down
+		var input = new RaidEndInput(outcome, Player.Inventory.Inventory, System.Random.Shared.NextDouble, SaveManager.LevelOf)
+		{
+			MapId = Config?.MapId ?? "map1",
+			ExtractedZoneId = Raid.Session.ExtractedZoneId,
+			PaidCost = Raid.Session.PaidCost,
+			Killer = _nemesis.OnRaidEnded(outcome),
+			Quests = QuestCatalog.All,
+			NemesisNames = RaidNemesis.Names(),
+			ArmorTier = RaidNemesis.ArmorTier,
+		};
+		var end = RaidEnd.Settle(input, profile, run);
+		Player.Inventory.NotifyChanged();
+		GD.Print($"SKILLS raid xp: {string.Join(", ", end.SkillGains.Select(g => $"{g.Key} +{g.Value:0.#}"))}");
+		if (end.Nemesis is { } nemesis)
+			RaidNemesis.Report(nemesis);
+		var knowledgeLines = _knowledge.Lines(outcome, end.KnowledgeTranslated);
 		SaveManager.Instance?.EndRaid();
-		GD.Print($"RAID {outcome} lost={lost.Count} runs={run.Raids} extracted={run.Extractions}");
+		GD.Print($"RAID {outcome} lost={end.Lost.Count} runs={run.Raids} extracted={run.Extractions}");
 		// Let the death play out for a moment; everything else shows at once.
 		if (outcome == RaidOutcome.Killed)
 			await ToSignal(GetTree().CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
-		var kept = System.Linq.Enumerable.ToList(inv.AllItems());
-		var screen = RaidResultScreen.Show(this, outcome, Raid.Session.ElapsedS, lost, kept, run, insurance, GameState.Instance?.Profile.Skills, _nemesis.Result, knowledgeLines);
+		var screen = RaidResultScreen.Show(this, outcome, Raid.Session.ElapsedS, end.Lost, end.Kept, run, end.Insurance, profile.Skills, end.Nemesis, knowledgeLines);
 		screen.NewRaidRequested += () => GetTree().ChangeSceneToFile("res://scenes/hub/hub.tscn");
 		if (OS.GetCmdlineUserArgs().Contains("--quitafterraid"))
 		{

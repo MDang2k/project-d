@@ -23,7 +23,7 @@ public partial class RaidAudio : Node
 		projectiles.Impact += OnImpact;
 		projectiles.Passed += OnPassed;
 		player.Health.HitTaken += _ => Sfx.Play2D(this, "hurt");
-		raid.Ended += (outcome, _) =>
+		raid.Ended += outcome =>
 		{
 			if (outcome == RaidOutcome.Extracted)
 				Sfx.Play2D(this, "extract_done");

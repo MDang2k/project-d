@@ -13,7 +13,7 @@ public partial class RaidNemesis : Node
 {
 	private const string NamesPath = "res://data/ai/nemesis_names.json";
 
-	private sealed record Attacker(Faction Faction, string? NemesisId);
+	private sealed record Attacker(Faction Faction, string? NemesisId, AiHuman Ai);
 
 	private static NemesisNames? _names;
 
@@ -24,11 +24,9 @@ public partial class RaidNemesis : Node
 	private string _mapId = "";
 	private long? _killingBlow;
 	private Vector3 _deathPosition;
+	private BodyPart? _deathPart;
 	private RaidConfig _cfg = null!;
 	private AiHuman? _live;
-
-	/// <summary>The nemesis made or grown by this raid's death, for the result screen and the hub; null when there was none.</summary>
-	public NemesisKillResult? Result { get; private set; }
 
 	private static GameProfile Profile => GameState.Instance?.Profile ?? new GameProfile();
 
@@ -42,7 +40,11 @@ public partial class RaidNemesis : Node
 		projectiles.Killed += OnKilled;
 		player.MeleeKilled += victim => OnNemesisDied(victim, "the player");
 		SpawnFromRoster();
-		player.Health.Died += _ => _deathPosition = player.GlobalPosition;
+		player.Health.Died += part =>
+		{
+			_deathPosition = player.GlobalPosition;
+			_deathPart = part;
+		};
 		if (OS.GetCmdlineUserArgs().Contains("--nemkill"))
 			DevKill();
 	}
@@ -54,7 +56,7 @@ public partial class RaidNemesis : Node
 		if (!ReferenceEquals(victim, _player.Health) || FindAi(shooter) is not { } ai)
 			return;
 		var id = (long)ai.GetInstanceId();
-		_attackers[id] = new Attacker(ai.Faction, ai.NemesisId);
+		_attackers[id] = new Attacker(ai.Faction, ai.NemesisId, ai);
 		_attribution.RecordHit(id, Now);
 		if (killed)
 			_killingBlow = id;
@@ -63,34 +65,30 @@ public partial class RaidNemesis : Node
 	private AiHuman? FindAi(Rid body) => GetTree().GetNodesInGroup("perceivables").OfType<AiHuman>().FirstOrDefault(a => a.GetRid() == body);
 
 	/// <summary>
-	/// The raid ended. On a death with a known killer the nemesis is made or grown and the roster changes; call it before the
-	/// profile is saved. Returns the result, or null when the raid made no nemesis.
+	/// The raid is over: a nemesis that lived keeps the wear on its armor, and on a death the AI that killed the player is
+	/// named (raid end spec s2). Null when nobody is to blame: not a death, or no attributed attacker.
 	/// </summary>
-	public NemesisKillResult? OnRaidEnded(RaidOutcome outcome, IReadOnlyList<ItemInstance> lost, InsuranceRaidResult insurance)
+	public KillerInfo? OnRaidEnded(RaidOutcome outcome)
 	{
-		Result = null;
 		if (Live is { } survivor && !survivor.Health.IsDead)
-			survivor.SyncNemesisArmor(); // a nemesis that lived keeps the wear on its armor
+			survivor.SyncNemesisArmor();
 		if (outcome != RaidOutcome.Killed || _attribution.Killer(_killingBlow, Now) is not { } killerId
 			|| !_attackers.TryGetValue(killerId, out var killer))
 			return null;
-		var slots = _raid.LostSlots;
-		var gear = NemesisGear.Salvage(lost.Select(i => new LostItem(i, slots.TryGetValue(i, out var s) ? s : null)), insurance.ReturnedOriginals);
-		var side = Profile.Side?.ToFaction();
-		var friendly = killer.Faction == side; // it was on the player's side: hostile to the player only
 		var place = NemesisSummary.NearestLandmark(_deathPosition.X, _deathPosition.Z,
 			GetTree().GetNodesInGroup("map_landmarks").OfType<MapLandmark>().Select(l => l.ToLandmark())) ?? "";
-		var kill = new NemesisKill(RunState.Current.Raids, _mapId, _deathPosition.X, _deathPosition.Z, place);
-		Result = Profile.Nemeses.RegisterKill(killer.NemesisId, killer.Faction, friendly, kill, gear, Names(), ArmorTier,
-			new System.Random(System.Random.Shared.Next()));
-		GD.Print($"NEMESIS {(Result.IsNew ? "created" : "grew")}: {Result.Nemesis.DisplayName} {Result.Nemesis.Faction} rank {Result.Nemesis.Rank} " +
-			$"kills {Result.Nemesis.KillCount} carries {NemesisGear.Carried(Result.Nemesis.Gear).Count} items, retired {Result.Retired?.Name ?? "-"}, place '{kill.Place}'");
-		return Result;
+		float? distance = IsInstanceValid(killer.Ai) ? killer.Ai.GlobalPosition.DistanceTo(_deathPosition) : null;
+		return new KillerInfo(killer.Faction, killer.NemesisId, place, _deathPosition.X, _deathPosition.Z, _deathPart, distance);
 	}
 
-	private static int ArmorTier(ItemSpec spec) => ItemDb.Data(spec.Id)?.Payload is ArmorData a ? a.Tier : 0;
+	/// <summary>The nemesis made or grown by a death, for the log.</summary>
+	public static void Report(NemesisKillResult r)
+		=> GD.Print($"NEMESIS {(r.IsNew ? "created" : "grew")}: {r.Nemesis.DisplayName} {r.Nemesis.Faction} rank {r.Nemesis.Rank} " +
+			$"kills {r.Nemesis.KillCount} carries {NemesisGear.Carried(r.Nemesis.Gear).Count} items, retired {r.Retired?.Name ?? "-"}, place '{r.Nemesis.Kills.LastOrDefault()?.Place}'");
 
-	private static NemesisNames Names()
+	public static int ArmorTier(ItemSpec spec) => ItemDb.Data(spec.Id)?.Payload is ArmorData a ? a.Tier : 0;
+
+	public static NemesisNames Names()
 	{
 		if (_names is not null)
 			return _names;

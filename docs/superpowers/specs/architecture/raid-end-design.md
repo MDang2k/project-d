@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 
-Status: approved design, not implemented. A refactor from the architecture review of 2026-11-21 (candidate 3) and the design session that followed. Every decision below was confirmed by the designer. Build after the save parts refactor (`docs/superpowers/specs/architecture/save-parts-design.md`) and before the faction rules refactor.
+Status: built 2026-12-22 (`RaidEnd.Settle`, `RaidEndInput`, `RaidEndSummary` and `KillerInfo` in `scripts/systems/RaidEnd.cs`, tests in `RaidEndTests.cs`). Builder's choices: `KillerInfo` holds faction, nemesis id, place, death position, body part and distance; weapon, actor and last-damage kind wait for the death and ragdoll kill line, their only reader. Quest catalog, nemesis names and the armor tier lookup come in on the input so the rules stay pure. The nemesis random seed comes from the input's random. `RaidManager.Ended` now carries only the outcome; the AI test range no longer strips gear on death. Was: approved design, not implemented. A refactor from the architecture review of 2026-11-21 (candidate 3) and the design session that followed. Every decision below was confirmed by the designer. Build after the save parts refactor (`docs/superpowers/specs/architecture/save-parts-design.md`) and before the faction rules refactor.
 
 ## Intent
 

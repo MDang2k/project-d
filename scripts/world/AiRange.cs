@@ -222,7 +222,7 @@ public partial class AiRange : Node3D
 		AddChild(zone);
 		_raid = new RaidManager { Config = new RaidConfig { DurationS = seconds } };
 		AddChild(_raid);
-		_raid.Ended += (outcome, lost) => GD.Print($"RAID {outcome} lost={lost.Count}");
+		_raid.Ended += outcome => GD.Print($"RAID {outcome}");
 		_raid.Start(_player);
 	}
 

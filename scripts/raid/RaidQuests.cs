@@ -46,12 +46,6 @@ public partial class RaidQuests : Node
 
 	public void DebugZone(string zoneId) => Raise(new ZoneReachedEvent(zoneId, MapId));
 
-	public void OnExtracted(string zoneId)
-	{
-		var carried = _player.Inventory.Inventory.AllItems().Select(i => i.Spec.Id).Distinct().ToList();
-		Raise(new ExtractedEvent(zoneId, carried, MapId));
-	}
-
 	private void Raise(QuestEvent ev) => QuestEngine.OnEvent(QuestCatalog.All, Profile.Quests, ev);
 
 	public override void _PhysicsProcess(double delta)

@@ -82,8 +82,7 @@ public partial class SaveManager : Node
 		foreach (var w in file.Warnings)
 			GD.PushWarning($"[Save] {w}");
 		GD.Print($"SAVE loaded raids={RunState.Current.Raids} inRaid={file.Header.RaidInProgress}");
-		if (RaidRecovery.Apply(file.Header.RaidInProgress, RunState.Current, lost =>
-			InsuranceService.OnRaidEnd(RaidOutcome.Killed, lost, Profile, RunState.Current.Inventory, LevelOf, Random.Shared.NextDouble)))
+		if (RaidRecovery.Apply(file.Header.RaidInProgress, RunState.Current, Profile, LevelOf, Random.Shared.NextDouble) is not null)
 		{
 			GD.Print("SAVE raid was in progress at launch: counted as death");
 			Write(RunState.Current.Inventory, false);
