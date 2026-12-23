@@ -150,6 +150,8 @@ Rauch keeps his hook: unmasked among masked men.
 
 ### Models (model designer)
 
+- **Remake (designer, 2026-12-24):** the pixel-art pieces described under "As built" below are being remade in the boxy Vogt look (character visuals decision 13): clean flat colours, box head without a nose, camouflage as a few big flat patches. The outfits in sections 2 and 3 stay the same. The Deserters, who had no outfit, get one in mixed kit. The pieces below stay in the game until the new ones replace them.
+
 - **AI move to the box body (Claude's call):** with this work every AI body uses the box body (one body file with bare hands; gloves are hand shells, so the hands slot never picks a different body). Until a faction's pieces exist it keeps today's body: the Plünderer keep the old `outfit_looter` look until their pieces arrive.
 - Every piece is a per-part shell on the 19-bone box body, as the Allied and Soviet player outfits are built (Solidify shells copied from the body boxes). One piece per `.glb` slot file, named `outfit_<faction>_<slot>_<option>.glb` **(Claude's call)**, all sharing the faction's outfit texture atlas; tints are texture variants or a palette-row swap on the atlas.
 - Order: Plünderer and Bandenführer, then the six new PMC outfits, then holdouts, Abteilung Ewig, the Hollowed.
