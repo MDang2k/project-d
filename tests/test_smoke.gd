@@ -284,3 +284,21 @@ func test_body_wears_the_uniform_texture() -> void:
 			outside += 1 if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0 else 0
 		assert_eq(outside, 0, part + " texture coordinates off the picture")
 	model.free()
+
+
+# worn helmets and vests name a model (ItemData.WornModel) that is skinned to the bodies' bones
+func test_worn_gear_models() -> void:
+	var skeleton: Skeleton3D = (load("res://assets/models/characters/boxes_body_soviet.glb") as PackedScene).instantiate().find_children("*", "Skeleton3D", true, false)[0]
+	autofree(skeleton.owner)
+	for id: String in ["steel_helmet_t1", "steel_helmet_t2", "flak_vest_t1", "flak_vest_t2"]:
+		var worn: String = load("res://data/items/defs/%s.tres" % id).get("WornModel")
+		var path: String = "res://assets/models/gear/%s.glb" % worn
+		assert_true(ResourceLoader.exists(path), "%s: %s" % [id, path])
+		if not ResourceLoader.exists(path):
+			continue
+		var model: Node = (load(path) as PackedScene).instantiate()
+		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+			var skin: Skin = (node as MeshInstance3D).skin
+			for bind: int in skin.get_bind_count():
+				assert_true(skeleton.find_bone(skin.get_bind_name(bind)) >= 0, "%s bone %s" % [id, skin.get_bind_name(bind)])
+		model.free()

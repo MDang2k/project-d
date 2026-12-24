@@ -32,7 +32,7 @@ public static class AiBodyVisual
 	private static OutfitWardrobes? _wardrobes;
 	private static OutfitWardrobes? Wardrobes => _wardrobes ??= LoadWardrobes();
 
-	private static T? Load<T>(string path) where T : Resource
+	internal static T? Load<T>(string path) where T : Resource
 	{
 		if (Cache.TryGetValue(path, out var cached))
 			return cached as T;
@@ -112,9 +112,10 @@ public static class AiBodyVisual
 		return (root, (Skeleton3D)body.FindChildren("*", "Skeleton3D", true, false)[0]);
 	}
 
-	/// <summary>Moves a model's skinned meshes onto the body's skeleton (they bind by bone name).</summary>
-	private static void Wear(Skeleton3D skel, PackedScene scene)
+	/// <summary>Moves a model's skinned meshes onto the body's skeleton (they bind by bone name) and returns them.</summary>
+	internal static List<MeshInstance3D> Wear(Skeleton3D skel, PackedScene scene)
 	{
+		var meshes = new List<MeshInstance3D>();
 		var model = scene.Instantiate<Node3D>();
 		var from = model.FindChildren("*", "Skeleton3D", true, false)[0];
 		foreach (var child in from.GetChildren())
@@ -124,8 +125,11 @@ public static class AiBodyVisual
 				sub.Owner = null;
 			from.RemoveChild(child);
 			skel.AddChild(child);
+			if (child is MeshInstance3D mesh)
+				meshes.Add(mesh);
 		}
 		model.Free();
+		return meshes;
 	}
 
 	private static void SetSkeleton(AiBodyRig root, Skeleton3D skel)

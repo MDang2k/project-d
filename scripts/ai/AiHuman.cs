@@ -207,6 +207,7 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 			_rig = visual;
 			_bodyMesh = visual;
 			AddChild(visual);
+			visual.ShowWornGear(Gear);
 			AddWeapon();
 			return;
 		}
@@ -566,6 +567,7 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 	private void Respawn()
 	{
 		BuildGear();
+		_rig?.ShowWornGear(Gear);
 		Health.Reset();
 		Perception.Reset();
 		_pivot.Reset(Mathf.RadToDeg(Rotation.Y));

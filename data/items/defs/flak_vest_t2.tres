@@ -16,4 +16,5 @@ WeaponClass = 0
 Payload = ExtResource("2")
 IconColor = Color(0.3, 0.42, 0.3, 1)
 IconLabel = "Vest T2"
+WornModel = "gear_flak_vest"
 BaseValue = 600

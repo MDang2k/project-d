@@ -287,6 +287,9 @@ public partial class Player : CharacterBody3D, IPerceivable
 		_body = new PlayerBody { Name = "Body" };
 		AddChild(_body);
 		_body.Build(_cfg, _head, _swayNode, GameState.Instance?.Profile.Side ?? PlayerSide.Allied);
+		void ShowWornGear() => _body.ShowWornGear(Inventory.Inventory);
+		Inventory.Changed += ShowWornGear;
+		ShowWornGear();
 		_pivotModel.Reset(Mathf.RadToDeg(Rotation.Y));
 		_proneTurn.Reset(Mathf.RadToDeg(Rotation.Y));
 		_proneViewYaw = Mathf.RadToDeg(Rotation.Y);

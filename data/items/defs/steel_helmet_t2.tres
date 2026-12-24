@@ -16,4 +16,5 @@ WeaponClass = 0
 Payload = ExtResource("2")
 IconColor = Color(0.4, 0.45, 0.5, 1)
 IconLabel = "Helm T2"
+WornModel = "gear_helmet_olive"
 BaseValue = 400

@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace ProjectD;
@@ -59,8 +60,19 @@ public partial class PlayerBody : Node3D
 	/// <summary>Draws the head and cap (debug outside views) or hides them from the camera again.</summary>
 	public void ShowHead(bool on)
 	{
-		foreach (var mi in _headMeshes)
+		_headShown = on;
+		foreach (var mi in _headMeshes.Concat(_wornGear.Meshes(EquipSlot.Head)))
 			mi.CastShadow = on ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+	}
+
+	private readonly WornGear _wornGear = new();
+	private bool _headShown;
+
+	/// <summary>Shows the worn vest; the helmet is hidden from the camera with the head and only casts its shadow.</summary>
+	public void ShowWornGear(CharacterInventory inventory)
+	{
+		_wornGear.Show(_skel, inventory);
+		ShowHead(_headShown);
 	}
 
 	/// <param name="head">Camera pitch node; elbow hints live here.</param>

@@ -174,6 +174,11 @@ public partial class AiBodyRig : Node3D
 		}
 	}
 
+	private readonly WornGear _wornGear = new();
+
+	/// <summary>Shows the helmet and vest the gear has equipped.</summary>
+	public void ShowWornGear(CharacterInventory gear) => _wornGear.Show(_skel, gear);
+
 	/// <summary>Shows or hides the placeholder backpack on the back; it swings with the body (animation spec s1.5).</summary>
 	public void SetBackpack(bool on)
 	{

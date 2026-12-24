@@ -25,6 +25,8 @@ public partial class ItemData : Resource
 	/// <summary>Placeholder icon colour until real art exists.</summary>
 	[Export] public Color IconColor { get; set; } = new(0.45f, 0.5f, 0.4f);
 	[Export] public string IconLabel { get; set; } = "";
+	/// <summary>Model shown on the body while worn: a file name in assets/models/gear without .glb; empty shows nothing.</summary>
+	[Export] public string WornModel { get; set; } = "";
 
 	[ExportGroup("Provided grids (rigs, backpacks, secure container)")]
 	[Export] public Godot.Collections.Array<Vector2I> Grids { get; set; } = new();

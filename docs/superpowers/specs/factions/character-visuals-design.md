@@ -55,6 +55,7 @@ The only way to know the raid time in a raid; there is no timer on screen (no-HU
 - In first person the player sees the vest front and rig pouches when looking down, the backpack straps on the shoulders, and the helmet only as a shadow and in the shadow outline. Everything casts shadows.
 - The head mesh and helmet are hidden for the local camera (CLAUDE.md); the helmet still casts a shadow.
 - Gear that changes what the body looks like is visible on AI too: the same meshes are used by every faction, so a looter wearing a looted titanium vest looks like it.
+- **As built (2026-12-24), helmets and vests:** `ItemData.WornModel` names the model in `assets/models/gear`; `WornGear` puts it on the player and on bots, and fits it to the older bodies. Steel helmet T1 is the torn-cover helmet, T2 the plain olive one; flak vest T1 is the padded vest, T2 the laced one. Rigs, backpacks and the other vests and helmets have no worn model yet.
 
 ### Where the player sees themself
 
