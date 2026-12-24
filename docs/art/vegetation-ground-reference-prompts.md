@@ -3,14 +3,13 @@
 Date: 2026-12-18. For the designer's image model (Nano Banana), same workflow as `prop-reference-prompts-ready.md`. List source: `docs/superpowers/specs/maps/terrain-vegetation-design.md` section 7.
 
 - Each block is complete: paste it alone. Every variant is its own block. Trees, bushes and hedges are three-view sheets; small plants share catalog sheets; grounds are **tileable top-down swatches with no title** (text would spoil the texture: name the saved file after the block id).
-- No prompt for `beech_02`, `beech_03`, `oak_02`, `oak_03` summer versions: they are made, with the same meshes as the autumn files and the summer leaf textures.
 - Autumn variants: generate the summer sheet first, then attach it to the autumn prompt and add: "Same tree as the attached image, same shape and branches, only the leaves change."
 - If a ground swatch shows seams, ask the model: "Make it seamlessly tileable: the left edge must continue into the right edge and the top into the bottom." Save as `ground_<nn>_<name>.png`.
 - Suggested folder (git-excluded like the other references): `.superpowers/vehicle-ref/vegetation/`.
 
 ## Status (2026-12-20)
 
-All 57 sheets are done. Done means: the model is in `assets/models/props/vegetation/` (textures: `assets/textures/ground/`) and imported into Godot. Finished sheets also carry "(done)" in their heading below. Update both when a model is finished.
+The first 57 sheets are done; 18 sheets for the old trees were added on 2026-12-25 and are still to do. Done means: the model is in `assets/models/props/vegetation/` (textures: `assets/textures/ground/`) and imported into Godot. Finished sheets also carry "(done)" in their heading below. Update both when a model is finished.
 
 | Group | Done | Still to do |
 |---|---|---|
@@ -18,8 +17,8 @@ All 57 sheets are done. Done means: the model is in `assets/models/props/vegetat
 | Fruit trees | `fruit_tree_01` (apple), `fruit_tree_02` (pear), both with `_autumn` | |
 | Willow, poplar | `willow_01`, `poplar_01`, both with `_autumn` | |
 | Dead and dying trees | `snag_01`, `tree_dying_01`, `tree_dying_02` | |
-| Beech and oak (no prompts here) | `beech_01` to `_03`, `oak_01` to `_03`, all with `_summer` | later: rebuild in the new style (they use the old leaf clumps) |
-| Conifers (no prompts here) | spruce `pine_01` to `_03`, `scots_pine_01` to `_03` | |
+| Beech and oak | old models in the game: `beech_01` to `_03`, `oak_01` to `_03`, all with `_summer` | all 12 sheets, see "Old trees to remake" |
+| Conifers | old models in the game: spruce `pine_01` to `_03`, `scots_pine_01` to `_03` | all 6 sheets, see "Old trees to remake" |
 | Saplings and thicket | `sapling_birch`, `sapling_spruce`, `spruce_thicket_01` | |
 | Bushes | `bush_s`, `bush_m`, `bush_l`, each with `_autumn` | |
 | Hedge | `hedge_section`, `hedge_end` (4 m long, as its picture shows), each with `_autumn` | |
@@ -320,6 +319,190 @@ Write this exact id as a title in small capital letters at the top centre of the
 Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
 
 Object: a fallen spruce trunk lying on the ground, about 12 m long and 0.5 m thick at the root end: torn root plate with soil and stones at one end standing 1.8 m tall, broken stubs of dead branches along the trunk, bark partly peeled, moss on top. Draw it as LEFT SIDE VIEW, TOP VIEW, and the root plate end view.
+```
+
+## Old trees to remake (added 2026-12-25)
+
+These four kinds were built in November, before the reference sheets, and look coarser than the birch and fruit trees next to them. Sizes are today's, so the maps keep working. For beech and oak the plain id is the autumn version and `_summer` the summer one: generate `_summer` first, then attach it to the autumn prompt. The conifers have no autumn version.
+
+### `beech_01_summer`
+```
+Object id: beech_01_summer
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a mature European beech, about 20 m tall, crown 18 m wide: a straight smooth silver-grey trunk that is bare for the lower 5 m, strong branches rising at a steep angle, a full rounded dome crown. In summer: fresh mid-green leaves in clear layered clumps.
+```
+
+### `beech_01`
+```
+Object id: beech_01
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a mature European beech, about 20 m tall, crown 18 m wide: a straight smooth silver-grey trunk that is bare for the lower 5 m, strong branches rising at a steep angle, a full rounded dome crown. In autumn: copper-orange and golden-brown leaves in the same clumps, some already fallen so more branches show.
+```
+
+### `beech_02_summer`
+```
+Object id: beech_02_summer
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: an old European beech, about 22 m tall, crown 18 m wide: a smooth silver-grey trunk that splits into two main stems at about 4 m, a tall wide crown with one clear gap on one side where a limb broke off. In summer: fresh mid-green leaves in clear layered clumps.
+```
+
+### `beech_02`
+```
+Object id: beech_02
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: an old European beech, about 22 m tall, crown 18 m wide: a smooth silver-grey trunk that splits into two main stems at about 4 m, a tall wide crown with one clear gap on one side where a limb broke off. In autumn: copper-orange and golden-brown leaves in the same clumps, some already fallen so more branches show.
+```
+
+### `beech_03_summer`
+```
+Object id: beech_03_summer
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a slimmer European beech from inside a forest, about 19 m tall, crown 15 m wide: a tall smooth grey trunk bare for the lower 8 m, a high narrow oval crown. In summer: fresh mid-green leaves in clear layered clumps.
+```
+
+### `beech_03`
+```
+Object id: beech_03
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a slimmer European beech from inside a forest, about 19 m tall, crown 15 m wide: a tall smooth grey trunk bare for the lower 8 m, a high narrow oval crown. In autumn: copper-orange and golden-brown leaves in the same clumps, some already fallen so more branches show.
+```
+
+### `oak_01_summer`
+```
+Object id: oak_01_summer
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: an old solitary oak, about 19 m tall, crown 21 m wide: a very thick short trunk with deep ridged grey-brown bark and spreading roots, massive crooked limbs starting at 4 m, a broad uneven crown wider than it is tall. In summer: dark green lobed leaves in heavy separate clumps.
+```
+
+### `oak_01`
+```
+Object id: oak_01
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: an old solitary oak, about 19 m tall, crown 21 m wide: a very thick short trunk with deep ridged grey-brown bark and spreading roots, massive crooked limbs starting at 4 m, a broad uneven crown wider than it is tall. In autumn: dull yellow-brown and rust leaves in the same clumps, a few gaps where leaves have fallen.
+```
+
+### `oak_02_summer`
+```
+Object id: oak_02_summer
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a mature oak, about 21 m tall, crown 19 m wide: a thick straight trunk with ridged bark, crooked branches from 6 m up, a round heavy crown, one dead bare limb sticking out. In summer: dark green lobed leaves in heavy separate clumps.
+```
+
+### `oak_02`
+```
+Object id: oak_02
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a mature oak, about 21 m tall, crown 19 m wide: a thick straight trunk with ridged bark, crooked branches from 6 m up, a round heavy crown, one dead bare limb sticking out. In autumn: dull yellow-brown and rust leaves in the same clumps, a few gaps where leaves have fallen.
+```
+
+### `oak_03_summer`
+```
+Object id: oak_03_summer
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a wind-bent oak, about 19 m tall, crown 18 m wide: a thick trunk leaning slightly, gnarled limbs reaching to one side, an uneven lopsided crown. In summer: dark green lobed leaves in heavy separate clumps.
+```
+
+### `oak_03`
+```
+Object id: oak_03
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a wind-bent oak, about 19 m tall, crown 18 m wide: a thick trunk leaning slightly, gnarled limbs reaching to one side, an uneven lopsided crown. In autumn: dull yellow-brown and rust leaves in the same clumps, a few gaps where leaves have fallen.
+```
+
+### `pine_01`
+```
+Object id: pine_01
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a Norway spruce, about 11 m tall, 7 m wide: full, evenly tapering cone, dark reddish-brown scaly trunk, dense layers of drooping branches with dark blue-green needles drawn as clear overlapping fans, the lowest dead twigs bare.
+```
+
+### `pine_02`
+```
+Object id: pine_02
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a Norway spruce, about 10 m tall, 7 m wide: slim narrow cone with short branches, dark reddish-brown scaly trunk, dense layers of drooping branches with dark blue-green needles drawn as clear overlapping fans, the lowest dead twigs bare.
+```
+
+### `pine_03`
+```
+Object id: pine_03
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a Norway spruce, about 12 m tall, 8 m wide: old wide cone with drooping lower branches and a few gaps, dark reddish-brown scaly trunk, dense layers of drooping branches with dark blue-green needles drawn as clear overlapping fans, the lowest dead twigs bare.
+```
+
+### `scots_pine_01`
+```
+Object id: scots_pine_01
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a Scots pine, about 24 m tall, 18 m wide: tall straight trunk, layered flat crown pads up to a pointed top, bark grey-brown and cracked at the base turning bright orange-brown higher up, blue-green needles in separate cloud-like pads with sky between them.
+```
+
+### `scots_pine_02`
+```
+Object id: scots_pine_02
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a Scots pine, about 26 m tall, 17 m wide: wide irregular crown with long side branches, bark grey-brown and cracked at the base turning bright orange-brown higher up, blue-green needles in separate cloud-like pads with sky between them.
+```
+
+### `scots_pine_03`
+```
+Object id: scots_pine_03
+Write this exact id as a title in small capital letters at the top centre of the image, above the drawings, and do not change its spelling.
+
+Orthographic reference sheet of ONE plant, made for a 3D modeler building a low-poly game asset. 4:3 landscape. Plain light grey-blue background. Layout: FRONT VIEW large on the left, SIDE VIEW (turned 90 degrees) large in the middle, TOP VIEW of the crown smaller on the right. Strictly orthographic: no perspective, no cast shadows, no 3/4 views. All views drawn at the SAME scale on a shared thin ground line, with a plain grey vertical bar exactly 1.8 m tall standing beside the front view as a size reference, and thin dashed guide lines at the crown base and the top. Clean game-concept illustration: crisp dark outlines, muted natural colours, simple readable shapes. Draw the foliage as distinct clumps with gaps between them where the branches show, so the branch structure is readable; trunk and main branches clearly drawn. Small caption under each view in capital letters ("FRONT VIEW", "SIDE VIEW", "TOP VIEW") and nothing else written except the object id title at the top. No people, no animals, no logos, no scenery, no ground plants around the base. Setting: Central Germany, high summer 1970, inside an evacuated exclusion zone left alone for five years: unkept, overgrown, nobody tends anything.
+
+Object: a Scots pine, about 22 m tall, 19 m wide: slim trunk leaning slightly, a small high crown, dead stubs below it, bark grey-brown and cracked at the base turning bright orange-brown higher up, blue-green needles in separate cloud-like pads with sky between them.
 ```
 
 ## Small plants (catalog sheets)
