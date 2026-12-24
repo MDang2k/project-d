@@ -27,6 +27,13 @@ public partial class AiBodyRig : Node3D
 	private float _aimYaw, _aimPitch;
 	private float _prone;
 	private BoneAttachment3D? _mount;
+	private Node3D? _pivot;
+	private Quaternion _chestToBody = Quaternion.Identity;
+	private Vector3 _holdUpright, _holdProne;
+	/// <summary>Usual place of the gun before the chest, body frame.</summary>
+	private static readonly Vector3 UsualHold = new(0.1f, -0.05f, -0.35f);
+	/// <summary>Share of the arm length used to reach a grip, so the elbows keep a slight bend.</summary>
+	private const float ReachShare = 0.97f;
 	private readonly GearSwing _backpackSwing = new();
 	private Node3D? _backpack;
 	private Vector3 _lastLocalVelocity;
@@ -97,7 +104,8 @@ public partial class AiBodyRig : Node3D
 	}
 
 	/// <summary>
-	/// Puts the weapon on a mount at the chest (so it follows the torso turn and the stance) and takes both hands to it.
+	/// Puts the weapon on a mount at the chest (so it follows the torso turn and the stance), near enough for this body's
+	/// arms, and takes both hands to it.
 	/// </summary>
 	public void Hold(WeaponNode weapon)
 	{
@@ -105,13 +113,16 @@ public partial class AiBodyRig : Node3D
 		if (_mount.GetParent() is null)
 			_skel.AddChild(_mount);
 		// the chest bone's own axes are not the body's: an aligned pivot makes -Z forward and X right in the body frame
-		var toBody = _skel.GetBoneGlobalRest(_chest).Basis.Orthonormalized().Inverse();
-		var pivot = new Node3D { Name = "HoldPivot", Basis = toBody, Position = toBody * new Vector3(0.1f, -0.05f, -0.35f) };
-		_mount.AddChild(pivot);
+		_chestToBody = _skel.GetBoneGlobalRest(_chest).Basis.GetRotationQuaternion().Inverse();
+		if (_pivot is null)
+			_mount.AddChild(_pivot = new Node3D { Name = "HoldPivot" });
 		weapon.GetParent()?.RemoveChild(weapon);
-		pivot.AddChild(weapon);
+		_pivot.AddChild(weapon);
+		_holdUpright = HoldPosition(weapon, Cfg.HoldChestTwistDeg);
+		_holdProne = HoldPosition(weapon, 0f);
 		weapon.Transform = Transform3D.Identity;
 		_held = weapon;
+		PlaceGun();
 		if (_ik is null || _hands is null)
 			return;
 		_ik.Active = true;
@@ -122,6 +133,29 @@ public partial class AiBodyRig : Node3D
 		_hands.PoseRight = "HandGrip_R";
 		_hands.PoseLeft = "HandSupport_L";
 	}
+
+	/// <summary>Gun position from the chest (body frame, not turned) that both hands reach with the chest turned by <paramref name="twistDeg"/>.</summary>
+	private Vector3 HoldPosition(WeaponNode weapon, float twistDeg)
+	{
+		var chest = _skel.GetBoneGlobalRest(_chest).Origin;
+		Vector3 Centre(int upperArm, Node3D grip, Transform3D palm)
+			=> Yaw(-twistDeg) * (_skel.GetBoneGlobalRest(upperArm).Origin - chest) - (grip.Transform * palm.AffineInverse()).Origin;
+		var arm = _skel.GetBoneRest(_skel.FindBone("Forearm_L")).Origin.Length() + _skel.GetBoneRest(_skel.FindBone("Hand_L")).Origin.Length();
+		return GunHoldSolver.Place(UsualHold, Centre(_upperArmL, weapon.LeftHandAction, _palmL),
+			Centre(_upperArmR, weapon.RightHandAction, _palmR), arm * ReachShare);
+	}
+
+	/// <summary>Takes the chest's turn back out of the gun, so it keeps pointing where the body faces.</summary>
+	private void PlaceGun()
+	{
+		if (_pivot is null)
+			return;
+		var toGun = _chestToBody * Yaw(HoldTwistDeg);
+		_pivot.Transform = new Transform3D(new Basis(toGun), toGun * _holdUpright.Lerp(_holdProne, _prone));
+	}
+
+	/// <summary>Chest turn to the right that brings the left shoulder forward to the front grip, as on the player body.</summary>
+	private float HoldTwistDeg => _held is null ? 0f : Cfg.HoldChestTwistDeg * (1f - _prone);
 
 	private static Node3D WristTarget(Node3D grip, Transform3D palm)
 	{
@@ -154,12 +188,12 @@ public partial class AiBodyRig : Node3D
 		_aimPitch = Mathf.MoveToward(_aimPitch, pitchDeg, 240f * delta);
 		var upright = 1f - _prone;
 		var (spinePitch, chestPitch, headPitch) = AimOffsetSolver.Distribute(AimOffset, _aimPitch, _prone);
-		// no bladed stance for AI: the weapon rides on the chest and has to point where the body faces
-		const float twist = 0f;
+		var twist = HoldTwistDeg;
 		var yaw = _aimYaw * upright;
 		Rotate(_spine, Yaw(yaw * 0.25f) * Pitch(spinePitch));
-		Rotate(_chest, Yaw(-twist + yaw * 0.4f) * Pitch(chestPitch));
+		Rotate(_chest, Yaw(yaw * 0.4f) * Pitch(chestPitch) * Yaw(-twist)); // the turn goes in first: PlaceGun takes out just that
 		Rotate(_headBone, Yaw(twist + yaw * 0.35f) * Pitch(headPitch));
+		PlaceGun();
 	}
 
 	/// <summary>
