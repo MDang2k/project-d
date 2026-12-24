@@ -3,7 +3,7 @@
 Date: 2026-12-22, style updated 2026-12-24 to the approved boxy Vogt. For the designer's image model (Nano Banana), same workflow as `prop-reference-prompts-ready.md` and `vegetation-ground-reference-prompts.md`. Source of the looks: `docs/superpowers/specs/factions/character-visuals-design.md`, `factions-bosses-design.md`, `docs/design/catalog/bosses.csv`, `faction_loadouts.csv`, `docs/superpowers/specs/ai/hollowed-design.md`.
 
 - **Two sheets per character.** Sheet A is the turnaround (front, side, back worn, bare head, hook detail). Sheet B is the parts sheet: every worn accessory and separate garment (helmet, cap, mask, belt, holster, pouches, bags, vest, coat laid flat) drawn alone, front and side. Generate A first, then attach it to B's prompt so the same character, colours and style carry over. Each block is complete: paste it alone.
-- Reference images stay local, never committed. Suggested folder (git-excluded): `.superpowers/vehicle-ref/characters/`. Name each file after its id.
+- Reference images stay local, never committed. Suggested folder (git-excluded): `.superpowers/vehicle-ref/characters/`. Name each file after its id plus the sheet: `char_boss_haig_turnaround.png`, `char_boss_haig_parts.png`.
 - Sheet A is a turnaround: front, side, back at the same scale, then bare-head face and detail close-ups. Pose is a neutral A-pose with empty hands (weapons are separate models) so the modeller sees the whole outfit; Troika, bosses and escorts get their guns from the catalog.
 - **If the three views do not match each other:** generate once, keep the best front view, attach it and ask: "Same character, same clothes and proportions. Draw only the side view, orthographic, no perspective." Repeat for the back view.
 - **The look is the boxy Vogt** (`assets/models/characters/boss_vogt_boxy.glb`). Every prompt describes it: box body, box head with a flat painted face and no nose, square mitten hands with one thumb, flat single-colour faces, straight cut corners. The head rule stands at the very end of each sheet A prompt, because the generator tends to follow the last and most specific text (Harker's first sheet lost the box head).
@@ -25,7 +25,18 @@ Date: 2026-12-22, style updated 2026-12-24 to the approved boxy Vogt. For the de
 
 ## Status
 
-Vogt is done: his sheet is approved and the model is built and rigged, not yet in a raid. His prompts below describe him as built. Harker's turnaround came out right with the current wording. Jägerin's was made with older wording and shows a nose in the side view. The faction soldiers' pixel-art outfits stay in the game until their new models are ready. When a sheet is saved and the model is built, add "(done)" to its heading.
+All eleven bosses and Albrecht are done (2026-12-24): the sheets are approved and saved, and the models are built and rigged. None of them is in a raid yet. Still to do: the faction soldiers, the Hollowed and the mission characters. The soldiers' pixel-art outfits stay in the game until their new models are ready.
+
+Done means: the sheet is saved and the model is in `assets/models/characters/` (`boss_<name>.glb`, `story_albrecht.glb`; Vogt is `boss_vogt_boxy.glb`), with its Blender source in `assets/source/characters/`. When a character is finished, add "(done)" to its heading and update this section.
+
+Vogt's prompts describe him as built. The others are kept as they were used, so these points differ:
+
+- **Mattes and Jägerin:** built from the turnaround alone, no parts sheet was made.
+- **Jägerin:** her sheet, made with older wording, shows a nose in the side view. The model has the flat face without a nose, as the head rule says.
+- **Haig:** no ribbon bars; his flak vest covers that part of the tunic. The shoulder rank is plain brass studs.
+- **Král:** the fur is chunky layered flaps, without the fine tufts on the sheet.
+- **Rauch:** the helmet on his parts sheet is not modelled; he is bareheaded.
+- **Bär:** built at the size on his sheet. The 1.12 scale from `character-visuals-design.md` still has to be set in the game.
 
 ## Calls I made (the specs do not say; change any)
 
@@ -66,7 +77,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (dark grey faceted steel helmet with a short front peak and a flared neck guard, plain, with inner liner; front, side, top, underside); BELT (olive-brown canvas belt with square buckle, flat); HOLSTER (olive-brown pistol holster with flap and strap, on its own; front, side, back); STEEL HAND (the riveted steel prosthetic mitten with bracer and leather strap harness; front, back, side); LEFT GLOVE (brown leather mitten glove; back and palm); BOOTS (one tall dark grey boot, front and side).
 ```
 
-### `char_boss_mattes`: Old Mattes (Kreuzdorf boss)
+### `char_boss_mattes`: Old Mattes (Kreuzdorf boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -90,7 +101,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: CAP (the cloth cap; front, side, top); DOCTOR'S BAG (closed with brass clasp and strap; front, side, top; plus one view OPEN showing the inside); COAT (the patched coat laid flat, front and back, showing the cloth squares); BOOTS (one worn boot, front and side) and the string ankle ties.
 ```
 
-### `char_boss_jaegerin`: Die Jägerin (Hochwald boss)
+### `char_boss_jaegerin`: Die Jägerin (Hochwald boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -114,7 +125,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: SHOULDER CAPE (the leafy cape laid flat; top view and back view, showing the stitched strips); BELT KIT (belt with pouch and the sheathed knife; front and side, each item alone); HAIR BAND; GLOVES (one leather glove, back and palm); BOOTS (one hobnail boot, front, side, sole).
 ```
 
-### `char_boss_harker`: Major Dale Harker (Border Strip boss)
+### `char_boss_harker`: Major Dale Harker (Border Strip boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -138,7 +149,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (steel round pot helmet, smooth dome, net cover as a few thick crossing lines; front, side, top); CHEST PLATE CARRIER (ceramic-grey plate carrier with its pouches, front and back); DROP-LEG HOLSTER (front and side, with the leg strap); FACE BANDAGE (the two flat bandage strips, front and side); JACKET (the stripped-patch jacket front and back, with the pale patch outlines); BOOTS (one black boot and one brown boot).
 ```
 
-### `char_boss_kral`: Bogdan "der Kohlenkönig" Král (Rail Yard boss)
+### `char_boss_kral`: Bogdan "der Kohlenkönig" Král (Rail Yard boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -162,7 +173,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: FUR COAT (laid flat, front and back, with the heavy collar); PLATE VEST (grey titanium plate vest; front, back, side); BELT (leather belt with gold-coloured buckle); WAISTCOAT; BOOTS (one black boot, front and side).
 ```
 
-### `char_boss_haig`: Colonel Walter Haig (Falkenberg boss)
+### `char_boss_haig`: Colonel Walter Haig (Falkenberg boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -186,7 +197,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (polished steel pot helmet with clean cover; front, side, top); SAM-BROWNE-STYLE BELT with cross strap and HOLSTER (each alone); FLAK VEST (front and back); TUNIC (the pressed tunic front and back with plain ribbon-bar stripes and rank leaves, no text); BOOTS (one polished black boot, front and side).
 ```
 
-### `char_boss_kolb`: Sicherheitsleiter Ernst Kolb (Labs boss)
+### `char_boss_kolb`: Sicherheitsleiter Ernst Kolb (Labs boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -210,7 +221,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: GAS MASK (full-face mask: front, side, top; with the eight-sided lenses, the cheek canister and the corrugated hose); HOSE POUCH (the chest pouch the hose runs into; front and side); HELMET (matte titanium-grey round pot helmet, smooth dome; front, side, top); PROTOTYPE VEST (front and back); BELT AND HOLSTER (each alone); GLOVES (one black leather glove, back and palm); BOOTS (one black boot).
 ```
 
-### `char_boss_rauch`: Oberst Viktor Rauch (Cascade Site boss)
+### `char_boss_rauch`: Oberst Viktor Rauch (Cascade Site boss) (done)
 
 **Sheet A: turnaround**
 ```
@@ -234,7 +245,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (dark matte composite round pot helmet, smooth dome, no mask; front, side, top); VEST (the pale crystalline inlay vest, front and back, flat grey-white faceted panels); COAT (the long grey coat laid flat front and back, with the stiff collar and collar tabs); COLLAR TAB INSIGNIA (the frost-ring patch, enlarged); BELT AND HOLSTER (each alone); GLOVES (one black glove); BOOTS (one black boot).
 ```
 
-### `char_boss_wolf`: Wolf (Die Troika leader)
+### `char_boss_wolf`: Wolf (Die Troika leader) (done)
 
 **Sheet A: turnaround**
 ```
@@ -258,7 +269,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: BINOCULARS (field binoculars with the neck strap; front, side, top); HELMET (steel pot helmet with plain cover; front, side, top); CHEST PLATE (ceramic-grey plate carrier; front and back); COAT (the long coat laid flat, front and back); HOLSTER (belt holster; front and side); GLOVES (one leather glove); BOOTS (one boot).
 ```
 
-### `char_boss_baer`: Bär (Die Troika heavy)
+### `char_boss_baer`: Bär (Die Troika heavy) (done)
 
 **Sheet A: turnaround**
 ```
@@ -282,7 +293,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (matte titanium round pot helmet, smooth dome; front, side, top); PLATE VEST (titanium plates with the groin flap, drawn as separate plates: chest, back, sides, shoulders, groin flap; front and back views); AMMO BELT (wide belt with large ammunition pouches; each pouch alone, front and side); COVERALLS (laid flat, front and back); GLOVES (one thick black glove); BOOTS (one heavy black boot, front, side, sole).
 ```
 
-### `char_boss_fuchs`: Fuchs (Die Troika scout)
+### `char_boss_fuchs`: Fuchs (Die Troika scout) (done)
 
 **Sheet A: turnaround**
 ```
@@ -308,7 +319,7 @@ Parts to draw: NIGHT-VISION GOGGLES (the bulky single-tube unit on its head harn
 
 ## Story characters
 
-### `char_story_albrecht`: Professor Dr. Heinrich Albrecht (antagonist)
+### `char_story_albrecht`: Professor Dr. Heinrich Albrecht (antagonist) (done)
 
 **Sheet A: turnaround**
 ```
