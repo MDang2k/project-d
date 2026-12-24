@@ -126,6 +126,9 @@ public partial class AiBodyRig : Node3D
 		return wrist;
 	}
 
+	/// <summary>Puts the hitboxes on this body's bones, under <paramref name="root"/>.</summary>
+	public void BuildHitboxes(Node3D root, HealthComponent health) => HitboxRig.BuildOnBones(root, health, _skel);
+
 	/// <summary>Dev: thigh pitch in degrees (left, right) after the locomotion graph, and the hips height.</summary>
 	public string DebugPose()
 	{

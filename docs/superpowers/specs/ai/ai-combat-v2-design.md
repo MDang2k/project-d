@@ -236,7 +236,7 @@ Updated 2026-11-01. Numbers live in the Actors sheet as stats (`react.*`, `move.
 | Item | Status | Notes |
 |---|---|---|
 | Step 1 under-fire reaction | **Done, playtest pending** | `AiUnderFire` (pure, 7 tests): hit, near miss within `react.near_miss_m`, or a squadmate hit within 15 m starts a reaction of `react.delay_min_s` to `react.delay_max_s`; then an immediate cover search, a sprint (`move.sprint_speed`) when cover is within `react.cover_max_m`, else prone for `react.prone_hold_s` and a get-up of `move.get_up_s`. Fast turn (`react.turn_deg_s`), normal turn now a stat (`move.turn_deg_s`, default 220, was 140), acceleration and braking (`move.accel`, `move.decel`). Triggers only while the AI is in combat |
-| Step 1 AI prone body | **Partial** | bots with a model body (looters) lower the hips and lie prone through `AiBodyRig`; other factions still scale the capsule mesh; hitboxes scale to 0.35 of standing height and do not follow the bones; no AI crawl |
+| Step 1 AI prone body | **Partial** | bots with a model body (looters) lower the hips and lie prone through `AiBodyRig`; other factions still scale the capsule mesh; hitboxes follow the bones on model bodies (`HitboxRig.BuildOnBones`) and scale to 0.35 of standing height on the capsule; no AI crawl |
 | Step 1 stamina for bots | Not started | needs the player's `StaminaPool` and sprint rules wired to the AI |
 | Step 1 low-courage prone in the open | Not started | with the utility layer |
 | Step 1 AI range counters (raycasts per frame, AI frame time) | **Done** | built with step 7 (`AiPerf`) |

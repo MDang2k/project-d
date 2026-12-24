@@ -157,9 +157,12 @@ public partial class AiHuman
 			return; // nothing to move: the hitbox walk below is not free
 		_lean = next;
 		var offset = LeanOffset;
-		HitboxRig.SetLean(_hitboxRoot, offset);
-		if (_bodyMesh is not null && _rig is null) // the animated body leans from the hips instead
-			_bodyMesh.Position = new Vector3(offset, _bodyMesh.Position.Y, _bodyMesh.Position.Z);
+		if (_rig is null) // the animated body leans from the hips instead, and its hitboxes follow the bones
+		{
+			HitboxRig.SetLean(_hitboxRoot, offset);
+			if (_bodyMesh is not null)
+				_bodyMesh.Position = new Vector3(offset, _bodyMesh.Position.Y, _bodyMesh.Position.Z);
+		}
 		PlaceWeapon();
 	}
 

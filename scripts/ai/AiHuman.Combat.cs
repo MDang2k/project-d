@@ -550,9 +550,12 @@ public partial class AiHuman
 		if (next == _crouchScale)
 			return; // nothing to move: the hitbox walk below is not free
 		_crouchScale = next;
-		HitboxRig.SetHeightScale(_hitboxRoot, next);
-		if (_bodyMesh is not null && _rig is null)
-			_bodyMesh.Scale = new Vector3(1f, next, 1f); // the animated body lowers its own hips instead
+		if (_rig is null) // the animated body lowers its own hips instead, and its hitboxes follow the bones
+		{
+			HitboxRig.SetHeightScale(_hitboxRoot, next);
+			if (_bodyMesh is not null)
+				_bodyMesh.Scale = new Vector3(1f, next, 1f);
+		}
 		_crouching = next < 0.85f;
 		_prone = next < 0.5f;
 		PlaceWeapon();

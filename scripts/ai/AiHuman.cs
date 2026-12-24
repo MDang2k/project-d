@@ -87,11 +87,22 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 		=> Mathf.Clamp(new Vector2(Velocity.X, Velocity.Z).Length() / 5.2f, 0f, 1f);
 	public Rid BodyRid => GetRid();
 
+	private HitboxArea[] _hitboxes = System.Array.Empty<HitboxArea>();
+	private Vector3[] _bodyPoints = System.Array.Empty<Vector3>();
+	private ulong _bodyPointsFrame = ulong.MaxValue;
+
+	/// <summary>Head, torso and legs where the hitboxes are now, so nobody aims over a bot that crouches or lies down.</summary>
 	public Vector3[] BodyPoints()
 	{
-		var p = GlobalPosition;
-		var lean = GlobalBasis.X * LeanOffset;
-		return new[] { p + lean + Vector3.Up * 1.65f, p + lean + Vector3.Up * 1.25f, p + Vector3.Up * 0.4f };
+		if (_bodyPointsFrame == Frame)
+			return _bodyPoints; // many bots look at the same one in a frame
+		_bodyPointsFrame = Frame;
+		return _bodyPoints = new[]
+		{
+			HitboxRig.Middle(_hitboxes, BodyPart.Head, BodyPart.Head),
+			HitboxRig.Middle(_hitboxes, BodyPart.Thorax, BodyPart.Stomach),
+			HitboxRig.Middle(_hitboxes, BodyPart.LeftLeg, BodyPart.RightLeg),
+		};
 	}
 
 	// --- setup -----------------------------------------------------------------------------
@@ -134,9 +145,12 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 		Health.Died += _ => OnDied();
 		_hitboxRoot = new Node3D { Name = "Hitboxes" };
 		AddChild(_hitboxRoot);
-		HitboxRig.Build(_hitboxRoot, Health);
-
 		BuildBody();
+		if (_rig is { } rig)
+			rig.BuildHitboxes(_hitboxRoot, Health);
+		else
+			HitboxRig.Build(_hitboxRoot, Health);
+		_hitboxes = _hitboxRoot.GetChildren().OfType<HitboxArea>().ToArray();
 		BuildDebug();
 		NoiseBus.Noise += OnNoise;
 		InitCombat();
@@ -197,21 +211,23 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 			return;
 		}
 		var mat = new StandardMaterial3D { AlbedoColor = BodyColor() };
-		_bodyMesh = new MeshInstance3D
+		// one node at the feet, so the head and body sink with the hitboxes when the stance scales it
+		_bodyMesh = new Node3D { Name = "BodyVisual" };
+		AddChild(_bodyMesh);
+		_bodyMesh.AddChild(new MeshInstance3D
 		{
 			Mesh = new CapsuleMesh { Radius = 0.24f, Height = 1.45f },
 			Position = new Vector3(0f, 0.85f, 0f),
 			MaterialOverride = mat,
-		};
-		AddChild(_bodyMesh);
-		AddChild(new MeshInstance3D
+		});
+		_bodyMesh.AddChild(new MeshInstance3D
 		{
 			Mesh = new SphereMesh { Radius = 0.11f, Height = 0.22f },
 			Position = new Vector3(0f, 1.65f, 0f),
 			MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.6f, 0.5f) },
 		});
 		// A small nose block shows which way the AI faces.
-		AddChild(new MeshInstance3D
+		_bodyMesh.AddChild(new MeshInstance3D
 		{
 			Mesh = new BoxMesh { Size = new Vector3(0.06f, 0.06f, 0.12f) },
 			Position = new Vector3(0f, 1.65f, -0.13f),
