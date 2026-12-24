@@ -70,6 +70,23 @@ public static class GaitModel
 	}
 }
 
+/// <summary>
+/// Turns written in the body's frame (X right, Y up, -Z forward) put onto a bone whatever way its rig was built:
+/// player_body.glb has unturned hips, the box and smooth bodies have hips turned 180 degrees about Y, so the same
+/// pitch about the parent bone's X bends one forward and the other backward.
+/// </summary>
+public static class BoneFrame
+{
+	/// <summary>Local pose rotation of a bone: its rest, turned by <paramref name="bodyTurn"/> given in the body's frame.</summary>
+	/// <param name="parentRest">Global rest rotation of the parent bone (identity for a root bone).</param>
+	/// <param name="rest">The bone's own local rest rotation.</param>
+	public static Quaternion Pose(Quaternion parentRest, Quaternion rest, Quaternion bodyTurn)
+		=> (parentRest.Inverse() * bodyTurn * parentRest * rest).Normalized();
+
+	/// <summary>The body's forward direction once its hips are at <paramref name="hipsPose"/> (both global rotations).</summary>
+	public static Vector3 Forward(Quaternion hipsPose, Quaternion hipsRest) => hipsPose * hipsRest.Inverse() * Vector3.Forward;
+}
+
 /// <summary>Inputs for the locomotion blend (animation spec s1.1). Pure logic.</summary>
 public static class LocomotionParams
 {

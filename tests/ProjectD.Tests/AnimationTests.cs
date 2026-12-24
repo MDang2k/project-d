@@ -592,6 +592,45 @@ public class RealClipMappingTests
 	}
 }
 
+public class BoneFrameTests
+{
+	private static readonly Quaternion HalfTurnY = new(0f, 1f, 0f, 0f), HalfTurnX = new(1f, 0f, 0f, 0f), HalfTurnZ = new(0f, 0f, 1f, 0f);
+
+	/// <summary>Hips and thigh rests of the two rig kinds; both hang the thigh (its +Y) straight down.</summary>
+	public static TheoryData<Quaternion, Quaternion> Rigs => new() { { Quaternion.Identity, HalfTurnX }, { HalfTurnY, HalfTurnZ } };
+
+	private static Quaternion Pitch(float deg) => new(Vector3.Right, Mathf.DegToRad(deg));
+
+	[Theory]
+	[MemberData(nameof(Rigs))]
+	public void PositivePitchSwingsTheThighForwardAndNegativeShinFoldsTheHeelBack(Quaternion hips, Quaternion thighRest)
+	{
+		var thigh = hips * BoneFrame.Pose(hips, thighRest, Pitch(80f));
+		Assert.True((thigh * Vector3.Up).Z < -0.9f);
+		var shin = thigh * BoneFrame.Pose(hips * thighRest, Quaternion.Identity, Pitch(-80f));
+		Assert.True((shin * Vector3.Up).IsEqualApprox(Vector3.Down));
+	}
+
+	[Theory]
+	[MemberData(nameof(Rigs))]
+	public void AimingUpLiftsTheChestOnEitherRig(Quaternion hips, Quaternion _)
+	{
+		var spine = hips * BoneFrame.Pose(hips, Quaternion.Identity, Pitch(10f));
+		var chest = spine * BoneFrame.Pose(hips, Quaternion.Identity, Pitch(20f));
+		var forward = chest * hips.Inverse() * Vector3.Forward;
+		Assert.Equal(30f, Mathf.RadToDeg(MathF.Asin(forward.Y)), 1);
+	}
+
+	[Theory]
+	[MemberData(nameof(Rigs))]
+	public void ForwardFollowsTheHipsNotTheirBoneAxes(Quaternion hips, Quaternion _)
+	{
+		Assert.True(BoneFrame.Forward(hips, hips).IsEqualApprox(Vector3.Forward));
+		var turned = new Quaternion(Vector3.Up, Mathf.DegToRad(90f));
+		Assert.True(BoneFrame.Forward(turned * hips, hips).IsEqualApprox(Vector3.Left));
+	}
+}
+
 public class LegIkTests
 {
 	[Fact]

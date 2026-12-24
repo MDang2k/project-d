@@ -40,7 +40,7 @@ public partial class FootIkModifier : SkeletonModifier3D
 	public Vector3 HipsBase { get; set; }
 
 	/// <summary>0..1, set by PlayerBody: how crouched the stance is. Crouched, the feet stand flat under the hips and
-	/// the knees bend forward, whatever the clip's legs do (its crouch folds the knees the wrong way on this rig).</summary>
+	/// the knees bend forward, whatever the clip's legs do.</summary>
 	public float CrouchWeight { get; set; }
 
 	private readonly Vector3[] _restAnkle = new Vector3[2];
@@ -148,10 +148,10 @@ public partial class FootIkModifier : SkeletonModifier3D
 			// the knee keeps bending the way the animation bends it
 			var pole = shin[i].Origin - lowered - (hip + (foot[i].Origin - lowered)) * 0.5f;
 			if (pole.LengthSquared() < 1e-6f)
-				pole = hipsRot * Vector3.Forward;
+				pole = BoneFrame.Forward(hipsRot, _restHips);
 			// crouched, the knees go forward
 			if (_crouch > 0f)
-				pole = pole.Normalized().Lerp(hipsRot * Vector3.Forward, _crouch);
+				pole = pole.Normalized().Lerp(BoneFrame.Forward(hipsRot, _restHips), _crouch);
 			var (knee, ankle) = LegIk.TwoBone(hip, targets[i], l1, l2, pole);
 
 			var thighDes = new Basis(new Quaternion((shin[i].Origin - thigh[i].Origin).Normalized(), (knee - hip).Normalized())

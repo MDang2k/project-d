@@ -140,8 +140,10 @@ public partial class AiBodyRig : Node3D
 	private static Quaternion Pitch(float degrees) => new(Vector3.Right, Mathf.DegToRad(degrees));
 	private static Quaternion Yaw(float degrees) => new(Vector3.Up, Mathf.DegToRad(degrees));
 
+	/// <summary>Turns a bone by <paramref name="delta"/>, given in the body's frame.</summary>
 	private void Rotate(int bone, Quaternion delta)
-		=> _skel.SetBonePoseRotation(bone, delta * _skel.GetBoneRest(bone).Basis.GetRotationQuaternion());
+		=> _skel.SetBonePoseRotation(bone, BoneFrame.Pose(_skel.GetBoneGlobalRest(_skel.GetBoneParent(bone)).Basis.GetRotationQuaternion(),
+			_skel.GetBoneRest(bone).Basis.GetRotationQuaternion(), delta));
 
 	/// <summary>
 	/// Turns spine, chest and head toward the aim: pitch through the player's aim-offset solver, yaw (the part the legs have
@@ -249,7 +251,8 @@ public partial class AiBodyRig : Node3D
 		_loco.Update(localVelocity, walkSpeed, sprintSpeed, weights, airborne);
 
 		var prone = weights.Prone;
-		var hipsY = Mathf.Lerp(eyeY - Cfg.TorsoToEyeHeight, Cfg.ProneHipsHeight, prone);
+		// each rig stands as tall as it was built: the looter body has longer legs than the box body
+		var hipsY = Mathf.Lerp(eyeY - Cfg.StandEyeHeight + _hipsRest.Y, Cfg.ProneHipsHeight, prone);
 		var hipsZ = Mathf.Lerp(0f, Cfg.ProneBodyBack, prone);
 		var hipsPos = new Vector3(_hipsRest.X, hipsY, _hipsRest.Z + hipsZ);
 		_skel.SetBonePosePosition(_hips, hipsPos);
