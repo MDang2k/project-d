@@ -176,12 +176,16 @@ public partial class AiBodyRig : Node3D
 
 	private readonly WornGear _wornGear = new();
 
+	/// <summary>Slots whose gear is modelled into the character, so the worn item is not drawn over it.</summary>
+	public System.Collections.Generic.IReadOnlyList<EquipSlot> OwnGear { get; set; } = System.Array.Empty<EquipSlot>();
+
 	/// <summary>Shows the helmet and vest the gear has equipped.</summary>
-	public void ShowWornGear(CharacterInventory gear) => _wornGear.Show(_skel, gear);
+	public void ShowWornGear(CharacterInventory gear) => _wornGear.Show(_skel, gear, OwnGear);
 
 	/// <summary>Shows or hides the placeholder backpack on the back; it swings with the body (animation spec s1.5).</summary>
 	public void SetBackpack(bool on)
 	{
+		on &= !System.Linq.Enumerable.Contains(OwnGear, EquipSlot.Backpack);
 		if (on && _backpack is null)
 		{
 			var mount = new BoneAttachment3D { Name = "BackpackMount", BoneName = "Chest" };

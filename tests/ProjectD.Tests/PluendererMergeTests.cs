@@ -194,39 +194,4 @@ public class PluendererMergeTests
 		var written = JsonNode.Parse(SaveSerializer.ToJson(loaded.Run, loaded.Profile, loaded.Run.Inventory, false))!;
 		Assert.Equal("looter", written["nemeses"]![0]!["actor"]!.GetValue<string>());
 	}
-
-	private static OutfitWardrobes Shipped() => OutfitWardrobes.Parse(File.ReadAllText(RepoFile("data/actors/wardrobes.json")));
-
-	[Theory]
-	[InlineData("looter", "pluenderer_marker_sack")]
-	[InlineData("bandenfuehrer", "bandenfuehrer_marker_neckerchief")]
-	public void EveryRolledLookWearsTheMarkerAndOneJacket(string actor, string marker)
-	{
-		var shipped = Shipped();
-		var rng = new Random(2);
-		for (var i = 0; i < 300; i++)
-		{
-			var outfit = shipped.Roll(actor, "conscript", rng)!;
-			Assert.Contains(marker, outfit.Pieces);
-			Assert.Single(outfit.Pieces, p => p.Contains("_jacket_") || p.Contains("_coat_"));
-		}
-	}
-
-	[Fact]
-	public void PluendererLooksVaryAndTheSameSeedGivesTheSameLook()
-	{
-		var shipped = Shipped();
-		var looks = Enumerable.Range(0, 200).Select(i => string.Join(",", shipped.Roll("looter", "rat", new Random(i))!.Pieces)).ToList();
-		Assert.True(looks.Distinct().Count() > 50);
-		Assert.Equal(shipped.Roll("looter", "rat", new Random(9))!.Pieces, shipped.Roll("looter", "rat", new Random(9))!.Pieces);
-	}
-
-	[Fact]
-	public void GasMasksAreRare()
-	{
-		var shipped = Shipped();
-		var rng = new Random(3);
-		var masks = Enumerable.Range(0, 5000).Count(_ => shipped.Roll("looter", "conscript", rng)!.Pieces.Contains("pluenderer_face_gasmask"));
-		Assert.InRange(masks / 5000f, 0.08f, 0.12f);
-	}
 }

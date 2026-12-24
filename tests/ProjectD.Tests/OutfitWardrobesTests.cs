@@ -31,6 +31,8 @@ public class OutfitWardrobesTests
 	[InlineData("allied_pmc", "rat", "flanker")]
 	[InlineData("soviet_pmc", "infiltrator", "assault")]
 	[InlineData("soviet_pmc", "rat", "flanker")]
+	[InlineData("bandenfuehrer", "conscript", "leather coat")]
+	[InlineData("harker_squad", "infiltrator", "deserter")]
 	public void ArchetypePicksTheOutfit(string actor, string archetype, string outfit)
 		=> Assert.Equal(new[] { outfit }, Rolls(actor, archetype, 200).Keys);
 
@@ -45,36 +47,35 @@ public class OutfitWardrobesTests
 		Assert.Equal(4000 - marksmen, rolls["rifleman"]);
 	}
 
-	[Theory]
-	[InlineData("allied_pmc", "jacket", "allied_boots_black")]
-	[InlineData("soviet_pmc", "jacket", "soviet_boots_brown")]
-	public void EveryOutfitHasAJacketAndTheSidesBoots(string actor, string slot, string boots)
+	[Fact]
+	public void PluendererRollThreeLooksAndGasMasksAreRare()
 	{
-		foreach (var archetype in new[] { "operator", "infiltrator", "rat" })
-			foreach (var outfit in Shipped().Options(actor, archetype))
-			{
-				Assert.Single(outfit.Pieces, p => p.Contains($"_{slot}_"));
-				Assert.Contains(boots, outfit.Pieces);
-			}
+		var rolls = Rolls("looter", "conscript");
+		Assert.Equal(3, rolls.Count);
+		Assert.InRange(rolls["parka and gas mask"] / 4000f, 0.08f, 0.12f);
 	}
 
 	[Fact]
-	public void EveryPieceHasAModelAndEveryTextureAFile()
+	public void EveryLookHasAModelOfItsOwn()
 	{
-		var shipped = Shipped();
-		foreach (var piece in shipped.AllPieces)
-			Assert.True(File.Exists(Path.Combine(Root(), "assets", "models", "characters", $"outfit_{piece}.glb")), piece);
-		Assert.NotEmpty(shipped.Textures);
-		foreach (var texture in shipped.Textures.Values)
-			Assert.True(File.Exists(Path.Combine(Root(), "assets", "textures", "characters", texture)), texture);
+		var bodies = Shipped().All.Select(o => o.Body).ToList();
+		Assert.Equal(bodies.Count, bodies.Distinct().Count());
+		foreach (var body in bodies)
+			Assert.True(File.Exists(Path.Combine(Root(), "assets", "models", "characters", $"{body}.glb")), body);
 	}
 
 	[Fact]
-	public void GlovesHideTheBodyHandsAndBareHandsDoNot()
+	public void OnlyLooksWithAHelmetAndVestModelledInStandInForTheWornItems()
+		=> Assert.Equal(new[] { "soldier_allied_rifleman", "soldier_deserter", "soldier_soviet_rifleman" },
+			Shipped().All.Where(o => o.Own is { } own && own.Contains(EquipSlot.Head) && own.Contains(EquipSlot.Vest)).Select(o => o.Body).Order());
+
+	/// <summary>WornGear hides the "_head_" meshes under a worn helmet, so hats and square hair must be a mesh of their own.</summary>
+	[Fact]
+	public void EveryLookThatCanGetAHelmetCanTakeItsHatOff()
 	{
-		var shipped = Shipped();
-		Assert.All(shipped.Options("allied_pmc", "operator"), o => Assert.True(shipped.HidesHands(o)));
-		Assert.All(shipped.Options("soviet_pmc", "operator"), o => Assert.False(shipped.HidesHands(o)));
+		foreach (var look in Shipped().All.Where(o => o.Own?.Contains(EquipSlot.Head) != true))
+			Assert.True(System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(
+				Path.Combine(Root(), "assets", "models", "characters", $"{look.Body}.glb"))).Contains("_head_"), look.Body);
 	}
 
 	[Fact]

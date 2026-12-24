@@ -11,8 +11,8 @@ namespace ProjectD;
 public sealed record BodyModel(string OutfitModel, string[] Faces, string[] OutfitTextures);
 
 /// <summary>
-/// Builds the visible body of an AI from the character models: the shared body (with head) plus an outfit on one
-/// skeleton and a random face and outfit texture. The result is an <see cref="AiBodyRig"/> that animates it.
+/// Builds the visible body of an AI: a whole character model from its wardrobe, or the older shared body plus an outfit
+/// with a random face and outfit texture. The result is an <see cref="AiBodyRig"/> that animates it.
 /// </summary>
 public static class AiBodyVisual
 {
@@ -71,35 +71,17 @@ public static class AiBodyVisual
 	}
 
 	/// <summary>
-	/// The box body dressed from the actor's wardrobe, picked by its behaviour type. Null when the actor has no
-	/// wardrobe or a file is missing (the caller then tries the older body, or keeps the capsule).
+	/// A whole character from the actor's wardrobe, picked by its behaviour type. Null when the actor has no wardrobe or
+	/// the file is missing (the caller then tries the older body, or keeps the capsule).
 	/// </summary>
 	public static AiBodyRig? BuildFromWardrobe(string actorId, string archetype, System.Random rng, out string description)
 	{
 		description = "";
-		if (Wardrobes?.Roll(actorId, archetype, rng) is not { } outfit)
+		if (Wardrobes?.Roll(actorId, archetype, rng) is not { } outfit || Load<PackedScene>($"{Models}{outfit.Body}.glb") is not { } scene)
 			return null;
-		// the box body with bare hands (the Soviet file); gloves are pieces that hide them
-		var bodyScene = Load<PackedScene>(Models + "boxes_body_soviet.glb");
-		var pieces = outfit.Pieces.Select(p => Load<PackedScene>($"{Models}outfit_{p}.glb")).ToArray();
-		if (bodyScene is null || pieces.Any(p => p is null))
-			return null;
-
-		var (root, skel) = NewRig(bodyScene);
-		foreach (var piece in pieces)
-			Wear(skel, piece!);
-		foreach (var node in skel.FindChildren("*", "MeshInstance3D", true, false))
-		{
-			var mi = (MeshInstance3D)node;
-			var material = mi.Mesh.SurfaceGetMaterial(0);
-			if (material is not null && Wardrobes.Textures.TryGetValue(material.ResourceName, out var texture))
-				mi.SetSurfaceOverrideMaterial(0, PieceMaterial(texture));
-			else
-				Retexture(mi, null); // the body keeps its own texture, drawn crisp
-			if (mi.Name.ToString().StartsWith("Body_Hand") && Wardrobes.HidesHands(outfit))
-				mi.Visible = false;
-		}
+		var (root, skel) = NewRig(scene); // keeps the model's own material, so bots with the same look batch together
 		SetSkeleton(root, skel);
+		root.OwnGear = outfit.Own ?? System.Array.Empty<EquipSlot>();
 		description = $"{outfit.Name} ({archetype})";
 		return root;
 	}
@@ -136,21 +118,6 @@ public static class AiBodyVisual
 		=> root.SetSkeleton(skel,
 			skel.FindChild("Palm_L", true, false) is Node3D pl ? pl.Transform : Transform3D.Identity,
 			skel.FindChild("Palm_R", true, false) is Node3D pr ? pr.Transform : Transform3D.Identity);
-
-	/// <summary>One material per shared piece texture, so bots in the same kit batch together.</summary>
-	private static StandardMaterial3D PieceMaterial(string texture)
-	{
-		if (Cache.TryGetValue("material:" + texture, out var cached))
-			return (StandardMaterial3D)cached!;
-		var material = new StandardMaterial3D
-		{
-			AlbedoTexture = Load<Texture2D>(Textures + texture),
-			TextureFilter = BaseMaterial3D.TextureFilterEnum.NearestWithMipmaps,
-			Roughness = 0.9f,
-		};
-		Cache["material:" + texture] = material;
-		return material;
-	}
 
 	private static OutfitWardrobes? LoadWardrobes()
 	{

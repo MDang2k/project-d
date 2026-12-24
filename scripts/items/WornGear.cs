@@ -20,12 +20,15 @@ public sealed class WornGear
 	public IEnumerable<MeshInstance3D> Meshes(EquipSlot slot)
 		=> _worn.TryGetValue(slot, out var worn) ? worn.Meshes : Enumerable.Empty<MeshInstance3D>();
 
-	/// <summary>Makes the body show what the inventory has equipped; slots that did not change are left alone.</summary>
-	public void Show(Skeleton3D skel, CharacterInventory inventory)
+	/// <summary>
+	/// Makes the body show what the inventory has equipped; slots that did not change are left alone. The slots in
+	/// <paramref name="own"/> are skipped: the character model already has that gear on.
+	/// </summary>
+	public void Show(Skeleton3D skel, CharacterInventory inventory, IReadOnlyCollection<EquipSlot>? own = null)
 	{
 		if (skel.FindBone("Neck") < 0)
 			return; // the placeholder and the first skinned body have another skeleton
-		foreach (var slot in Slots)
+		foreach (var slot in Slots.Where(s => own?.Contains(s) != true))
 		{
 			var model = inventory.InSlot(slot) is { } item ? ItemDb.Data(item.Spec.Id)?.WornModel ?? "" : "";
 			if (_worn.TryGetValue(slot, out var old))

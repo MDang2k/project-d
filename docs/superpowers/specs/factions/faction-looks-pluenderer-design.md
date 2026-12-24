@@ -206,6 +206,12 @@ The build session edits `docs/design/item_catalog.xlsx` for these rows only, re-
   - Catalog (builder's choices): the Bandits rows of Faction Loadouts became the loadout group **Bandenführer** (not numbered tiers of Looters, which would clash with spawn tiers); the `bandenfuehrer` actor links to it but keeps its own gear cells, which win, so its gear is unchanged today. The Bosses rows vogt, vogt_escort, kral and kral_guard moved to Looters; "where found" and origin wording says Plünderer or Bandenführer.
   - Not done: posture, tints, shared faces, captured armour meshes on the Bandenführer, followers going back to scavenging alone after they flee (they leave the map as before), and the border strip wave entries (they still name `bandit`, through the alias).
 - **Step 2 for the PMCs as built (2026-11-27):** `data/actors/wardrobes.json` lists each PMC's outfits by behaviour type (operator: rifleman and marksman 4 to 1; infiltrator: assault; rat: flanker); `OutfitWardrobes` (pure, tested) rolls one and `AiBodyVisual.BuildFromWardrobe` dresses `boxes_body_soviet.glb`, falling back to the older body or capsule. The Actors sheet's PMC archetypes are now operator 55 / infiltrator 25 / rat 20. Not yet: headwear replaced by a loadout helmet (no helmet mesh on bots), tints, faces, and every other faction. Steps 0 and 1 are still to do.
+- **Whole soldier models as built (2026-12-25), replacing the rolled pieces:** bots wear the new boxy soldiers (visuals spec decision 13), each one whole model:
+  - `wardrobes.json` names a `body` per look and no longer has pieces, textures or `mixes`. Allied and Soviet: operator is rifleman or marksman (4 to 1), infiltrator assault, rat flanker, as before. Plünderer: work jacket 45%, cord coat 45%, parka with gas mask 10%. Bandenführer: the leather coat. Harker's squad (`harker_squad`, a capsule until now): the deserter.
+  - Plünderer therefore have three looks instead of a random mix per slot; more variety means more models.
+  - A hat, or the top of a square head, is a mesh of its own with `_head_` in its name, and `WornGear` hides it under a worn helmet.
+  - `own` lists the slots a model already shows: helmet and vest on both riflemen and the deserter, the duffel sack on the Plünderer. The worn item is not drawn over those, so their armour looks the same at every tier.
+  - Not in raids: the four holdouts (no actor for them in the Actors sheet yet) and the bosses. The old `outfit_*` piece models are no longer used by bots.
 
 ## 7. Tests and playtest
 

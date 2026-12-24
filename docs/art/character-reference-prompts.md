@@ -25,7 +25,7 @@ Date: 2026-12-22, style updated 2026-12-24 to the approved boxy Vogt. For the de
 
 ## Status
 
-All eleven bosses, Albrecht, the eight Allied and Soviet PMC soldiers, the three looters, the Bandenführer, the four holdouts and the deserter are done (2026-12-24): the sheets are saved, and the models are built and rigged. None of them is in a raid yet. Still to do: the Abteilung Ewig soldier, the lab guard, the Hollowed and the mission characters. The soldiers' pixel-art outfits stay in the game until the new models are put in.
+All eleven bosses, Albrecht, the eight Allied and Soviet PMC soldiers, the three looters, the Bandenführer, the four holdouts and the deserter are done (2026-12-24): the sheets are saved, and the models are built and rigged. The PMC soldiers, looters, Bandenführer and deserter are in raids since 2026-12-25; the holdouts, bosses and Albrecht are not yet. Still to do: the Abteilung Ewig soldier, the lab guard, the Hollowed and the mission characters. Only the player still wears pixel-art outfits.
 
 Done means: the sheet is saved and the model is in `assets/models/characters/` (`boss_<name>.glb`, `story_albrecht.glb`, `soldier_<side>_<role>.glb`, `soldier_<name>.glb` for the looters, their leader, the holdouts and the deserter; Vogt is `boss_vogt_boxy.glb`), with its Blender source in `assets/source/characters/`. When a character is finished, add "(done)" to its heading and update this section.
 

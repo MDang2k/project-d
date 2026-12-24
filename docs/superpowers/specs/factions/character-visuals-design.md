@@ -197,7 +197,7 @@ Full looks are in the Bosses sheet (`Look` column). The one hook each boss is re
 10. (2026-10-29) Outfits carry no cap; headgear (caps, helmets) are separate items worn on the head.
 11. (2026-10-29) The wristwatch is removed from the player model (it did not bend with the hand); raid time is read with the O key (2026-11-05).
 12. (2026-12-24) New characters follow the boxy Vogt (`assets/models/characters/boss_vogt_boxy.glb`): cuboid body, box head with a flat painted face and no nose, mitten hands with one thumb, and clean flat colours: one colour per face, thin dark seam and edge lines, a few hard-edged folds, no pixel pattern. The full style wording is in `docs/art/character-reference-prompts.md`. The player's body and outfits keep their pixel-art textures until the designer decides to repaint them; the faction soldiers are remade (decision 13).
-13. (2026-12-24) The faction soldiers are remade in the boxy Vogt look: both PMC sides, the Plünderer, the Bandenführer and the garrison holdouts, plus a first model for the Deserters. Outfits stay as in `faction-looks-pluenderer-design.md`; reference prompts are in `docs/art/character-reference-prompts.md`. Their pixel-art outfits stay in the game until the new models replace them.
+13. (2026-12-24) The faction soldiers are remade in the boxy Vogt look: both PMC sides, the Plünderer, the Bandenführer and the garrison holdouts, plus a first model for the Deserters. Outfits stay as in `faction-looks-pluenderer-design.md`; reference prompts are in `docs/art/character-reference-prompts.md`. In raids since 2026-12-25 (all but the holdouts, which have no actor yet); the player keeps the pixel-art outfits.
 
 ## Open items
 

@@ -1,57 +1,33 @@
 {
-  "textures": {
-    "allied_detail": "outfit_allied_detail.png",
-    "soviet_detail": "outfit_soviet_detail.png",
-    "allied_pmc_detail": "outfit_allied_pmc.png",
-    "soviet_pmc_detail": "outfit_soviet_pmc.png",
-    "pluenderer_detail": "outfit_pluenderer.png"
-  },
-  "handCovers": ["allied_hands_olive"],
-  "mixes": {
-    "looter": {
-      "jacket": [{ "piece": "pluenderer_jacket_work" }, { "piece": "pluenderer_jacket_cord" }, { "piece": "pluenderer_jacket_parka" }],
-      "trousers": [{ "piece": "pluenderer_trousers_grey" }, { "piece": "pluenderer_trousers_cord" }, { "piece": "pluenderer_trousers_jeans" }],
-      "boots": [{ "piece": "pluenderer_boots_brown" }, { "piece": "pluenderer_boots_rubber" }],
-      "hands": [{ "piece": "" }, { "piece": "pluenderer_hands_wool" }],
-      "head": [{ "piece": "pluenderer_head_flatcap" }, { "piece": "pluenderer_head_watchcap" }, { "piece": "" }],
-      "face": [{ "piece": "", "weight": 6 }, { "piece": "pluenderer_face_scarf", "weight": 3 }, { "piece": "pluenderer_face_gasmask", "weight": 1 }],
-      "marker": [{ "piece": "pluenderer_marker_sack" }]
-    },
-    "bandenfuehrer": {
-      "coat": [{ "piece": "bandenfuehrer_coat_open" }, { "piece": "bandenfuehrer_coat_closed" }],
-      "trousers": [{ "piece": "bandenfuehrer_trousers_brown" }],
-      "boots": [{ "piece": "bandenfuehrer_boots_black" }],
-      "hands": [{ "piece": "bandenfuehrer_hands_leather" }],
-      "head": [{ "piece": "" }, { "piece": "bandenfuehrer_head_flatcap" }],
-      "face": [{ "piece": "" }, { "piece": "bandenfuehrer_face_glasses" }],
-      "marker": [{ "piece": "bandenfuehrer_marker_neckerchief" }]
-    }
-  },
   "wardrobes": {
     "allied_pmc": {
       "operator": [
-        { "name": "rifleman", "weight": 8, "pieces": ["allied_jacket_m65", "allied_trousers_og107", "allied_boots_black", "allied_hands_olive"] },
-        { "name": "marksman_beret", "weight": 1, "pieces": ["allied_jacket_dpm", "allied_head_beret", "allied_trousers_og107", "allied_boots_black", "allied_hands_olive"] },
-        { "name": "marksman_bare", "weight": 1, "pieces": ["allied_jacket_dpm", "allied_trousers_og107", "allied_boots_black", "allied_hands_olive"] }
+        { "name": "rifleman", "weight": 8, "body": "soldier_allied_rifleman", "own": ["Head", "Vest"] },
+        { "name": "marksman", "weight": 2, "body": "soldier_allied_marksman" }
       ],
-      "infiltrator": [
-        { "name": "assault", "weight": 1, "pieces": ["allied_jacket_og107", "allied_trousers_og107", "allied_boots_black", "allied_hands_olive"] }
-      ],
-      "rat": [
-        { "name": "flanker", "weight": 1, "pieces": ["allied_jacket_erdl", "allied_head_boonie", "allied_trousers_og107", "allied_boots_black", "allied_hands_olive"] }
-      ]
+      "infiltrator": [{ "name": "assault", "weight": 1, "body": "soldier_allied_assault" }],
+      "rat": [{ "name": "flanker", "weight": 1, "body": "soldier_allied_flanker" }]
     },
     "soviet_pmc": {
       "operator": [
-        { "name": "rifleman", "weight": 8, "pieces": ["soviet_jacket_afghanka", "soviet_trousers_olive", "soviet_boots_brown"] },
-        { "name": "marksman", "weight": 2, "pieces": ["soviet_jacket_strichtarn", "soviet_trousers_olive", "soviet_boots_brown"] }
+        { "name": "rifleman", "weight": 8, "body": "soldier_soviet_rifleman", "own": ["Head", "Vest"] },
+        { "name": "marksman", "weight": 2, "body": "soldier_soviet_marksman" }
       ],
-      "infiltrator": [
-        { "name": "assault", "weight": 1, "pieces": ["soviet_jacket_telnyashka", "soviet_head_beret", "soviet_trousers_olive", "soviet_boots_brown"] }
-      ],
-      "rat": [
-        { "name": "flanker", "weight": 1, "pieces": ["soviet_jacket_klmk", "soviet_boots_brown"] }
+      "infiltrator": [{ "name": "assault", "weight": 1, "body": "soldier_soviet_assault" }],
+      "rat": [{ "name": "flanker", "weight": 1, "body": "soldier_soviet_flanker" }]
+    },
+    "looter": {
+      "operator": [
+        { "name": "work jacket", "weight": 9, "body": "soldier_looter_work", "own": ["Backpack"] },
+        { "name": "cord coat", "weight": 9, "body": "soldier_looter_cord", "own": ["Backpack"] },
+        { "name": "parka and gas mask", "weight": 2, "body": "soldier_looter_parka", "own": ["Backpack"] }
       ]
+    },
+    "bandenfuehrer": {
+      "operator": [{ "name": "leather coat", "weight": 1, "body": "soldier_bandenfuehrer" }]
+    },
+    "harker_squad": {
+      "operator": [{ "name": "deserter", "weight": 1, "body": "soldier_deserter", "own": ["Head", "Vest"] }]
     }
   }
 }

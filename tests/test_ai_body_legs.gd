@@ -3,7 +3,7 @@ extends GutTest
 # Bots of different kinds share one map, and their skeletons are not built alike: the looter's hips are unturned and his
 # legs longer, the PMC and boss hips are turned half round. Each must stand and crouch on its own legs, whoever came first.
 
-const BODIES: Array[String] = ["player_body", "boxes_body_soviet", "boss_vogt_boxy", "player_body"]
+const BODIES: Array[String] = ["player_body", "boxes_body_soviet", "boss_vogt_boxy", "soldier_looter_work", "player_body"]
 
 
 func _rig(body: String) -> Node3D:

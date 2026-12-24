@@ -3,7 +3,7 @@ extends GutTest
 # A bot's hitboxes have to be where its body is seen, in every stance. A ray is shot through the middle of a visible
 # part, straight down when lying and from the front otherwise; the first hitbox struck must be that part.
 
-const BODIES: Array[String] = ["player_body", "boxes_body_soviet", "boss_vogt_boxy", "boss_mattes"]
+const BODIES: Array[String] = ["player_body", "boxes_body_soviet", "boss_vogt_boxy", "boss_mattes", "soldier_allied_rifleman", "soldier_bandenfuehrer"]
 
 
 func _script(path: String) -> Script:
