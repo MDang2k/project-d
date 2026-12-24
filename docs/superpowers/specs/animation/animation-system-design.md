@@ -6,7 +6,7 @@ Status: approved design (compiled from the designer's animation research doc, 20
 
 ## Implementation status
 
-Updated 2026-11-01. Keep this table current whenever a part of the spec is built. Legend: **Done**, **Partial** (what is missing is said), **Not started**.
+Updated 2026-12-24. Keep this table current whenever a part of the spec is built. Legend: **Done**, **Partial** (what is missing is said), **Not started**.
 
 | Section | Item | Status | Notes |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Updated 2026-11-01. Keep this table current whenever a part of the spec is built
 | 1.4 | Additive layers (breathing, limp, arm injury, tremor, flinch, cold) | Not started | |
 | 2.1 | Right hand rooted to `GripRight` | **Done** | existing IK |
 | 2.2 | Support grip resolver (foregrip > handguard > default) and `grip_pose` metadata | **Done** | `SupportGripResolver`, `WeaponNode.GripPose`; the body only has `HandSupport_L`, so named poses fall back to it until `HandSupport_<pose>_L` clips exist |
-| 2.2 | Reach slide when the socket is out of reach, elbow swing for vertical grips | Not started | |
+| 2.2 | Reach slide when the socket is out of reach, elbow swing for vertical grips | **Partial** (2026-12-24) | AI only: the support hand slides back along the gun until the arm reaches (`AiPoseSolver.ReachSlide`, at most 0.32 m); not on the player, no elbow swing for vertical grips |
 | 2.3 | Socket ADS solve (`SightEye` of optic, model or rear sight; eye relief per part) | **Done** | `AdsSolve`, `WeaponNode.ActiveSight`; stock and cheek lean not done; eye relief defaults kept at the old feel (0.3 irons, 0.22 optics) |
 | 2.4 | Marker addendum in the asset pipeline spec | **Done** | no model carries the new markers yet |
 | 3 | Unified rig, camera authority | **Done** | existing |
@@ -45,7 +45,7 @@ Updated 2026-11-01. Keep this table current whenever a part of the spec is built
 | 5.3 | Round-by-round loading, stripper clips | **Deferred** | needed by bolt actions and tube shotguns |
 | 5.4 | Malfunction phases | Not started | post-slice |
 | 5.5 | Clip events as data, phase fractions in `AnimationSet` | **Done** (reloads) | event times per clip in `AnimationSetData`; missing ones use the usual proportions |
-| 6 | AI uses the same body and graph | **Partial** | looters: `AiBodyRig` (locomotion graph with a shared clip library, hips-based crouch and prone, two-bone arm IK and hand poses on a chest-mounted weapon, foot IK, upper-body turn toward the aim); other factions keep the capsule; no reload, fire or medical animation on the AI body |
+| 6 | AI uses the same body and graph | **Partial** | looters: `AiBodyRig` (locomotion graph with a shared clip library, hips-based crouch and prone, two-bone arm IK and hand poses, foot IK) and `AiPoseModel` (2026-12-24, pure, 10 tests): a pose table matched to the designer's 18 pose references (lowered patrol carry, ready, aim, sprint, crouch walk, blind fire, prone, crawl, lean round cover; own values for pistols) blended by what the AI does; it places the torso, head, gun, elbows and standing feet, and the hitboxes lean with the body. The strides of the recorded clips are swung forward for the AI (`GaitTuning.WalkReachDeg`, `SprintReachDeg`); other factions keep the capsule; no reload, fire or medical animation on the AI body |
 | 6 | AI animation LOD by tick band | Not started | |
 | 7 | Clip authoring (weapon families, aim and lean poses, finger poses) | Not started | |
 | 8 | `AnimationSet` resource | **Done** (`AnimationSetData`, reload fields) | `AnimationConfig` not started; spring fields on `WeaponData` and `EyeReliefM` on `PartData` exist |

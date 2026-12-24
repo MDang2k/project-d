@@ -448,6 +448,8 @@ public partial class AiHuman
 		w.TriggerPressed = _burst.Firing;
 		if (w.State.RoundsAvailable == 0 && !w.Controller.IsBusy)
 			w.Controller.StartReload(false);
+		if (_rig is not null)
+			return; // the body holds the gun where it aims
 		// Point the weapon at what it shoots at, or let it hang forward.
 		if (inCombat && _wantsFire)
 		{

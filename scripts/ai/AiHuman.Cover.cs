@@ -152,10 +152,13 @@ public partial class AiHuman
 	/// <summary>Moves the body, hitboxes and gun sideways while leaning around cover.</summary>
 	private void ApplyLean(float delta, float side)
 	{
-		_lean = Mathf.MoveToward(_lean, side, 4f * delta);
-		var offset = _lean * S(Stats.Cover.LeanM);
-		_hitboxRoot.Position = new Vector3(offset, _hitboxRoot.Position.Y, _hitboxRoot.Position.Z);
-		if (_bodyMesh is not null)
+		var next = Mathf.MoveToward(_lean, side, 4f * delta);
+		if (next == _lean)
+			return; // nothing to move: the hitbox walk below is not free
+		_lean = next;
+		var offset = LeanOffset;
+		HitboxRig.SetLean(_hitboxRoot, offset);
+		if (_bodyMesh is not null && _rig is null) // the animated body leans from the hips instead
 			_bodyMesh.Position = new Vector3(offset, _bodyMesh.Position.Y, _bodyMesh.Position.Z);
 		PlaceWeapon();
 	}

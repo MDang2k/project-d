@@ -5,12 +5,11 @@ namespace ProjectD;
 /// <summary>
 /// The animated body of an AI (AI combat v2 spec s4: bots share the player body rig). Reuses the player's pieces: the
 /// locomotion graph for the legs, stance by lowering the hips (prone lies forward), a two-bone IK that puts both hands
-/// on the weapon's grips and the hand pose modifier, foot IK against the ground, and the upper body (spine, chest and
-/// head) turning toward what the AI aims at. The weapon rides on the chest so it follows the turn and the stance.
+/// on the weapon's grips and the hand pose modifier, and foot IK against the ground. The upper body and the gun follow
+/// the pose table (the Pose half of this class).
 /// </summary>
 public partial class AiBodyRig : Node3D
 {
-	private static readonly GaitTuning Gait = GaitTuning.Default;
 	private static readonly PlayerConfig Cfg = new();
 
 	private Skeleton3D _skel = null!;
@@ -25,14 +24,13 @@ public partial class AiBodyRig : Node3D
 	private FootIkModifier? _footIk;
 	private int _spine, _chest, _headBone;
 	private float _aimYaw, _aimPitch;
-	private float _prone;
 	private BoneAttachment3D? _mount;
 	private readonly GearSwing _backpackSwing = new();
 	private Node3D? _backpack;
 	private Vector3 _lastLocalVelocity;
-	private static readonly AimOffsetTuning AimOffset = AimOffsetTuning.Default;
+	private float _reachL;
 
-	/// <summary>Height of the gun above the feet for the current stance, metres.</summary>
+	/// <summary>Height of the chest above the feet for the current stance, metres.</summary>
 	public float HoldHeight { get; private set; } = 1.3f;
 
 	public void SetSkeleton(Skeleton3D skeleton, Transform3D palmL, Transform3D palmR)
@@ -55,21 +53,19 @@ public partial class AiBodyRig : Node3D
 		_armDownL = ArmDown(_upperArmL, _skel.FindBone("Forearm_L"));
 		_armDownR = ArmDown(_upperArmR, _skel.FindBone("Forearm_R"));
 
-		_loco = LocomotionLayer.Build(_skel, Gait);
+		_loco = LocomotionLayer.Build(_skel, Poses.Gait);
 		_footIk = new FootIkModifier { Name = "FootIK" };
 		_skel.AddChild(_footIk);
 		_footIk.Setup(_skel, FootIkTuning.Default);
 
-		var hints = new Node3D { Name = "ElbowHints", Position = new Vector3(0f, Cfg.StandEyeHeight, 0f) };
-		var poleR = new Marker3D { Name = "ElbowHintRight", Position = Cfg.ElbowHintRight };
-		var poleL = new Marker3D { Name = "ElbowHintLeft", Position = Cfg.ElbowHintLeft };
-		hints.AddChild(poleR);
-		hints.AddChild(poleL);
-		AddChild(hints);
+		var elbowL = _skel.FindBone("Forearm_L");
+		_reachL = 0.985f * (_skel.GetBoneRest(elbowL).Origin.Length() + _skel.GetBoneRest(_skel.FindBone("Hand_L")).Origin.Length());
+		_skel.AddChild(_poleR = new Node3D { Name = "ElbowHintRight" });
+		_skel.AddChild(_poleL = new Node3D { Name = "ElbowHintLeft" });
 		_ik = new TwoBoneIK3D { Name = "ArmIK", SettingCount = 2, Active = false };
 		_skel.AddChild(_ik);
-		SetupArm(_ik, 0, "R", poleR);
-		SetupArm(_ik, 1, "L", poleL);
+		SetupArm(_ik, 0, "R", _poleR);
+		SetupArm(_ik, 1, "L", _poleL);
 		_hands = new HandPoseModifier { Name = "HandPose", ForearmTwistShare = Cfg.ForearmTwistShare, PalmLeft = _palmL, PalmRight = _palmR };
 		_skel.AddChild(_hands); // after the IK: modifiers run in child order
 		_hands.Setup(_skel, null);
@@ -104,14 +100,14 @@ public partial class AiBodyRig : Node3D
 		_mount ??= new BoneAttachment3D { Name = "WeaponMount", BoneName = "Chest" };
 		if (_mount.GetParent() is null)
 			_skel.AddChild(_mount);
-		// the chest bone's own axes are not the body's: an aligned pivot makes -Z forward and X right in the body frame
-		var toBody = _skel.GetBoneGlobalRest(_chest).Basis.Orthonormalized().Inverse();
-		var pivot = new Node3D { Name = "HoldPivot", Basis = toBody, Position = toBody * new Vector3(0.1f, -0.05f, -0.35f) };
-		_mount.AddChild(pivot);
+		if (_pivot is null)
+			_mount.AddChild(_pivot = new Node3D { Name = "HoldPivot" }); // PlaceGun moves it
 		weapon.GetParent()?.RemoveChild(weapon);
-		pivot.AddChild(weapon);
+		_pivot.AddChild(weapon);
 		weapon.Transform = Transform3D.Identity;
 		_held = weapon;
+		// a pistol has both grips in one place
+		Poses = weapon.GripLeft.Position.DistanceTo(weapon.GripRight.Position) < 0.12f ? AiPoseTuning.Pistol : AiPoseTuning.Default;
 		if (_ik is null || _hands is null)
 			return;
 		_ik.Active = true;
@@ -140,26 +136,6 @@ public partial class AiBodyRig : Node3D
 	private static Quaternion Pitch(float degrees) => new(Vector3.Right, Mathf.DegToRad(degrees));
 	private static Quaternion Yaw(float degrees) => new(Vector3.Up, Mathf.DegToRad(degrees));
 
-	private void Rotate(int bone, Quaternion delta)
-		=> _skel.SetBonePoseRotation(bone, delta * _skel.GetBoneRest(bone).Basis.GetRotationQuaternion());
-
-	/// <summary>
-	/// Turns spine, chest and head toward the aim: pitch through the player's aim-offset solver, yaw (the part the legs have
-	/// not caught up with) shared 25 / 40 / 35. 	/// </summary>
-	private void TurnUpperBody(float delta, float yawDeg, float pitchDeg)
-	{
-		_aimYaw = Mathf.MoveToward(_aimYaw, Mathf.Clamp(yawDeg, -80f, 80f), 420f * delta);
-		_aimPitch = Mathf.MoveToward(_aimPitch, pitchDeg, 240f * delta);
-		var upright = 1f - _prone;
-		var (spinePitch, chestPitch, headPitch) = AimOffsetSolver.Distribute(AimOffset, _aimPitch, _prone);
-		// no bladed stance for AI: the weapon rides on the chest and has to point where the body faces
-		const float twist = 0f;
-		var yaw = _aimYaw * upright;
-		Rotate(_spine, Yaw(yaw * 0.25f) * Pitch(spinePitch));
-		Rotate(_chest, Yaw(-twist + yaw * 0.4f) * Pitch(chestPitch));
-		Rotate(_headBone, Yaw(twist + yaw * 0.35f) * Pitch(headPitch));
-	}
-
 	/// <summary>
 	/// Foot IK input: probes the ground under each animated foot (skeleton space), as the player body does. Call each
 	/// physics frame while the AI is near; <paramref name="planting"/> false lets the feet go free.
@@ -168,7 +144,7 @@ public partial class AiBodyRig : Node3D
 	{
 		if (_footIk is null)
 			return;
-		_footIk.Planting = planting && _prone < 0.3f;
+		_footIk.Planting = planting && _weights.Prone < 0.3f;
 		if (!_footIk.Planting)
 			return;
 		var t = _footIk.Tuning;
@@ -228,10 +204,11 @@ public partial class AiBodyRig : Node3D
 
 	/// <summary>
 	/// Feeds the legs from the body's velocity and poses the hips for the stance. <paramref name="stanceScale"/> is 1
-	/// standing, about 0.65 crouched and 0.35 prone (the scale the AI already uses for its hitboxes).
+	/// standing, about 0.65 crouched and 0.35 prone (the scale the AI already uses for its hitboxes);
+	/// <paramref name="posture"/> picks how the torso and the gun are held.
 	/// </summary>
 	public void Animate(float delta, Vector3 localVelocity, float walkSpeed, float sprintSpeed, float stanceScale, bool airborne,
-		float aimYawDeg, float aimPitchDeg, float yawRateDegS = 0f)
+		AiPosture posture, float aimYawDeg, float aimPitchDeg, float yawRateDegS = 0f)
 	{
 		if (_loco is null)
 			return;
@@ -249,16 +226,11 @@ public partial class AiBodyRig : Node3D
 		_loco.Update(localVelocity, walkSpeed, sprintSpeed, weights, airborne);
 
 		var prone = weights.Prone;
-		var hipsY = Mathf.Lerp(eyeY - Cfg.TorsoToEyeHeight, Cfg.ProneHipsHeight, prone);
+		// each rig stands as tall as it was built: the looter body has longer legs than the box body
+		var hipsY = Mathf.Lerp(eyeY - Cfg.StandEyeHeight + _hipsRest.Y, Cfg.ProneHipsHeight, prone);
 		var hipsZ = Mathf.Lerp(0f, Cfg.ProneBodyBack, prone);
-		var hipsPos = new Vector3(_hipsRest.X, hipsY, _hipsRest.Z + hipsZ);
-		_skel.SetBonePosePosition(_hips, hipsPos);
-		if (_footIk is not null)
-			_footIk.HipsBase = hipsPos;
-		_prone = prone;
-		_skel.SetBonePoseRotation(_hips, new Quaternion(Vector3.Right, Mathf.DegToRad(-90f * prone)) * _skel.GetBoneRest(_hips).Basis.GetRotationQuaternion());
-		HoldHeight = Mathf.Lerp(hipsY + 0.4f, 0.3f, prone);
-		TurnUpperBody(delta, aimYawDeg, aimPitchDeg);
+		UpdateWeights(delta, posture, new Vector2(localVelocity.X, localVelocity.Z).Length(), walkSpeed, sprintSpeed, weights.Crouch, prone);
+		PoseBody(delta, hipsY, hipsZ, posture.LeanM, aimYawDeg, aimPitchDeg);
 		if (_held is null)
 		{
 			_skel.SetBonePoseRotation(_upperArmL, _armDownL);

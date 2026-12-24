@@ -113,9 +113,13 @@ public partial class AiHuman
 		}
 		var yawRate = delta > 0.0001f ? PivotModel.WrapDeg(_pivot.PelvisYawDeg - _lastPelvisYaw) / delta : 0f;
 		_lastPelvisYaw = _pivot.PelvisYawDeg;
+		var aiming = Brain.State == AiState.Combat && (_wantsFire || Perception.SeesTarget);
+		var alert = Brain.State is AiState.Combat or AiState.Investigate or AiState.Search;
+		// over the edge only from crouch cover; standing it fires round the side, prone along the ground
+		var posture = new AiPosture(alert, aiming, _blindFiring && _coverClass == CoverClass.Crouch, LeanOffset);
 		rig.SetBackpack(Gear.InSlot(EquipSlot.Backpack) is not null);
 		rig.Animate(delta, GlobalBasis.Inverse() * Velocity, S(Stats.Move.WalkSpeed), S(Stats.Move.SprintSpeed), _crouchScale,
-			!IsOnFloor(), yaw, pitch, yawRate);
+			!IsOnFloor(), posture, yaw, pitch, yawRate);
 		// foot IK probes only for bots near the player, one pair of rays each
 		var near = _band == AiBand.Combat;
 		if (near)
