@@ -25,9 +25,9 @@ Date: 2026-12-22, style updated 2026-12-24 to the approved boxy Vogt. For the de
 
 ## Status
 
-All eleven bosses and Albrecht are done (2026-12-24): the sheets are approved and saved, and the models are built and rigged. None of them is in a raid yet. Still to do: the faction soldiers, the Hollowed and the mission characters. The soldiers' pixel-art outfits stay in the game until their new models are ready.
+All eleven bosses, Albrecht and the eight Allied and Soviet PMC soldiers are done (2026-12-24): the sheets are saved, and the models are built and rigged. None of them is in a raid yet. Still to do: the other faction soldiers, the Hollowed and the mission characters. The soldiers' pixel-art outfits stay in the game until the new models are put in.
 
-Done means: the sheet is saved and the model is in `assets/models/characters/` (`boss_<name>.glb`, `story_albrecht.glb`; Vogt is `boss_vogt_boxy.glb`), with its Blender source in `assets/source/characters/`. When a character is finished, add "(done)" to its heading and update this section.
+Done means: the sheet is saved and the model is in `assets/models/characters/` (`boss_<name>.glb`, `story_albrecht.glb`, `soldier_<side>_<role>.glb`; Vogt is `boss_vogt_boxy.glb`), with its Blender source in `assets/source/characters/`. When a character is finished, add "(done)" to its heading and update this section.
 
 Vogt's prompts describe him as built. The others are kept as they were used, so these points differ:
 
@@ -37,6 +37,7 @@ Vogt's prompts describe him as built. The others are kept as they were used, so 
 - **Král:** the fur is chunky layered flaps, without the fine tufts on the sheet.
 - **Rauch:** the helmet on his parts sheet is not modelled; he is bareheaded.
 - **Bär:** built at the size on his sheet. The 1.12 scale from `character-visuals-design.md` still has to be set in the game.
+- **PMC soldiers:** each one is a whole model on the shared 1.80 m body, not yet cut into swappable pieces. The packs on the two riflemen's parts sheets are not worn and not modelled.
 
 ## Calls I made (the specs do not say; change any)
 
@@ -347,7 +348,7 @@ Parts to draw: LAB COAT (the stained white coat laid flat, front and back, with 
 
 **Allied PMC**
 
-### `char_allied_rifleman`: Allied PMC rifleman (basic soldier, full kit)
+### `char_allied_rifleman`: Allied PMC rifleman (basic soldier, full kit) (done)
 
 **Sheet A: turnaround**
 ```
@@ -371,7 +372,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (olive round pot helmet with cloth cover and chin strap, smooth dome; front, side, top); FLAK VEST (sleeveless olive vest; front, side, back); BELT AND SUSPENDERS (khaki canvas; front and back) with AMMUNITION POUCH and CANTEEN, each item alone; FIELD PACK (khaki canvas backpack with one flap and two buckles, not worn on sheet A; front, side, back); JACKET (the olive field jacket without the vest, front and back); TROUSERS (front and back); GLOVES (one olive mitten glove, back and palm); BOOTS (one black lace-up boot); ARMBAND (plain pale blue).
 ```
 
-### `char_allied_flanker`: Allied PMC flanker (silent ambusher)
+### `char_allied_flanker`: Allied PMC flanker (silent ambusher) (done)
 
 **Sheet A: turnaround**
 ```
@@ -395,7 +396,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HAT (soft wide-brimmed hat in leaf camouflage; front, side, top); JACKET (the leaf-camouflage jacket laid flat, front and back, showing the size of the patches); CAMOUFLAGE SWATCH (one flat square of the pattern with its four colours); BELT (narrow khaki canvas belt).
 ```
 
-### `char_allied_marksman`: Allied PMC marksman
+### `char_allied_marksman`: Allied PMC marksman (done)
 
 **Sheet A: turnaround**
 ```
@@ -419,7 +420,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: BERET (plain dark green, no badge; front, side, top); SMOCK (the brushstroke-camouflage smock laid flat, front and back, showing the size of the strokes); CAMOUFLAGE SWATCH (one flat square of the pattern with its four colours).
 ```
 
-### `char_allied_assault`: Allied PMC assault (rushes in)
+### `char_allied_assault`: Allied PMC assault (rushes in) (done)
 
 **Sheet A: turnaround**
 ```
@@ -445,7 +446,7 @@ Parts to draw: SHIRT (the olive shirt laid flat, front and back, with the rolled
 
 **Soviet PMC**
 
-### `char_soviet_rifleman`: Soviet PMC rifleman (basic soldier, full kit)
+### `char_soviet_rifleman`: Soviet PMC rifleman (basic soldier, full kit) (done)
 
 **Sheet A: turnaround**
 ```
@@ -469,7 +470,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (plain olive-green round steel helmet, smooth dome, chin strap; front, side, top); FLAK VEST (sleeveless olive vest; front, side, back); CHEST RIG (khaki canvas rig with three tall pouches; front, side, back with crossed straps); PACK (small low square canvas backpack, not worn on sheet A; front, side, back); JACKET (the olive-brown field jacket without the vest, front and back); TROUSERS (front and back); BOOTS (one brown lace-up boot); ARMBAND (plain red).
 ```
 
-### `char_soviet_flanker`: Soviet PMC flanker (silent ambusher)
+### `char_soviet_flanker`: Soviet PMC flanker (silent ambusher) (done)
 
 **Sheet A: turnaround**
 ```
@@ -493,7 +494,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: COVERALL (the one-piece camouflage coverall laid flat, front and back, showing the size of the patches); HOOD (up and down; front, side); CAMOUFLAGE SWATCH (one flat square of the pattern with its two colours).
 ```
 
-### `char_soviet_marksman`: Soviet PMC marksman
+### `char_soviet_marksman`: Soviet PMC marksman (done)
 
 **Sheet A: turnaround**
 ```
@@ -517,7 +518,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: JACKET (the rain-camouflage jacket laid flat, front and back, showing the size of the dashes); CAMOUFLAGE SWATCH (one flat square of the pattern with its two colours); BELT (brown leather belt with a plain square buckle).
 ```
 
-### `char_soviet_assault`: Soviet PMC assault (rushes in)
+### `char_soviet_assault`: Soviet PMC assault (rushes in) (done)
 
 **Sheet A: turnaround**
 ```
