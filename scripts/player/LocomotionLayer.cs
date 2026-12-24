@@ -95,29 +95,32 @@ public sealed class LocomotionLayer
 	{
 		var (real, reverse) = ring <= 0f ? (true, false) : LocomotionClips.DirectionUse(dirIndex);
 		if (real && LocomotionClips.ClipFor(stance, ring) is { } name && LocomotionClips.All.TryGetValue(name, out var clip))
-			return BuildRealClip(skeletonPath, gait, rests, stance, clip, reverse);
+			return BuildRealClip(skeletonPath, gait, rests, stance, ring, clip, reverse);
 		return BuildClip(skeletonPath, gait, rests, stance, ring, dir);
 	}
 
 	/// <summary>Stance base rotation of a leg bone (the pack keys are motion around it); straight legs standing.</summary>
-	private static Quaternion BaseRotation(GaitTuning gait, GaitStance stance, string bone)
+	private static Quaternion BaseRotation(GaitTuning gait, GaitStance stance, float ring, string bone)
 	{
 		if (stance != GaitStance.Crouch)
-			return Quaternion.Identity;
+		{
+			var reach = ring <= 0f ? 0f : ring <= 0.5f ? gait.WalkReachDeg : gait.SprintReachDeg;
+			return new Quaternion(Vector3.Right, Mathf.DegToRad(bone.StartsWith("Thigh") ? reach : bone.StartsWith("Foot") ? -reach : 0f));
+		}
 		var degrees = bone.StartsWith("Thigh") ? gait.CrouchBaseThighDeg
 			: bone.StartsWith("Shin") ? -gait.CrouchBaseShinDeg
 			: gait.CrouchBaseShinDeg - gait.CrouchBaseThighDeg;
 		return new Quaternion(Vector3.Right, Mathf.DegToRad(degrees));
 	}
 
-	private static Animation BuildRealClip(string skeletonPath, GaitTuning gait, Dictionary<string, (Quaternion Parent, Quaternion Own)> rests, GaitStance stance, RealClip clip, bool reverse)
+	private static Animation BuildRealClip(string skeletonPath, GaitTuning gait, Dictionary<string, (Quaternion Parent, Quaternion Own)> rests, GaitStance stance, float ring, RealClip clip, bool reverse)
 	{
 		var anim = new Animation { Length = clip.Length, LoopMode = Animation.LoopModeEnum.Linear };
 		foreach (var (bone, keys) in clip.Bones)
 		{
 			var track = anim.AddTrack(Animation.TrackType.Rotation3D);
 			anim.TrackSetPath(track, new NodePath($"{skeletonPath}:{bone}"));
-			var baseRot = BaseRotation(gait, stance, bone);
+			var baseRot = BaseRotation(gait, stance, ring, bone);
 			for (var i = 0; i < keys.Length; i++)
 			{
 				var (time, rot) = keys[reverse ? keys.Length - 1 - i : i];

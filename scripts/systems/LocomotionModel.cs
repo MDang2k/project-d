@@ -15,7 +15,11 @@ public sealed record GaitTuning(
 	float StrafeRollDeg = 10f,
 	float CrouchBaseThighDeg = 80f, float CrouchBaseShinDeg = 100f,
 	float CrouchSwingScale = 0.5f,
-	float ProneSwingDeg = 10f, float ProneKneeDeg = 20f)
+	float ProneSwingDeg = 10f, float ProneKneeDeg = 20f,
+	/// <summary>Legs held apart sideways, each its own way: while strafing, and lying prone.</summary>
+	float StrafeSpreadDeg = 0f, float ProneSplayDeg = 0f,
+	/// <summary>Swings the whole stride of the recorded clips forward: they have no hip motion, so on their own the feet trail.</summary>
+	float WalkReachDeg = 0f, float SprintReachDeg = 0f)
 {
 	public static GaitTuning Default { get; } = new();
 }
@@ -53,7 +57,7 @@ public static class GaitModel
 				knee = Ring(ring, 0f, t.ProneKneeDeg, t.ProneKneeDeg);
 				break;
 		}
-		LegAngles One(float q)
+		LegAngles One(float q, float side)
 		{
 			var s = MathF.Sin(q * Mathf.Tau);
 			var c = MathF.Cos(q * Mathf.Tau);
@@ -63,10 +67,13 @@ public static class GaitModel
 			var thigh = baseThigh + thighSwing;
 			var shin = baseShin - kneeLift;
 			var foot = -(baseThigh + baseShin) - 0.6f * (thighSwing - kneeLift);
-			var roll = t.StrafeRollDeg * dir.X * s * Math.Min(1f, ring * 2f);
+			var strafe = Math.Min(1f, ring * 2f);
+			var roll = t.StrafeRollDeg * dir.X * s * strafe + side * t.StrafeSpreadDeg * Math.Abs(dir.X) * strafe;
+			if (stance == GaitStance.Prone)
+				roll += side * t.ProneSplayDeg;
 			return new LegAngles(thigh, shin, foot, roll);
 		}
-		return (One(phase), One(phase + 0.5f));
+		return (One(phase, -1f), One(phase + 0.5f, 1f));
 	}
 }
 

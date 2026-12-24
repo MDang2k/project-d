@@ -4,8 +4,6 @@ extends GutTest
 # legs longer, the PMC and boss hips are turned half round. Each must stand and crouch on its own legs, whoever came first.
 
 const BODIES: Array[String] = ["player_body", "boxes_body_soviet", "boss_vogt_boxy", "player_body"]
-const WALK: float = 1.6
-const SPRINT: float = 5.0
 
 
 func _rig(body: String) -> Node3D:
@@ -24,7 +22,7 @@ func _skeleton(rig: Node3D) -> Skeleton3D:
 func _pose(rigs: Array[Node3D], stance: float) -> void:
 	for i: int in 40:
 		for rig: Node3D in rigs:
-			rig.call("Animate", 1.0 / 60.0, Vector3.ZERO, WALK, SPRINT, stance, false, 0.0, 0.0, 0.0)
+			rig.call("DebugStandStep", 1.0 / 60.0, stance)
 		await get_tree().physics_frame
 
 
