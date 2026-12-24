@@ -166,6 +166,39 @@ public class PerceptionModelTests
 		Assert.Null(m.InterestPoint);
 		Assert.Equal(AwarenessLevel.Unaware, m.Level);
 	}
+
+	[Fact]
+	public void ANoiseDoesNotPullAttentionOffASeenEnemy()
+	{
+		var m = new PerceptionModel(T);
+		var enemy = new Vector3(20f, 0f, 0f);
+		m.See(1f, enemy, 0.1f);
+		m.Hear(1f, new Vector3(-3f, 0f, 2f)); // a squadmate's gunshot behind it
+		Assert.Equal(enemy, m.InterestPoint);
+		Assert.True(m.SeesTarget);
+	}
+
+	[Fact]
+	public void WithNoEnemyInSightANoiseStillDrawsAttention()
+	{
+		var m = new PerceptionModel(T);
+		m.Hear(1f, new Vector3(-3f, 0f, 2f));
+		Assert.Equal(new Vector3(-3f, 0f, 2f), m.InterestPoint);
+	}
+
+	[Fact]
+	public void SightEndsWhenTheEnemyIsLostEvenUnderConstantNoise()
+	{
+		var m = new PerceptionModel(T);
+		m.See(1f, new Vector3(20f, 0f, 0f), 0.1f);
+		m.Tick(0.1f);
+		Assert.True(m.SeesTarget);
+		m.Hear(1f, new Vector3(5f, 0f, 5f)); // next tick: gunfire, but no sighting
+		m.Tick(0.1f);
+		Assert.False(m.SeesTarget);
+		m.Hear(1f, new Vector3(5f, 0f, 5f));
+		Assert.Equal(new Vector3(5f, 0f, 5f), m.InterestPoint); // and now the noise draws it again
+	}
 }
 
 public class FactionRelationsTests

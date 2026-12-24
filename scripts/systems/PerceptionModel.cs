@@ -48,6 +48,7 @@ public sealed class PerceptionModel
 {
 	private PerceptionTuning _t;
 	private bool _cueThisTick;
+	private bool _sawThisTick;
 	private bool _alert;
 
 	public PerceptionModel(PerceptionTuning tuning) => _t = tuning;
@@ -115,15 +116,19 @@ public sealed class PerceptionModel
 		var gain = (0.25f + 0.75f * Math.Clamp(strength, 0f, 1f)) / Math.Max(0.05f, _t.NoticeSeconds);
 		Cue(Awareness + gain * delta, position);
 		SeesTarget = true;
+		_sawThisTick = true;
 	}
 
-	/// <summary>A noise reached the AI: a loud one makes it fully aware of the spot at once.</summary>
+	/// <summary>
+	/// A noise reached the AI: a loud one makes it fully aware of the spot at once. While it sees an enemy, a noise (a
+	/// squadmate's gunshot, a callout) raises awareness but does not pull its attention off the enemy it is watching.
+	/// </summary>
 	public void Hear(float loudness, Vector3 position)
 	{
 		if (loudness <= 0f)
 			return;
 		var heard = _t.SuspicionThreshold + Math.Clamp(loudness, 0f, 1f) * (1f - _t.SuspicionThreshold);
-		Cue(Math.Max(Awareness, heard), position);
+		Cue(Math.Max(Awareness, heard), SeesTarget && InterestPoint is { } watched ? watched : position);
 	}
 
 	private void Cue(float awareness, Vector3 position)
@@ -139,6 +144,10 @@ public sealed class PerceptionModel
 	/// <summary>Closes a perception tick: awareness holds, then fades when nothing new was noticed.</summary>
 	public void Tick(float delta)
 	{
+		// sight lasts one tick: a noise heard every tick in a firefight must not keep a lost target "seen"
+		if (!_sawThisTick)
+			SeesTarget = false;
+		_sawThisTick = false;
 		if (_cueThisTick)
 		{
 			_cueThisTick = false;
@@ -164,5 +173,6 @@ public sealed class PerceptionModel
 		SecondsSinceCue = 0f;
 		_alert = false;
 		_cueThisTick = false;
+		_sawThisTick = false;
 	}
 }
