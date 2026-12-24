@@ -29,7 +29,7 @@ public partial class RaidResultScreen : CanvasLayer
 
 	/// <summary>Display name of a reputation target: a faction or a trader.</summary>
 	public static string RepName(string target)
-		=> Factions.WithReputation.FirstOrDefault(f => f.ReputationId == target) is { } f ? GameText.Get(f.TextKey) : GameText.Get("trader." + target);
+		=> GameText.ReputationTargetName(target);
 
 	private static string Names(IEnumerable<ItemInstance> items, int max)
 	{
@@ -113,7 +113,7 @@ public partial class RaidResultScreen : CanvasLayer
 			if (insurance.Returned.Count > 0)
 				summary.Append(Names(insurance.Returned, 6));
 		}
-		if (skills is not null && SkillSummary.RaidLines(skills, id => GameText.Get("skill." + id)) is { Count: > 0 } trained)
+		if (skills is not null && SkillSummary.RaidLines(skills, GameText.SkillName) is { Count: > 0 } trained)
 		{
 			summary.AppendLine("\n" + GameText.Get("raid.skills"));
 			foreach (var line in trained)

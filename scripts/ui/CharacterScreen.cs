@@ -90,7 +90,7 @@ public partial class CharacterScreen : Control
 	{
 		foreach (var child in _list.GetChildren())
 			child.QueueFree();
-		foreach (var row in SkillSummary.Rows(_profile.Skills, id => GameText.Get("skill." + id)))
+		foreach (var row in SkillSummary.Rows(_profile.Skills, GameText.SkillName))
 		{
 			var line = new HBoxContainer();
 			line.AddThemeConstantOverride("separation", 12);

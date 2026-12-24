@@ -180,7 +180,7 @@ public partial class RaidNemesis : Node
 	private void OnKilled(HealthComponent victim, Rid shooter)
 	{
 		var by = shooter == _player.GetRid() ? "the player"
-			: FindAi(shooter) is { } ai ? GameText.Get(Factions.Of(ai.Faction).TextKey)
+			: FindAi(shooter) is { } ai ? GameText.FactionName(ai.Faction)
 			: "the zone";
 		OnNemesisDied(victim, by);
 	}

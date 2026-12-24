@@ -186,7 +186,7 @@ public partial class GunsmithBoard : Control
 		box.Text = partName is null ? BoxText(placed.Entry, null) : $"{Title(placed.Entry)}\n{Trim(partName)}";
 	}
 
-	private static string Title(SlotEntry e) => GameText.Get("slot." + e.Spec.Id);
+	private static string Title(SlotEntry e) => GameText.SlotName(e.Spec.Id);
 
 	private static string Trim(string s) => s.Length > 18 ? s[..17] + "." : s;
 

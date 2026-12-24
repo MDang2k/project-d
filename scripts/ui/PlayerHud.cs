@@ -87,7 +87,7 @@ public partial class HudCanvas : Control
 
 	private void OnFactionHostile(Faction faction)
 	{
-		_hostileText = GameText.Get("rep.hostile", GameText.Get(Factions.Of(faction).TextKey));
+		_hostileText = GameText.Get("rep.hostile", GameText.FactionName(faction));
 		_hostile.Pulse();
 	}
 
@@ -101,7 +101,7 @@ public partial class HudCanvas : Control
 
 	private void OnLevelUp(string skill, int from, int to)
 	{
-		_levelUpText = GameText.Get("skill.levelup", GameText.Get("skill." + skill), to);
+		_levelUpText = GameText.Get("skill.levelup", GameText.SkillName(skill), to);
 		_levelUp.Pulse();
 	}
 

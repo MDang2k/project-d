@@ -9,9 +9,7 @@ public static class QuestText
 
 	public static string Description(QuestSpec q) => GameText.Get(q.DescriptionKey);
 
-	private static string FactionName(Faction f) => GameText.Get(Factions.Of(f).TextKey);
-
-	private static string ZoneName(string? id) => id is null ? "?" : GameText.Get("zone." + id);
+	private static string ZoneName(string? id) => id is null ? "?" : GameText.ZoneName(id);
 
 	/// <summary>One objective line with progress, for the Tasks tab and the HUD.</summary>
 	public static string Objective(ObjectiveSpec o, int progress)
@@ -19,9 +17,9 @@ public static class QuestText
 		switch (o.Kind)
 		{
 			case ObjectiveKind.Eliminate:
-				var target = o.ActorId is { } a ? GameText.Get("actor." + a)
-					: o.Faction is { } f ? FactionName(f) : GameText.Get("quest.anyone");
-				var how = o.WeaponClass is { } w ? " " + GameText.Get("quest.with." + w.ToString().ToLowerInvariant()) : "";
+				var target = o.ActorId is { } a ? GameText.ActorName(a)
+					: o.Faction is { } f ? GameText.FactionName(f) : GameText.Get("quest.anyone");
+				var how = o.WeaponClass is { } w ? " " + GameText.WeaponClassWith(w) : "";
 				return GameText.Get("quest.obj.eliminate", target, progress, o.Count) + how;
 			case ObjectiveKind.Locate:
 				return GameText.Get(progress >= 1 ? "quest.obj.locate.done" : "quest.obj.locate", ZoneName(o.ZoneId));
@@ -41,7 +39,7 @@ public static class QuestText
 		RewardKind.Item => r.Amount > 1 ? $"{GameText.ItemName(r.ItemId ?? "?")} x{r.Amount}" : GameText.ItemName(r.ItemId ?? "?"),
 		RewardKind.TraderLevel => GameText.Get("quest.reward.level", TraderName(r.TraderId), r.Level),
 		RewardKind.UnlockTrader => GameText.Get("quest.reward.unlock", TraderName(r.TraderId)),
-		RewardKind.Knowledge => GameText.Get("quest.reward.journal", GameText.Get("knowledge." + r.ItemId + ".title")),
+		RewardKind.Knowledge => GameText.Get("quest.reward.journal", GameText.KnowledgeTitle(r.ItemId ?? "?")),
 		_ => GameText.Get("quest.reward.reputation", ReputationTarget(r.Target), ReputationSummary.Format(r.Amount)),
 	};
 
@@ -50,8 +48,8 @@ public static class QuestText
 	{
 		null => "?",
 		QuestEngine.SideFaction => GameText.Get("quest.your_faction"),
-		_ when Factions.WithReputation.FirstOrDefault(f => f.ReputationId == target) is { } f => GameText.Get(f.TextKey),
-		_ => TraderName(target),
+		QuestEngine.SideQuartermaster or QuestEngine.OppositeQuartermaster => TraderName(target),
+		_ => GameText.ReputationTargetName(target),
 	};
 
 	private static string TraderName(string? id) => id switch
@@ -59,7 +57,7 @@ public static class QuestText
 		QuestEngine.SideQuartermaster => GameText.Get("quest.your_qm"),
 		QuestEngine.OppositeQuartermaster => GameText.Get("quest.other_qm"),
 		null => "?",
-		_ => GameText.Get("trader." + id),
+		_ => GameText.TraderName(id),
 	};
 
 	public static string Rewards(QuestSpec q) => string.Join(", ", q.Rewards.Select(Reward));

@@ -83,7 +83,7 @@ public partial class FieldStripPanel : PanelContainer
 	{
 		var row = new HFlowContainer();
 		row.AddThemeConstantOverride("h_separation", 6);
-		var name = new Label { Text = GameText.Get("slot." + slot.Spec.Id), CustomMinimumSize = new Vector2(150f, 0f) };
+		var name = new Label { Text = GameText.SlotName(slot.Spec.Id), CustomMinimumSize = new Vector2(150f, 0f) };
 		row.AddChild(name);
 		if (slot.Blocked)
 		{

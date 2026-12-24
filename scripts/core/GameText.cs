@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ProjectD;
 
@@ -366,6 +367,34 @@ public static class GameText
 	}
 
 	public static string Get(string key) => English.TryGetValue(key, out var text) ? text : key;
+
+	/// <summary>Whether a key has text (a missing key shows on screen as the key itself).</summary>
+	public static bool Has(string key) => English.ContainsKey(key);
+
+	// Keys built from ids live only here, so one test can feed every id through them (TextKeyGuardTests).
+	public static string FactionKey(Faction faction) => Factions.Of(faction).TextKey;
+	public static string FactionName(Faction faction) => Get(FactionKey(faction));
+	public static string ActorKey(string actorId) => "actor." + actorId;
+	public static string ActorName(string actorId) => Get(ActorKey(actorId));
+	public static string ZoneKey(string zoneId) => "zone." + zoneId;
+	public static string ZoneName(string zoneId) => Get(ZoneKey(zoneId));
+	public static string TraderKey(string traderId) => "trader." + traderId;
+	public static string TraderName(string traderId) => Get(TraderKey(traderId));
+	public static string SlotKey(string slotId) => "slot." + slotId;
+	public static string SlotName(string slotId) => Get(SlotKey(slotId));
+	public static string SkillKey(string skillId) => "skill." + skillId;
+	public static string SkillName(string skillId) => Get(SkillKey(skillId));
+	public static string KnowledgeTitleKey(string knowledgeId) => "knowledge." + knowledgeId + ".title";
+	public static string KnowledgeTitle(string knowledgeId) => Get(KnowledgeTitleKey(knowledgeId));
+	public static string JournalKindKey(KnowledgeKind kind) => "journal.kind." + kind.ToString().ToLowerInvariant();
+	public static string JournalKindName(KnowledgeKind kind) => Get(JournalKindKey(kind));
+	public static string WeaponClassWithKey(WeaponClass weaponClass) => "quest.with." + weaponClass.ToString().ToLowerInvariant();
+	/// <summary>"(with a rifle)" for a kill objective's weapon class.</summary>
+	public static string WeaponClassWith(WeaponClass weaponClass) => Get(WeaponClassWithKey(weaponClass));
+
+	/// <summary>A reputation target's name: a tracked faction's reputation id, else a trader id.</summary>
+	public static string ReputationTargetName(string target)
+		=> Factions.WithReputation.FirstOrDefault(f => f.ReputationId == target) is { } f ? Get(f.TextKey) : TraderName(target);
 
 	public static string Get(string key, params object[] args) => string.Format(Get(key), args);
 

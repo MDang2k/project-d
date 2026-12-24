@@ -245,7 +245,7 @@ public partial class GunsmithScreen : Control
 				hidden.Add(e.Part);
 			return null;
 		}
-		var title = GameText.Get("slot." + e.Spec.Id);
+		var title = GameText.SlotName(e.Spec.Id);
 		if (e.Blocked)
 			return new BoxInfo(title, "blocked", BoxState.Conflict);
 		if (e.Part is { } part)
@@ -376,7 +376,7 @@ public partial class GunsmithScreen : Control
 		panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.14f, 0.15f, 0.18f), BorderColor = new Color(0.7f, 0.72f, 0.8f), BorderWidthBottom = 2, BorderWidthTop = 2, BorderWidthLeft = 2, BorderWidthRight = 2, ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 6, ContentMarginBottom = 6 });
 		var box = new VBoxContainer();
 		panel.AddChild(box);
-		box.AddChild(new Label { Text = GameText.Get("slot." + slotId).ToUpperInvariant(), HorizontalAlignment = HorizontalAlignment.Center });
+		box.AddChild(new Label { Text = GameText.SlotName(slotId).ToUpperInvariant(), HorizontalAlignment = HorizontalAlignment.Center });
 
 		var pool = Pool().ToList();
 		var refused = pool.Where(p => WeaponBuild.CanAttach(weapon, slotId, p) is AttachFailure.RailOverlap or AttachFailure.RailOverflow or AttachFailure.ZoneConflict)

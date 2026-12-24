@@ -96,7 +96,7 @@ public partial class JournalScreen : Control
 		}
 		foreach (var group in entries.GroupBy(e => e.Kind))
 		{
-			var head = new Label { Text = GameText.Get("journal.kind." + group.Key.ToString().ToLowerInvariant()) };
+			var head = new Label { Text = GameText.JournalKindName(group.Key) };
 			head.AddThemeFontSizeOverride("font_size", 20);
 			head.Modulate = new Color(1f, 0.85f, 0.4f);
 			_list.AddChild(head);
