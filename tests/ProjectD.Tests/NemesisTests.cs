@@ -318,7 +318,7 @@ public class NemesisTests
 		var names = NemesisNames.Parse(File.ReadAllText(Path.Combine(dir!, "data/ai/nemesis_names.json")));
 		foreach (var faction in new[] { Faction.AlliedPmc, Faction.SovietPmc, Faction.Bandits, Faction.Looters, Faction.Deserters })
 		{
-			var lists = names.Lists(NemesisNames.KeyOf(faction));
+			var lists = names.Lists(Factions.Of(faction).NameListKey);
 			Assert.True(lists.First.Count >= 6 && lists.Last.Count >= 6 && lists.Nicknames.Count >= 5, faction.ToString());
 			Assert.Equal(lists.First.Count, lists.First.Distinct().Count());
 			Assert.Equal(lists.Last.Count, lists.Last.Distinct().Count());
@@ -385,15 +385,15 @@ public class NemesisTests
 	}
 
 	[Fact]
-	public void ANemesisWithAnUnknownFactionIsDroppedWithAWarning()
+	public void ANemesisWithAnUnknownFactionBecomesALooterWithAWarning()
 	{
 		var profile = new GameProfile();
 		Register(profile.Nemeses);
-		var json = SaveSerializer.ToJson(new RunProgress(), profile, null, false).Replace("\"AlliedPmc\"", "\"Martians\"");
+		var json = SaveSerializer.ToJson(new RunProgress(), profile, null, false).Replace("\"allied_pmc\"", "\"martians\"");
 		var warnings = new List<string>();
 		var loaded = new GameProfile();
 		SaveSerializer.Read(json, new RunProgress(), loaded, Lookup, warnings);
-		Assert.Empty(loaded.Nemeses.All);
+		Assert.Equal(Faction.Looters, Assert.Single(loaded.Nemeses.All).Faction); // faction rules spec s5: not dropped any more
 		Assert.Single(warnings);
 	}
 

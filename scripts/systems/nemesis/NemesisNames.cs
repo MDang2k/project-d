@@ -18,14 +18,6 @@ public sealed class NemesisNames
 
 	private NemesisNames(Dictionary<string, NameLists> lists) => _lists = lists;
 
-	public static string KeyOf(Faction faction) => faction switch
-	{
-		Faction.AlliedPmc => "allied_pmc",
-		Faction.SovietPmc => "soviet_pmc",
-		Faction.Bandits => "bandits",
-		Faction.Deserters => "deserters",
-		_ => "looters",
-	};
 
 	public static NemesisNames Parse(string json)
 	{
@@ -50,7 +42,7 @@ public sealed class NemesisNames
 	/// <summary>A name and a nickname for a faction; falls back to the looters' lists, then to a plain label, so it never throws.</summary>
 	public (string Name, string Nickname) Generate(Faction faction, Random rng)
 	{
-		var lists = _lists.GetValueOrDefault(KeyOf(faction)) ?? _lists.GetValueOrDefault("looters");
+		var lists = _lists.GetValueOrDefault(ProjectD.Factions.Of(faction).NameListKey) ?? _lists.GetValueOrDefault("looters");
 		if (lists is null)
 			return ("Unknown", "the Survivor");
 		string Pick(IReadOnlyList<string> l, string fallback) => l.Count == 0 ? fallback : l[rng.Next(l.Count)];

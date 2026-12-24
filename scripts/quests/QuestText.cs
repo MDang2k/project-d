@@ -9,7 +9,7 @@ public static class QuestText
 
 	public static string Description(QuestSpec q) => GameText.Get(q.DescriptionKey);
 
-	private static string FactionName(Faction f) => GameText.Get("faction." + f.ToString().ToLowerInvariant());
+	private static string FactionName(Faction f) => GameText.Get(Factions.Of(f).TextKey);
 
 	private static string ZoneName(string? id) => id is null ? "?" : GameText.Get("zone." + id);
 
@@ -49,7 +49,7 @@ public static class QuestText
 	{
 		null => "?",
 		QuestEngine.SideFaction => GameText.Get("quest.your_faction"),
-		_ when ReputationSummary.Factions.Contains(target) => GameText.Get("faction." + target),
+		_ when Factions.WithReputation.FirstOrDefault(f => f.ReputationId == target) is { } f => GameText.Get(f.TextKey),
 		_ => TraderName(target),
 	};
 

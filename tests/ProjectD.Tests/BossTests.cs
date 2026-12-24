@@ -49,10 +49,10 @@ public class BossTests
 	{
 		foreach (var other in new[] { Faction.Looters, Faction.Bandits, Faction.AlliedPmc, Faction.SovietPmc })
 		{
-			Assert.True(FactionRelations.IsHostile(Faction.Deserters, other), other.ToString());
-			Assert.True(FactionRelations.IsHostile(other, Faction.Deserters), other.ToString());
+			Assert.True(Factions.IsHostileByDefault(Faction.Deserters, other), other.ToString());
+			Assert.True(Factions.IsHostileByDefault(other, Faction.Deserters), other.ToString());
 		}
-		Assert.False(FactionRelations.IsHostile(Faction.Deserters, Faction.Deserters));
+		Assert.False(Factions.IsHostileByDefault(Faction.Deserters, Faction.Deserters));
 	}
 
 	[Fact]

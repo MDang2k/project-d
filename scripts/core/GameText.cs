@@ -178,8 +178,6 @@ public static class GameText
 		["trader.nothing"] = "Nothing for you yet.",
 		["faction.looters"] = "Looters",
 		["faction.bandits"] = "Bandits",
-		["faction.alliedpmc"] = "Allied PMCs",
-		["faction.sovietpmc"] = "Soviet PMCs",
 		["faction.deserters"] = "Deserters",
 		["zone.tower_zone"] = "the guard tower in the north-west",
 		["zone.plaza_zone"] = "the central plaza",

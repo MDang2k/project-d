@@ -100,12 +100,12 @@ public partial class AiHuman
 		}
 	}
 
-	/// <summary>Low-tier bots (looters, bandits, tier 1) may drop everything and run when the squad breaks.</summary>
-	private bool LowTier => Faction is Faction.Looters or Faction.Bandits || (Actor?.Tier ?? 9) <= 1;
+	/// <summary>Actors that flee on a break (actor data: looters, bandits, the tier 1 set) may drop everything and run.</summary>
+	private bool FleesOnBreak => S(Stats.Squad.FleesOnBreak) >= 0.5f;
 
 	private void OnMoraleBroken()
 	{
-		if (!IsAlive || _fleeing || !LowTier || !SquadCoordinator.Flees(S(Stats.Temper.Panic), _rng))
+		if (!IsAlive || _fleeing || !FleesOnBreak || !SquadCoordinator.Flees(S(Stats.Temper.Panic), _rng))
 			return;
 		_fleeing = true;
 		if (Gear.InSlot(EquipSlot.Backpack) is { } pack && Gear.Remove(pack))

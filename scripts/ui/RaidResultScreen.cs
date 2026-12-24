@@ -29,7 +29,7 @@ public partial class RaidResultScreen : CanvasLayer
 
 	/// <summary>Display name of a reputation target: a faction or a trader.</summary>
 	public static string RepName(string target)
-		=> ReputationSummary.Factions.Contains(target) ? GameText.Get("faction." + target) : GameText.Get("trader." + target);
+		=> Factions.WithReputation.FirstOrDefault(f => f.ReputationId == target) is { } f ? GameText.Get(f.TextKey) : GameText.Get("trader." + target);
 
 	private static string Names(IEnumerable<ItemInstance> items, int max)
 	{

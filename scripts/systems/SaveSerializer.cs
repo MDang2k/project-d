@@ -17,7 +17,7 @@ public sealed record LoadedSave(SaveHeader Header, RunProgress Run, GameProfile 
 public static class SaveSerializer
 {
 	/// <summary>Bump with a <see cref="SaveMigrator"/> step when the shape changes.</summary>
-	public const int CurrentVersion = 11;
+	public const int CurrentVersion = 12;
 
 	public static string ToJson(RunProgress run, GameProfile profile, CharacterInventory? character, bool raidInProgress)
 	{

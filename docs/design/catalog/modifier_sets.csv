@@ -20,3 +20,4 @@ archetype_conscript,tactics.aggression,Set,0.4,"Temperament, tune: panics, errat
 archetype_conscript,tactics.courage,Set,0.5,
 archetype_conscript,temper.panic,Set,0.8,
 archetype_conscript,aim.consistency,Set,0.4,
+tier_1,squad.flees_on_break,Set,1,Tier 1 spawns break and flee like looters (was the AiHuman tier rule).

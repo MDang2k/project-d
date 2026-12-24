@@ -97,7 +97,7 @@ public partial class NemesisScreen : Control
 		{
 			var box = new VBoxContainer();
 			box.AddThemeConstantOverride("separation", 2);
-			var name = new Label { Text = $"{n.DisplayName}  -  {GameText.Get("faction." + n.Faction.ToString().ToLowerInvariant())}  -  {GameText.Get("nemesis.rank", n.Rank)}" };
+			var name = new Label { Text = $"{n.DisplayName}  -  {GameText.Get(Factions.Of(n.Faction).TextKey)}  -  {GameText.Get("nemesis.rank", n.Rank)}" };
 			name.AddThemeFontSizeOverride("font_size", 20);
 			name.Modulate = new Color(1f, 0.85f, 0.4f);
 			box.AddChild(name);

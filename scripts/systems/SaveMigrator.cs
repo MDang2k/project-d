@@ -28,6 +28,16 @@ public sealed class SaveMigrator
 	// Each entry N upgrades a version-N object in place to the shape of N+1; the migrator stamps the version.
 	public static SaveMigrator Default { get; } = new(SaveSerializer.CurrentVersion, new Dictionary<int, Action<JsonObject>>
 	{
+		// 11 -> 12: nemesis factions are faction ids ("Bandits" -> "bandits"); a name no faction has is left for the
+		// nemeses part to warn about.
+		[11] = root =>
+		{
+			foreach (var n in (root["nemeses"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+			{
+				if (n["faction"] is JsonValue v && v.TryGetValue<string>(out var name) && Enum.TryParse<Faction>(name, out var f))
+					n["faction"] = Factions.Of(f).Id;
+			}
+		},
 		// 10 -> 11: brought-in marks. A save written mid-raid marks everything carried, so a crash recovery cannot flag
 		// the player's own secure container contents as found.
 		[10] = root =>

@@ -33,13 +33,7 @@ public sealed class ReputationBook
 	public ReputationTuning Tuning { get; }
 
 	/// <summary>Faction id used as a reputation target, or null for a faction that is not tracked.</summary>
-	public static string? FactionId(Faction faction) => faction switch
-	{
-		Faction.AlliedPmc => "allied_pmc",
-		Faction.SovietPmc => "soviet_pmc",
-		Faction.Bandits => "bandits",
-		_ => null,
-	};
+	public static string? FactionId(Faction faction) => Factions.Of(faction).ReputationId;
 
 	public static string QuartermasterOf(PlayerSide side) => side == PlayerSide.Allied ? "allied_qm" : "soviet_qm";
 

@@ -70,6 +70,8 @@
     "squad.callout_every_s": 6.0,
     "squad.disciplined": 0.0,
     "squad.despawn_m": 60.0,
+    "squad.flees_on_break": 0.0,
+    "throw.shouts": 0.0,
     "temper.panic": 0.3,
     "tactics.courage": 0.5,
     "tactics.aggression": 0.5,
@@ -116,7 +118,8 @@
     "archetypes": [
      "conscript:70",
      "rat:30"
-    ]
+    ],
+    "grenade_table": "stick_grenade:0.1"
    },
    "stats": {
     "perception.view_distance": 60.0,
@@ -125,6 +128,8 @@
     "awareness.notice_s": 1.6,
     "aim.accuracy": 0.25,
     "aim.recoil_control": 0.3,
+    "squad.flees_on_break": 1.0,
+    "throw.shouts": 1.0,
     "tactics.courage": 0.2,
     "tactics.aggression": 0.3,
     "carry.backpack_chance": 0.3,
@@ -167,10 +172,13 @@
     "archetypes": [
      "infiltrator:50",
      "conscript:50"
-    ]
+    ],
+    "grenade_table": "stick_grenade|egg_grenade:0.25"
    },
    "stats": {
     "aim.accuracy": 0.45,
+    "squad.flees_on_break": 1.0,
+    "throw.shouts": 1.0,
     "tactics.aggression": 0.6,
     "carry.backpack_chance": 0.4,
     "loadout.armor_chance": 0.8
@@ -208,7 +216,8 @@
      "operator:55",
      "infiltrator:25",
      "rat:20"
-    ]
+    ],
+    "grenade_table": "frag_grenade:0.6; frag_grenade:0.15; smoke_grenade_west:0.2"
    },
    "stats": {
     "perception.view_distance": 110.0,
@@ -256,7 +265,8 @@
      "operator:55",
      "infiltrator:25",
      "rat:20"
-    ]
+    ],
+    "grenade_table": "offensive_frag_grenade*7|defensive_frag_grenade*3:0.6; offensive_frag_grenade:0.15; smoke_grenade_east:0.2"
    },
    "stats": {
     "perception.view_distance": 100.0,
@@ -304,7 +314,8 @@
     ],
     "archetypes": [
      "infiltrator:100"
-    ]
+    ],
+    "grenade_table": "frag_grenade|offensive_frag_grenade|egg_grenade:1.0; frag_grenade|offensive_frag_grenade|egg_grenade:0.5"
    },
    "stats": {
     "perception.view_distance": 130.0,
@@ -354,7 +365,8 @@
     "archetypes": [
      "infiltrator:50",
      "operator:50"
-    ]
+    ],
+    "grenade_table": "frag_grenade|offensive_frag_grenade|egg_grenade:1.0; frag_grenade|offensive_frag_grenade|egg_grenade:0.5"
    },
    "stats": {
     "perception.view_distance": 110.0,
@@ -485,6 +497,13 @@
     "stat": "aim.consistency",
     "op": "Set",
     "value": 0.4
+   }
+  ],
+  "tier_1": [
+   {
+    "stat": "squad.flees_on_break",
+    "op": "Set",
+    "value": 1.0
    }
   ],
   "boss_hp_vogt": [

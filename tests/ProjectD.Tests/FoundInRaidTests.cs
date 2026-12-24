@@ -197,7 +197,7 @@ public class FoundInRaidTests
 		Assert.True(items > 1);
 		Assert.Equal(items, CountItems(migrated["character"], marked: true));
 		Assert.DoesNotContain("broughtIn", migrated["stash"]!.ToJsonString());
-		Assert.Equal(11, (int)migrated["version"]!);
+		Assert.Equal(SaveSerializer.CurrentVersion, (int)migrated["version"]!);
 	}
 
 	[Fact]

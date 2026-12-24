@@ -611,7 +611,7 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 
 	/// <summary>The normal faction relations, plus a faction the player has made hostile for this raid (friendly fire, bad standing).</summary>
 	private bool HostileTo(IPerceivable other)
-		=> FactionRelations.IsHostile(Faction, other.Faction) || (other is Player && (HostileToPlayer || RaidStanding.IsHostileToPlayer(Faction)));
+		=> Factions.IsHostileByDefault(Faction, other.Faction) || (other is Player && (HostileToPlayer || RaidStanding.IsHostileToPlayer(Faction)));
 
 	private void PerceiveTick(float dt)
 	{

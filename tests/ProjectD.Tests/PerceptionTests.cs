@@ -181,7 +181,7 @@ public class FactionRelationsTests
 	[InlineData(Faction.SovietPmc, Faction.SovietPmc, false)]
 	public void MatchesGddMatrix(Faction a, Faction b, bool hostile)
 	{
-		Assert.Equal(hostile, FactionRelations.IsHostile(a, b));
-		Assert.Equal(hostile, FactionRelations.IsHostile(b, a));
+		Assert.Equal(hostile, Factions.IsHostileByDefault(a, b));
+		Assert.Equal(hostile, Factions.IsHostileByDefault(b, a));
 	}
 }

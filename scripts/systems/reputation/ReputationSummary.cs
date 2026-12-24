@@ -15,7 +15,7 @@ public static class ReputationSummary
 	/// <summary>Targets of the Character tab, in order: the six traders, then the three factions.</summary>
 	public static readonly IReadOnlyList<string> Traders = new[] { "allied_qm", "soviet_qm", "smuggler", "medic", "engineer", "scientist" };
 
-	public static readonly IReadOnlyList<string> Factions = new[] { "allied_pmc", "soviet_pmc", "bandits" };
+	public static readonly IReadOnlyList<string> Factions = ProjectD.Factions.WithReputation.Select(f => f.ReputationId!).ToList();
 
 	/// <summary>Hundredths as the player sees them: "+0.08", "-0.17", "0.00".</summary>
 	public static string Format(int hundredths)

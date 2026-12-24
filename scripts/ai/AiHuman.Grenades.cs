@@ -45,10 +45,10 @@ public partial class AiHuman
 	/// <summary>The AI is mid-throw: it stands still and does not shoot.</summary>
 	public bool IsThrowing => _throwLeftS > 0f;
 
-	/// <summary>Rolls the faction's grenades into the gear (they are lost to the AI when thrown and dropped as loot when it dies).</summary>
+	/// <summary>Rolls the actor's grenade table into the gear (they are lost to the AI when thrown and dropped as loot when it dies).</summary>
 	private void GiveGrenades()
 	{
-		foreach (var id in AiGrenadeLoadout.Roll(Faction, _rng))
+		foreach (var id in GrenadeTable.Parse(Def.Text("grenade_table")).RollItems(_rng))
 		{
 			if (ItemDb.Create(id) is { } grenade)
 				Gear.TryAutoStore(grenade);
@@ -120,7 +120,7 @@ public partial class AiHuman
 		_throwLeftS = ThrowWindUpS + _throwCookS;
 		NoiseBus.Emit(GlobalPosition, 10f, "grenade_pin", this);
 		Sfx.Play3D(this, "grenade_pin", GlobalPosition);
-		if (AiGrenadeLoadout.Shouts(Faction))
+		if (S(Stats.Throw.Shouts) >= 0.5f)
 			NoiseBus.Emit(GlobalPosition, 30f, "callout", this); // "grenade!"
 		GD.Print($"AI {Name} ({Archetype}) pulls the pin: {_throwSpec.Id}, cook {_throwCookS:0.0} s, target {landing.X:0},{landing.Z:0}");
 	}

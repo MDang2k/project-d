@@ -87,7 +87,7 @@ public partial class HudCanvas : Control
 
 	private void OnFactionHostile(Faction faction)
 	{
-		_hostileText = GameText.Get("rep.hostile", GameText.Get("faction." + faction.ToString().ToLowerInvariant()));
+		_hostileText = GameText.Get("rep.hostile", GameText.Get(Factions.Of(faction).TextKey));
 		_hostile.Pulse();
 	}
 

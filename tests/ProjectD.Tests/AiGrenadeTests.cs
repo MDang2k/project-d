@@ -89,20 +89,4 @@ public class AiGrenadeTests
 		Assert.Equal(to.Y, at.Y, 0);
 		Assert.Null(ThrowSolver.Velocity(from, new Vector3(0f, 0f, -60f), 18f)); // too far for 18 m/s
 	}
-
-	[Fact]
-	public void LoadoutsFollowTheFactionTable()
-	{
-		var rng = new Random(9);
-		var allied = Enumerable.Range(0, 500).SelectMany(_ => AiGrenadeLoadout.Roll(Faction.AlliedPmc, rng)).ToList();
-		Assert.Contains("frag_grenade", allied);
-		Assert.DoesNotContain("offensive_frag_grenade", allied);
-		var soviet = Enumerable.Range(0, 500).SelectMany(_ => AiGrenadeLoadout.Roll(Faction.SovietPmc, rng)).ToList();
-		Assert.Contains("offensive_frag_grenade", soviet);
-		Assert.DoesNotContain("frag_grenade", soviet);
-		Assert.All(Enumerable.Range(0, 100), _ => Assert.NotEmpty(AiGrenadeLoadout.Roll(Faction.Deserters, rng))); // deserters always carry
-		Assert.True(Enumerable.Range(0, 1000).Count(_ => AiGrenadeLoadout.Roll(Faction.Looters, rng).Count > 0) < 250);
-		Assert.True(AiGrenadeLoadout.Shouts(Faction.Bandits));
-		Assert.False(AiGrenadeLoadout.Shouts(Faction.SovietPmc));
-	}
 }

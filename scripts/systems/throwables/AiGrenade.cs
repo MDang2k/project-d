@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace ProjectD;
@@ -121,49 +122,66 @@ public static class ThrowSolver
 	}
 }
 
-/// <summary>Which grenades an AI carries (throwables spec s6). Placeholder table until the Faction Loadouts sheet gets a Grenade slot.</summary>
-public static class AiGrenadeLoadout
+/// <summary>
+/// Which grenades an AI carries (throwables spec s6), from its actor's <c>grenade_table</c> cell (faction rules spec s3).
+/// A cell is independent rolls separated by <c>;</c>. Each roll is <c>items:chance</c>; items are one id, or several
+/// joined by <c>|</c> of which one is picked when the roll succeeds; <c>id*7</c> gives that id a weight of 7 in the
+/// pick. Pure logic.
+/// </summary>
+public sealed class GrenadeTable
 {
-	public static List<string> Roll(Faction faction, Random rng)
+	public sealed record Roll(IReadOnlyList<(string Item, int Weight)> Items, double Chance);
+
+	public static readonly GrenadeTable Empty = new(Array.Empty<Roll>());
+
+	private GrenadeTable(IReadOnlyList<Roll> rolls) => Rolls = rolls;
+
+	public IReadOnlyList<Roll> Rolls { get; }
+
+	/// <summary>Parses a cell; a blank cell carries nothing. Throws <see cref="FormatException"/> on a malformed roll.</summary>
+	public static GrenadeTable Parse(string? cell)
+	{
+		var rolls = new List<Roll>();
+		foreach (var part in (cell ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+		{
+			var colon = part.LastIndexOf(':');
+			if (colon <= 0 || !double.TryParse(part[(colon + 1)..], System.Globalization.NumberStyles.Float,
+				System.Globalization.CultureInfo.InvariantCulture, out var chance) || chance < 0 || chance > 1)
+				throw new FormatException($"grenade roll '{part}' is not items:chance");
+			var items = new List<(string, int)>();
+			foreach (var option in part[..colon].Split('|', StringSplitOptions.TrimEntries))
+			{
+				var star = option.IndexOf('*');
+				var id = star < 0 ? option : option[..star];
+				var weight = star < 0 ? 1 : int.TryParse(option[(star + 1)..], out var w) && w > 0 ? w
+					: throw new FormatException($"grenade weight in '{option}' is not a whole number above 0");
+				if (id.Length == 0)
+					throw new FormatException($"grenade roll '{part}' has an empty item");
+				items.Add((id, weight));
+			}
+			rolls.Add(new Roll(items, chance));
+		}
+		return new GrenadeTable(rolls);
+	}
+
+	/// <summary>The grenades one AI starts with: each roll independently, one weighted pick per roll that succeeds.</summary>
+	public List<string> RollItems(Random rng)
 	{
 		var items = new List<string>();
-		bool Chance(double p) => rng.NextDouble() < p;
-		string Pick(params string[] ids) => ids[rng.Next(ids.Length)];
-		switch (faction)
+		foreach (var roll in Rolls)
 		{
-			case Faction.AlliedPmc:
-				if (Chance(0.6))
-					items.Add("frag_grenade");
-				if (items.Count > 0 && Chance(0.25))
-					items.Add("frag_grenade");
-				if (Chance(0.2))
-					items.Add("smoke_grenade_west");
-				break;
-			case Faction.SovietPmc:
-				if (Chance(0.6))
-					items.Add(Chance(0.7) ? "offensive_frag_grenade" : "defensive_frag_grenade");
-				if (items.Count > 0 && Chance(0.25))
-					items.Add("offensive_frag_grenade");
-				if (Chance(0.2))
-					items.Add("smoke_grenade_east");
-				break;
-			case Faction.Deserters:
-				items.Add(Pick("frag_grenade", "offensive_frag_grenade", "egg_grenade"));
-				if (Chance(0.5))
-					items.Add(Pick("frag_grenade", "offensive_frag_grenade", "egg_grenade"));
-				break;
-			case Faction.Bandits:
-				if (Chance(0.25))
-					items.Add(Pick("stick_grenade", "egg_grenade"));
-				break;
-			case Faction.Looters:
-				if (Chance(0.1))
-					items.Add("stick_grenade");
-				break;
+			if (rng.NextDouble() >= roll.Chance)
+				continue;
+			var pick = rng.Next(roll.Items.Sum(i => i.Weight));
+			foreach (var (item, weight) in roll.Items)
+			{
+				if ((pick -= weight) < 0)
+				{
+					items.Add(item);
+					break;
+				}
+			}
 		}
 		return items;
 	}
-
-	/// <summary>Disciplined factions throw without a shout; looters and bandits warn their friends.</summary>
-	public static bool Shouts(Faction faction) => faction is Faction.Looters or Faction.Bandits;
 }

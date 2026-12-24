@@ -107,15 +107,6 @@ public partial class RaidNemesis : Node
 
 	private bool _handled;
 
-	private static string ActorFor(Faction faction) => faction switch
-	{
-		Faction.AlliedPmc => "allied_pmc",
-		Faction.SovietPmc => "soviet_pmc",
-		Faction.Bandits => "bandit",
-		Faction.Deserters => "harker_squad",
-		_ => "looter",
-	};
-
 	/// <summary>
 	/// At raid start each nemesis of this map rolls its spawn chance and at most one comes (M8c spec s3): at the navmesh
 	/// point nearest where it killed you, patrolling a small area, in your gear and a little tougher per rank. Too close
@@ -140,7 +131,7 @@ public partial class RaidNemesis : Node
 		}
 		var tuning = Profile.Nemeses.Tuning;
 		var patrol = WavePlanner.Loop(centre, tuning.PatrolRadiusM).Select(p => AiSpawner.Snap(map, p)).ToArray();
-		_live = AiSpawner.Spawn(GetParent(), ActorFor(nemesis.Faction), $"nemesis_{nemesis.Id}", centre, patrol, false, ai =>
+		_live = AiSpawner.Spawn(GetParent(), Factions.Of(nemesis.Faction).DefaultActor, $"nemesis_{nemesis.Id}", centre, patrol, false, ai =>
 		{
 			ai.Nemesis = nemesis;
 			ai.NemesisId = nemesis.Id;
@@ -188,7 +179,7 @@ public partial class RaidNemesis : Node
 	private void OnKilled(HealthComponent victim, Rid shooter)
 	{
 		var by = shooter == _player.GetRid() ? "the player"
-			: FindAi(shooter) is { } ai ? GameText.Get("faction." + ai.Faction.ToString().ToLowerInvariant())
+			: FindAi(shooter) is { } ai ? GameText.Get(Factions.Of(ai.Faction).TextKey)
 			: "the zone";
 		OnNemesisDied(victim, by);
 	}

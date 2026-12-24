@@ -32,7 +32,9 @@ public class SavePartsTests
 		var loaded = Load(Fixture);
 		Assert.Empty(loaded.Warnings);
 		var expected = JsonNode.Parse(Fixture)!;
-		expected["version"] = SaveSerializer.CurrentVersion; // v10 -> 11 adds only brought-in marks, and only mid-raid
+		expected["version"] = SaveSerializer.CurrentVersion; // v11 adds brought-in marks (mid-raid only); v12 faction ids
+		foreach (var n in expected["nemeses"]!.AsArray())
+			n!["faction"] = Factions.Of(System.Enum.Parse<Faction>(n["faction"]!.GetValue<string>())).Id;
 		Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(Write(loaded))));
 	}
 

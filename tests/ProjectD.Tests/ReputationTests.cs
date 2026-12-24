@@ -196,8 +196,8 @@ public class ReputationTests
 	[Fact]
 	public void FactionRelationsBetweenAiAreUnchangedByThePlayersStanding()
 	{
-		Assert.False(FactionRelations.IsHostile(Faction.AlliedPmc, Faction.AlliedPmc));
-		Assert.True(FactionRelations.IsHostile(Faction.AlliedPmc, Faction.SovietPmc));
+		Assert.False(Factions.IsHostileByDefault(Faction.AlliedPmc, Faction.AlliedPmc));
+		Assert.True(Factions.IsHostileByDefault(Faction.AlliedPmc, Faction.SovietPmc));
 	}
 
 	// ---- trade, insurance, quests

@@ -122,6 +122,15 @@ public static class Stats
 		public const string CalloutEveryS = "squad.callout_every_s";
 		public const string Disciplined = "squad.disciplined";
 		public const string DespawnM = "squad.despawn_m";
+		/// <summary>1: breaks and flees when the squad breaks (looters, bandits, tier 1 spawns); 0: holds (faction rules spec s2).</summary>
+		public const string FleesOnBreak = "squad.flees_on_break";
+	}
+
+	/// <summary>Grenade habits beside the table (the actor's grenade_table prop).</summary>
+	public static class Throw
+	{
+		/// <summary>1: shouts "grenade!" when pulling the pin, warning everyone near.</summary>
+		public const string Shouts = "throw.shouts";
 	}
 
 	/// <summary>Temperament beside aggression and courage (those are in Tactics): how easily the nerve breaks.</summary>
@@ -240,6 +249,8 @@ public static class Stats
 		F(Squad.CalloutEveryS, 6f, 1f, 60f, "s", false),
 		F(Squad.Disciplined, 0f, 0f, 1f),
 		F(Squad.DespawnM, 60f, 10f, 300f, "m"),
+		F(Squad.FleesOnBreak, 0f, 0f, 1f),
+		F(Throw.Shouts, 0f, 0f, 1f),
 
 		F(Tactics.Courage, 0.5f, 0f, 1f),
 		F(Tactics.Aggression, 0.5f, 0f, 1f),
