@@ -9,10 +9,11 @@ script = ExtResource("2")
 Kind = 2
 Count = 5
 ItemId = ""
-FactionName = "Bandits"
+FactionName = "Looters"
 MapId = ""
 WeaponClassName = ""
 ZoneId = ""
+ActorId = "bandenfuehrer"
 
 [sub_resource type="Resource" id="r0"]
 script = ExtResource("3")

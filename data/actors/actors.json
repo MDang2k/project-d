@@ -93,7 +93,7 @@
   {
    "id": "looter",
    "parent": "human_base",
-   "name": "Looter",
+   "name": "Pl\u00fcnderer",
    "kind": "actor",
    "faction": "Looters",
    "tags": [
@@ -140,13 +140,14 @@
    "notes": "Migrated from data/ai/looter.tres."
   },
   {
-   "id": "bandit",
+   "id": "bandenfuehrer",
    "parent": "human_base",
-   "name": "Bandit",
+   "name": "Bandenf\u00fchrer",
    "kind": "actor",
-   "faction": "Bandits",
+   "faction": "Looters",
    "tags": [
-    "faction.bandits"
+    "faction.looters",
+    "leader"
    ],
    "sets": [],
    "props": {
@@ -173,18 +174,22 @@
      "infiltrator:50",
      "conscript:50"
     ],
-    "grenade_table": "stick_grenade|egg_grenade:0.25"
+    "grenade_table": "stick_grenade|egg_grenade:0.25",
+    "gang": "looter:1-3"
    },
    "stats": {
     "aim.accuracy": 0.45,
-    "squad.flees_on_break": 1.0,
+    "squad.flees_on_break": 0.0,
     "throw.shouts": 1.0,
     "tactics.aggression": 0.6,
     "carry.backpack_chance": 0.4,
     "loadout.armor_chance": 0.8
    },
-   "links": {},
-   "notes": "Migrated from data/ai/bandit.tres."
+   "links": {
+    "loadout_faction": "Bandenf\u00fchrer",
+    "loadout_tier": "1"
+   },
+   "notes": "Migrated from data/ai/bandit.tres (was the bandit). Leads a Pl\u00fcnderer gang of 1 to 3 followers and never flees (faction looks spec s1)."
   },
   {
    "id": "allied_pmc",
@@ -805,7 +810,7 @@
   ]
  },
  "loadouts": {
-  "Bandits": {
+  "Bandenf\u00fchrer": {
    "1": {
     "Primary": [
      {

@@ -20,7 +20,7 @@ public class ActorTuningTests
 
 	[Theory]
 	[InlineData("looter")]
-	[InlineData("bandit")]
+	[InlineData("bandenfuehrer")]
 	[InlineData("allied_pmc")]
 	[InlineData("soviet_pmc")]
 	public void StatsReachTheTuningRecords(string id)

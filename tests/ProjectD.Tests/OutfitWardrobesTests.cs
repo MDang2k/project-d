@@ -81,7 +81,7 @@ public class OutfitWardrobesTests
 	public void UnknownActorHasNoWardrobeAndUnknownArchetypeDressesAsAnOperator()
 	{
 		var shipped = Shipped();
-		Assert.Null(shipped.Roll("looter", "conscript", new Random(1)));
+		Assert.Null(shipped.Roll("harker", "infiltrator", new Random(1)));
 		Assert.Equal(shipped.Options("allied_pmc", "operator"), shipped.Options("allied_pmc", ""));
 	}
 

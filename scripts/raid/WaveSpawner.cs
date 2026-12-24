@@ -87,12 +87,21 @@ public partial class WaveSpawner : Node
 		var map = _player.GetWorld3D().NavigationMap;
 		var route = RouteFor(entry, point, map);
 		var count = 0;
-		foreach (var offset in WavePlanner.Offsets(entry.Count))
+		if (ActorDb.Catalog.Has(entry.Preset) && GangSpec.Parse(ActorDb.Catalog.Get(entry.Preset).Text("gang")) is not null)
 		{
-			var at = AiSpawner.Snap(map, point.GlobalPosition + offset);
-			var ai = AiSpawner.Spawn(GetParent(), entry.Preset, $"{entry.Preset}_wave{_spawned + 1}_{++count}", at, route.ToArray(), ShowDebug);
-			if (ai is null)
-				break;
+			// a gang wave: one leader and followers up to the entry's count (faction looks spec s1)
+			var at = AiSpawner.Snap(map, point.GlobalPosition);
+			count = AiSpawner.SpawnGang(GetParent(), entry.Preset, $"{entry.Preset}_wave{_spawned + 1}", at, route.ToArray(), ShowDebug, entry.Count).Count;
+		}
+		else
+		{
+			foreach (var offset in WavePlanner.Offsets(entry.Count))
+			{
+				var at = AiSpawner.Snap(map, point.GlobalPosition + offset);
+				var ai = AiSpawner.Spawn(GetParent(), entry.Preset, $"{entry.Preset}_wave{_spawned + 1}_{++count}", at, route.ToArray(), ShowDebug);
+				if (ai is null)
+					break;
+			}
 		}
 		_spawned++;
 		GD.Print($"WAVE arrived {entry.Kind} {entry.PointId} x{count} at {entry.AtS / 60f:0.#} min, route points {route.Count}");

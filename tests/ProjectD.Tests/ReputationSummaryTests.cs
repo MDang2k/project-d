@@ -43,14 +43,14 @@ public class ReputationSummaryTests
 	{
 		var rows = ReputationSummary.Rows(Book(("medic", 60), ("allied_pmc", -40)), Name);
 		Assert.Equal(9, rows.Count);
-		Assert.Equal(new[] { "allied_qm", "soviet_qm", "smuggler", "medic", "engineer", "scientist", "allied_pmc", "soviet_pmc", "bandits" },
+		Assert.Equal(new[] { "allied_qm", "soviet_qm", "smuggler", "medic", "engineer", "scientist", "allied_pmc", "soviet_pmc", "looters" },
 			rows.Select(r => r.Target));
 		var medic = rows.Single(r => r.Target == "medic");
 		Assert.Equal("+0.60", medic.Text);
 		Assert.Equal(StandingTone.Friendly, medic.Tone);
 		Assert.Equal("MEDIC", medic.Name);
 		Assert.Equal(StandingTone.Hostile, rows.Single(r => r.Target == "allied_pmc").Tone);
-		Assert.Equal("0.00", rows.Single(r => r.Target == "bandits").Text);
+		Assert.Equal("0.00", rows.Single(r => r.Target == "looters").Text);
 	}
 
 	[Fact]
@@ -58,9 +58,9 @@ public class ReputationSummaryTests
 	{
 		var lines = ReputationSummary.RaidLines(new Dictionary<string, int>
 		{
-			["allied_qm"] = -17, ["allied_pmc"] = -17, ["medic"] = 0, ["bandits"] = 4,
+			["allied_qm"] = -17, ["allied_pmc"] = -17, ["medic"] = 0, ["looters"] = 4,
 		}, Name);
-		Assert.Equal(new[] { "ALLIED_PMC: -0.17", "BANDITS: +0.04", "ALLIED_QM: -0.17" }, lines);
+		Assert.Equal(new[] { "ALLIED_PMC: -0.17", "LOOTERS: +0.04", "ALLIED_QM: -0.17" }, lines);
 		Assert.Empty(ReputationSummary.RaidLines(new Dictionary<string, int>(), Name));
 	}
 

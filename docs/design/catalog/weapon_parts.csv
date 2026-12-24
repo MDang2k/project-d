@@ -44,7 +44,7 @@ suppressor_east,"Suppressor (East, threaded)",PBS-1,Functional,muzzle,thread.14x
 suppressor_west,"Suppressor (West, threaded)",Sionics/MAC-style,Functional,muzzle,thread.1/2-28 / thread.15x1,,"AR, HK",West,0,muzzle,8,3,2,0,-11,0.98,,Tooled,2x1,0.4,28000,Smuggler,Post-slice,Variant per thread
 qd_suppressor_east,QD suppressor (East),alt-history,Functional,muzzle,qd.east,,QD East host,East,0,muzzle,8,3,2,0,-12,0.98,,Tool-free,2x1,0.55,32000,Smuggler,Post-slice,Tool-free in raid
 qd_suppressor_west,QD suppressor (West),alt-history,Functional,muzzle,qd.west,,QD West host,West,0,muzzle,8,3,2,0,-11,0.98,,Tool-free,2x1,0.45,34000,Smuggler,Post-slice,Tool-free in raid
-improvised_suppressor,Improvised suppressor,oil-filter type,Functional,muzzle,thread.any (adapter),,most threaded rifles,Bandit,0,muzzle,4,1,0,0,-10,0.97,,Tooled,2x1,0.6,8000,Smuggler,Post-slice,Wears out
+improvised_suppressor,Improvised suppressor,oil-filter type,Functional,muzzle,thread.any (adapter),,most threaded rifles,Plünderer,0,muzzle,4,1,0,0,-10,0.97,,Tooled,2x1,0.6,8000,Smuggler,Post-slice,Wears out
 ak_mag_40,AK 40-round mag,RPK mag,Structural,mag,ak.mag.762x39,,"AK, TKB-408, TKB-022PM, Konstantinov",East,0,,0,0,1,0,-4,1,,Tool-free,1x2,0.4,4500,Soviet QM,Post-slice,
 ak_drum_75,AK 75-round drum,RPK drum,Structural,mag,ak.mag.762x39,,AK family,East,0,,0,0,2,-2,-14,1,,Tool-free,2x2,1.4,15000,Soviet QM,Post-slice,
 fal_mag_30,FAL 30-round mag,,Structural,mag,fal.mag,,FAL,West,0,,0,0,1,0,-4,1,,Tool-free,1x2,0.4,4500,Allied QM,Post-slice,

@@ -18,7 +18,9 @@ public sealed record ObjectiveSpec(
 	/// <summary>Eliminate: only kills made with this weapon class (primary, pistol, melee).</summary>
 	WeaponClass? WeaponClass = null,
 	/// <summary>Locate: the quest zone to reach; Extract: the extraction zone to use.</summary>
-	string? ZoneId = null);
+	string? ZoneId = null,
+	/// <summary>Eliminate: only kills of this actor count (a rank inside a faction: bandenfuehrer).</summary>
+	string? ActorId = null);
 
 /// <summary>Knowledge unlocks the journal entry named by ItemId (M8e delivery quest).</summary>
 public enum RewardKind { Money, Item, TraderLevel, UnlockTrader, Reputation, Knowledge }
@@ -116,7 +118,7 @@ public sealed class QuestLog
 /// <summary>Raid events the quest engine reacts to; thin nodes raise them.</summary>
 public abstract record QuestEvent;
 
-public sealed record KilledEvent(Faction Faction, WeaponClass WeaponClass, string MapId) : QuestEvent;
+public sealed record KilledEvent(Faction Faction, WeaponClass WeaponClass, string MapId, string ActorId = "") : QuestEvent;
 
 public sealed record ZoneReachedEvent(string ZoneId, string MapId) : QuestEvent;
 

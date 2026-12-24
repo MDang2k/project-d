@@ -38,8 +38,14 @@ public sealed class ActorCatalog
 	public IEnumerable<ActorDef> Actors => _actors.Values;
 	public IReadOnlyCollection<string> SetNames => _sets.Keys;
 
-	public ActorDef Get(string id) => _actors.TryGetValue(id, out var d) ? d : throw new ArgumentException($"unknown actor '{id}'");
-	public bool Has(string id) => _actors.ContainsKey(id);
+	// ponytail: old ids still written in map layouts and generated scenes; drop once those are regenerated.
+	private static readonly Dictionary<string, string> Renamed = new() { ["bandit"] = "bandenfuehrer" };
+
+	/// <summary>The current id for an id that was renamed (the Plünderer merge turned <c>bandit</c> into <c>bandenfuehrer</c>).</summary>
+	public static string Current(string id) => Renamed.GetValueOrDefault(id, id);
+
+	public ActorDef Get(string id) => _actors.TryGetValue(Current(id), out var d) ? d : throw new ArgumentException($"unknown actor '{id}'");
+	public bool Has(string id) => _actors.ContainsKey(Current(id));
 
 	/// <summary>The modifiers of a set, tagged with the set name as their source.</summary>
 	public IReadOnlyList<StatModifier> Set(string name)

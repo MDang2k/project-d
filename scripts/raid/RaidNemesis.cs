@@ -13,7 +13,7 @@ public partial class RaidNemesis : Node
 {
 	private const string NamesPath = "res://data/ai/nemesis_names.json";
 
-	private sealed record Attacker(Faction Faction, string? NemesisId, AiHuman Ai);
+	private sealed record Attacker(Faction Faction, string? NemesisId, string ActorId, AiHuman Ai);
 
 	private static NemesisNames? _names;
 
@@ -56,7 +56,7 @@ public partial class RaidNemesis : Node
 		if (!ReferenceEquals(victim, _player.Health) || FindAi(shooter) is not { } ai)
 			return;
 		var id = (long)ai.GetInstanceId();
-		_attackers[id] = new Attacker(ai.Faction, ai.NemesisId, ai);
+		_attackers[id] = new Attacker(ai.Faction, ai.NemesisId, ai.ActorId, ai);
 		_attribution.RecordHit(id, Now);
 		if (killed)
 			_killingBlow = id;
@@ -78,7 +78,7 @@ public partial class RaidNemesis : Node
 		var place = NemesisSummary.NearestLandmark(_deathPosition.X, _deathPosition.Z,
 			GetTree().GetNodesInGroup("map_landmarks").OfType<MapLandmark>().Select(l => l.ToLandmark())) ?? "";
 		float? distance = IsInstanceValid(killer.Ai) ? killer.Ai.GlobalPosition.DistanceTo(_deathPosition) : null;
-		return new KillerInfo(killer.Faction, killer.NemesisId, place, _deathPosition.X, _deathPosition.Z, _deathPart, distance);
+		return new KillerInfo(killer.Faction, killer.NemesisId, place, _deathPosition.X, _deathPosition.Z, _deathPart, distance, killer.ActorId);
 	}
 
 	/// <summary>The nemesis made or grown by a death, for the log.</summary>
@@ -131,7 +131,7 @@ public partial class RaidNemesis : Node
 		}
 		var tuning = Profile.Nemeses.Tuning;
 		var patrol = WavePlanner.Loop(centre, tuning.PatrolRadiusM).Select(p => AiSpawner.Snap(map, p)).ToArray();
-		_live = AiSpawner.Spawn(GetParent(), Factions.Of(nemesis.Faction).DefaultActor, $"nemesis_{nemesis.Id}", centre, patrol, false, ai =>
+		_live = AiSpawner.Spawn(GetParent(), nemesis.ActorId, $"nemesis_{nemesis.Id}", centre, patrol, false, ai =>
 		{
 			ai.Nemesis = nemesis;
 			ai.NemesisId = nemesis.Id;
@@ -165,7 +165,7 @@ public partial class RaidNemesis : Node
 	private void DevSeed(string factionName)
 	{
 		if (!System.Enum.TryParse<Faction>(factionName, true, out var faction))
-			faction = Faction.Bandits;
+			faction = Faction.Looters;
 		var gear = new CharacterInventory();
 		gear.TryEquip(ItemDb.Create("fal_type")!, EquipSlot.Primary);
 		gear.TryEquip(ItemDb.Create("prototype_vest_t4")!, EquipSlot.Vest);
@@ -173,7 +173,8 @@ public partial class RaidNemesis : Node
 		gear.TryEquip(ItemDb.Create("field_pack")!, EquipSlot.Backpack);
 		gear.TryAutoStore(ItemDb.Create("bandage", 3)!);
 		Profile.Nemeses.RegisterKill(null, faction, false, new NemesisKill(1, _mapId, -30f, 30f),
-			gear.EquippedItems.Select(kv => new LostItem(kv.Value, kv.Key)), Names(), ArmorTier, new System.Random(3));
+			gear.EquippedItems.Select(kv => new LostItem(kv.Value, kv.Key)), Names(), ArmorTier, new System.Random(3),
+			faction == Faction.Looters ? "bandenfuehrer" : null);
 	}
 
 	private void OnKilled(HealthComponent victim, Rid shooter)

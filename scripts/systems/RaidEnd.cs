@@ -15,7 +15,7 @@ namespace ProjectD;
 /// <param name="BodyPart">The body part whose loss killed the player.</param>
 /// <param name="DistanceM">From the killer to the player at the death.</param>
 public sealed record KillerInfo(Faction Faction, string? NemesisId, string Place, float X, float Z, BodyPart? BodyPart = null,
-	float? DistanceM = null);
+	float? DistanceM = null, string? ActorId = null);
 
 /// <summary>The facts a raid node gathers for <see cref="RaidEnd.Settle"/>; the rules need nothing else.</summary>
 /// <param name="Carried">The character's gear at the end; it is changed in place and becomes the run's inventory.</param>
@@ -101,7 +101,7 @@ public static class RaidEnd
 			var friendly = killer.Faction == profile.Side?.ToFaction(); // it was on the player's side: hostile to the player only
 			var kill = new NemesisKill(run.Raids, input.MapId, killer.X, killer.Z, killer.Place);
 			nemesis = profile.Nemeses.RegisterKill(killer.NemesisId, killer.Faction, friendly, kill, gear,
-				input.NemesisNames ?? NemesisNames.Parse("{}"), input.ArmorTier, new Random((int)(input.Random() * int.MaxValue)));
+				input.NemesisNames ?? NemesisNames.Parse("{}"), input.ArmorTier, new Random((int)(input.Random() * int.MaxValue)), killer.ActorId);
 		}
 
 		// 9. an extraction unlocks the documents it carried out; a translation counts down on every outcome

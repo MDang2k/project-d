@@ -8,7 +8,7 @@ public partial class AiRange
 {
 	private static readonly (string Id, string Title)[] SpawnChoices =
 	{
-		("looter", "Looter"), ("bandit", "Bandit"), ("allied_pmc", "Allied PMC"), ("soviet_pmc", "Soviet PMC"),
+		("looter", "Plünderer"), ("bandenfuehrer", "Bandenführer gang"), ("allied_pmc", "Allied PMC"), ("soviet_pmc", "Soviet PMC"),
 	};
 
 	private PanelContainer _menu = null!;

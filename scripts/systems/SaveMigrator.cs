@@ -28,6 +28,25 @@ public sealed class SaveMigrator
 	// Each entry N upgrades a version-N object in place to the shape of N+1; the migrator stamps the version.
 	public static SaveMigrator Default { get; } = new(SaveSerializer.CurrentVersion, new Dictionary<int, Action<JsonObject>>
 	{
+		// 12 -> 13: the Plünderer merge (faction looks spec s1). The bandits standing becomes the looters standing, and a
+		// bandit nemesis ("bandits" from step 11, or "Bandits" that step 11 could no longer parse) becomes a looter that
+		// comes back as a Bandenführer.
+		[12] = root =>
+		{
+			if (root["reputation"] is JsonObject rep && rep["bandits"] is { } standing)
+			{
+				rep.Remove("bandits");
+				rep["looters"] = standing.DeepClone();
+			}
+			foreach (var n in (root["nemeses"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+			{
+				if (n["faction"] is JsonValue v && v.TryGetValue<string>(out var name) && name is "bandits" or "Bandits")
+				{
+					n["faction"] = "looters";
+					n["actor"] = "bandenfuehrer";
+				}
+			}
+		},
 		// 11 -> 12: nemesis factions are faction ids ("Bandits" -> "bandits"); a name no faction has is left for the
 		// nemeses part to warn about.
 		[11] = root =>

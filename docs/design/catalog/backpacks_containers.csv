@@ -8,7 +8,7 @@ us_field_pack,US field pack,M1956/M1967 style,Backpack,4x5,Anything,West,4x4,1.4
 british_bergen,British bergen,,Backpack,5x6,Anything,West,5x5,2.2,22000,Allied QM,Post-slice,
 mountain_rucksack,Mountain rucksack,Alpine,Backpack,5x6,Anything,Any,5x5,2.5,20000,Smuggler,Post-slice,Frame
 radio_frame_pack,Radio frame pack,Field radio carrier,Backpack,4x6,Anything,Any,4x5,3.5,15000,Engineer,Post-slice,Heavy
-bandit_duffel_bag,Bandit duffel bag,,Backpack,6x6,Anything,Bandit,5x5,1.8,12000,Smuggler,Post-slice,Slows you
+bandit_duffel_bag,Bandit duffel bag,,Backpack,6x6,Anything,Plünderer,5x5,1.8,12000,Smuggler,Post-slice,Slows you
 medic_bag,Medic bag,,Backpack,4x3,Medical only,Any,3x3,0.8,9000,Medic,Post-slice,Compact
 secure_pouch_2x2,Secure pouch 2x2,,Secure container,2x2,Anything except Ewigstein and canisters,Any,2x2,0.3,0,,Slice,Exists; secure slot
 secure_case_3x3,Secure case 3x3,,Secure container,3x3,Anything except Ewigstein and canisters,Any,3x3,0.8,0,,Slice,8e delivery reward

@@ -81,9 +81,8 @@ public class ReputationTests
 	[Fact]
 	public void UntrackedFactionsHaveNoReputationTarget()
 	{
-		Assert.Null(ReputationBook.FactionId(Faction.Looters));
 		Assert.Null(ReputationBook.FactionId(Faction.Deserters));
-		Assert.Equal("bandits", ReputationBook.FactionId(Faction.Bandits));
+		Assert.Equal("looters", ReputationBook.FactionId(Faction.Looters)); // the Plünderer kept the old bandit standing
 		Assert.Equal("allied_qm", ReputationBook.QuartermasterOf(PlayerSide.Allied));
 		Assert.Null(ReputationBook.QuartermasterSide("medic"));
 	}
@@ -109,7 +108,7 @@ public class ReputationTests
 	{
 		var t = Tracker();
 		Assert.Empty(t.RegisterHit(Faction.SovietPmc, false).Changes);
-		Assert.Empty(t.RegisterHit(Faction.Bandits, true).Changes);
+		Assert.Empty(t.RegisterHit(Faction.Deserters, true).Changes);
 		Assert.Equal(0, t.Hits);
 		Assert.Empty(t.Hostile);
 	}

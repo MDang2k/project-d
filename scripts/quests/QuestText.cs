@@ -19,7 +19,8 @@ public static class QuestText
 		switch (o.Kind)
 		{
 			case ObjectiveKind.Eliminate:
-				var target = o.Faction is { } f ? FactionName(f) : GameText.Get("quest.anyone");
+				var target = o.ActorId is { } a ? GameText.Get("actor." + a)
+					: o.Faction is { } f ? FactionName(f) : GameText.Get("quest.anyone");
 				var how = o.WeaponClass is { } w ? " " + GameText.Get("quest.with." + w.ToString().ToLowerInvariant()) : "";
 				return GameText.Get("quest.obj.eliminate", target, progress, o.Count) + how;
 			case ObjectiveKind.Locate:

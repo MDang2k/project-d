@@ -3,9 +3,30 @@
     "allied_detail": "outfit_allied_detail.png",
     "soviet_detail": "outfit_soviet_detail.png",
     "allied_pmc_detail": "outfit_allied_pmc.png",
-    "soviet_pmc_detail": "outfit_soviet_pmc.png"
+    "soviet_pmc_detail": "outfit_soviet_pmc.png",
+    "pluenderer_detail": "outfit_pluenderer.png"
   },
   "handCovers": ["allied_hands_olive"],
+  "mixes": {
+    "looter": {
+      "jacket": [{ "piece": "pluenderer_jacket_work" }, { "piece": "pluenderer_jacket_cord" }, { "piece": "pluenderer_jacket_parka" }],
+      "trousers": [{ "piece": "pluenderer_trousers_grey" }, { "piece": "pluenderer_trousers_cord" }, { "piece": "pluenderer_trousers_jeans" }],
+      "boots": [{ "piece": "pluenderer_boots_brown" }, { "piece": "pluenderer_boots_rubber" }],
+      "hands": [{ "piece": "" }, { "piece": "pluenderer_hands_wool" }],
+      "head": [{ "piece": "pluenderer_head_flatcap" }, { "piece": "pluenderer_head_watchcap" }, { "piece": "" }],
+      "face": [{ "piece": "", "weight": 6 }, { "piece": "pluenderer_face_scarf", "weight": 3 }, { "piece": "pluenderer_face_gasmask", "weight": 1 }],
+      "marker": [{ "piece": "pluenderer_marker_sack" }]
+    },
+    "bandenfuehrer": {
+      "coat": [{ "piece": "bandenfuehrer_coat_open" }, { "piece": "bandenfuehrer_coat_closed" }],
+      "trousers": [{ "piece": "bandenfuehrer_trousers_brown" }],
+      "boots": [{ "piece": "bandenfuehrer_boots_black" }],
+      "hands": [{ "piece": "bandenfuehrer_hands_leather" }],
+      "head": [{ "piece": "" }, { "piece": "bandenfuehrer_head_flatcap" }],
+      "face": [{ "piece": "" }, { "piece": "bandenfuehrer_face_glasses" }],
+      "marker": [{ "piece": "bandenfuehrer_marker_neckerchief" }]
+    }
+  },
   "wardrobes": {
     "allied_pmc": {
       "operator": [

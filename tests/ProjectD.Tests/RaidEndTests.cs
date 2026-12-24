@@ -134,7 +134,7 @@ public class RaidEndTests
 	public void KilledByAnAiMakesANemesisThatHoldsTheLostGearMinusInsuranceReturns()
 	{
 		var (profile, run, carried) = Setup();
-		var killer = new KillerInfo(Faction.Bandits, null, "the signals hill", 12f, -40f, BodyPart.Head, 35f);
+		var killer = new KillerInfo(Faction.Looters, null, "the signals hill", 12f, -40f, BodyPart.Head, 35f);
 		var end = RaidEnd.Settle(Input(RaidOutcome.Killed, carried) with { Killer = killer }, profile, run);
 
 		CommonRules(end, profile, run);
@@ -170,7 +170,7 @@ public class RaidEndTests
 	public void MiaLosesTheGearAndMakesNoNemesisEvenWithAKiller()
 	{
 		var (profile, run, carried) = Setup();
-		var killer = new KillerInfo(Faction.Bandits, null, "", 0f, 0f);
+		var killer = new KillerInfo(Faction.Looters, null, "", 0f, 0f);
 		var end = RaidEnd.Settle(Input(RaidOutcome.Mia, carried) with { Killer = killer, ExtractedZoneId = "gate" }, profile, run);
 
 		CommonRules(end, profile, run);

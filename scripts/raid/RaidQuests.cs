@@ -34,7 +34,7 @@ public partial class RaidQuests : Node
 	{
 		if (victim.GetParent() is not AiHuman ai)
 			return;
-		Raise(new KilledEvent(ai.Faction, weapon, MapId));
+		Raise(new KilledEvent(ai.Faction, weapon, MapId, ai.ActorId));
 	}
 
 	/// <summary>Dev: raises a kill or a zone event by hand (--questkill=Looters:3, --questzone=tower_zone).</summary>

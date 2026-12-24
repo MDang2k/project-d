@@ -185,16 +185,16 @@ public sealed class KnowledgePart(GameProfile profile) : ISavePart
 /// <summary>One nemesis kill in a nemesis's record (v9).</summary>
 public sealed record NemesisKillSave(int Raid, string MapId, float X, float Z, string? Place = null);
 
-/// <summary>A nemesis (v9): who it is, where it waits and the gear it carries, stored like a character. Faction is the faction id (v12).</summary>
+/// <summary>A nemesis (v9): who it is, where it waits and the gear it carries, stored like a character. Faction is the faction id (v12); Actor the actor it comes back as (v13).</summary>
 public sealed record NemesisSave(
 	string Id, string Name, string Nickname, string Faction, string MapId, float X, float Z, int Rank, int RaidCreated,
-	bool FriendlyOrigin, List<NemesisKillSave> Kills, CharacterSave Gear);
+	bool FriendlyOrigin, List<NemesisKillSave> Kills, CharacterSave Gear, string? Actor = null);
 
 public sealed class NemesesPart(GameProfile profile) : ISavePart
 {
 	public void Write(JsonObject root) => SaveJson.Put(root, "nemeses", profile.Nemeses.All.Select(n => new NemesisSave(
 		n.Id, n.Name, n.Nickname, Factions.Of(n.Faction).Id, n.MapId, n.X, n.Z, n.Rank, n.RaidCreated, n.FriendlyOrigin,
-		n.Kills.Select(k => new NemesisKillSave(k.Raid, k.MapId, k.X, k.Z, k.Place)).ToList(), ItemSaves.ToSave(n.Gear))).ToList());
+		n.Kills.Select(k => new NemesisKillSave(k.Raid, k.MapId, k.X, k.Z, k.Place)).ToList(), ItemSaves.ToSave(n.Gear), n.ActorId)).ToList());
 
 	public void Read(JsonObject root, LoadContext ctx)
 	{
@@ -208,7 +208,7 @@ public sealed class NemesesPart(GameProfile profile) : ISavePart
 				faction = Faction.Looters;
 			}
 			var nemesis = new Nemesis(n.Id, n.Name, n.Nickname, faction, n.MapId, n.X, n.Z, n.RaidCreated, n.FriendlyOrigin,
-				ctx.Character(n.Gear)) { Rank = Math.Clamp(n.Rank, 1, roster.Tuning.MaxRank) };
+				ctx.Character(n.Gear), n.Actor) { Rank = Math.Clamp(n.Rank, 1, roster.Tuning.MaxRank) };
 			nemesis.Kills.AddRange((n.Kills ?? new List<NemesisKillSave>()).Select(k => new NemesisKill(k.Raid, k.MapId, k.X, k.Z, k.Place ?? "")));
 			roster.Add(nemesis);
 		}

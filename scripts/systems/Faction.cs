@@ -4,8 +4,9 @@ using System.Linq;
 
 namespace ProjectD;
 
-/// <summary>Human factions of the slice (GDD s3).</summary>
-public enum Faction { Looters, Bandits, AlliedPmc, SovietPmc, Deserters }
+/// <summary>Human factions of the slice (GDD s3). Looters are the Plünderer; their leaders, the Bandenführer, are the
+/// same faction and told apart by actor id (faction looks spec s1).</summary>
+public enum Faction { Looters, AlliedPmc, SovietPmc, Deserters }
 
 /// <summary>
 /// Everything fixed about one faction (faction rules spec s1). <see cref="Id"/> is the one lowercase id used in saves,
@@ -31,8 +32,7 @@ public static class Factions
 		// Order: the reputation screen lists the tracked ones in this order.
 		new(Faction.AlliedPmc, "allied_pmc", "allied_pmc", "allied_pmc", "allied_pmc"),
 		new(Faction.SovietPmc, "soviet_pmc", "soviet_pmc", "soviet_pmc", "soviet_pmc"),
-		new(Faction.Bandits, "bandits", "bandits", "bandits", "bandit"),
-		new(Faction.Looters, "looters", null, "looters", "looter"),
+		new(Faction.Looters, "looters", "looters", "looters", "looter"),
 		new(Faction.Deserters, "deserters", null, "deserters", "harker_squad"),
 	};
 

@@ -66,7 +66,7 @@ public class ActorCatalogTests
 	public void ExportedFileLoadsAndMatchesTheOldPresets()
 	{
 		var c = ActorCatalog.Parse(File.ReadAllText(RepoFile("data/actors/actors.json")));
-		foreach (var id in new[] { "looter", "bandit", "allied_pmc", "soviet_pmc" })
+		foreach (var id in new[] { "looter", "bandenfuehrer", "allied_pmc", "soviet_pmc" })
 			Assert.True(c.Has(id), id);
 		var allied = c.Create("allied_pmc").Stats;
 		Assert.Equal(110f, allied.Get("perception.view_distance"));
@@ -143,9 +143,9 @@ public class ActorPhase4Tests
 	[Fact]
 	public void InspectorShowsFinalValueBaseAndSource()
 	{
-		var inst = Real().Create("bandit", extraSets: new[] { "veteran" });
+		var inst = Real().Create("bandenfuehrer", extraSets: new[] { "veteran" });
 		var text = string.Join("\n", ActorInspectorText.Lines(inst));
-		Assert.Contains("bandit", text);
+		Assert.Contains("bandenfuehrer", text);
 		Assert.Contains("[perception]", text);
 		Assert.Contains("veteran", text);
 		var only = ActorInspectorText.Lines(inst, onlyChanged: true);
@@ -240,10 +240,10 @@ public class LoadoutTests
 		var have = Directory.GetFiles(Path.Combine(dir!, "data"), "*.tres", SearchOption.AllDirectories)
 			.Select(Path.GetFileNameWithoutExtension).ToHashSet();
 		var real = ActorCatalog.Parse(File.ReadAllText(Path.Combine(dir!, "data/actors/actors.json"))).Loadouts;
-		foreach (var faction in new[] { "Bandits", "Allied PMC", "Soviet PMC" })
+		foreach (var faction in new[] { "Bandenführer", "Allied PMC", "Soviet PMC" })
 			foreach (var slot in new[] { "Primary", "Vest", "Helmet" })
 				foreach (var row in real.Rows(faction, 3, slot))
 					Assert.Contains(row.Item, have);
-		Assert.NotEmpty(real.Rows("Bandits", 2, "Primary"));
+		Assert.NotEmpty(real.Rows("Bandenführer", 2, "Primary"));
 	}
 }

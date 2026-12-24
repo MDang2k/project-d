@@ -31,7 +31,11 @@ public sealed record SquadTuning(
 	float MoraleLossFraction = 0.6f,
 	float MoraleWindowS = 10f,
 	/// <summary>Seconds the roles hold before they are worked out again.</summary>
-	float RoleRefreshS = 1f);
+	float RoleRefreshS = 1f,
+	/// <summary>Gang followers this close to their living leader stand firmer (faction looks spec s1).</summary>
+	float GangLeaderRadiusM = 30f,
+	/// <summary>Courage added to those followers.</summary>
+	float GangCourageBonus = 0.2f);
 
 /// <summary>
 /// One plain object per squad of two or more bots (not a node per bot). Gives out roles (anchor, flankers, marksman),
@@ -54,10 +58,24 @@ public sealed class SquadCoordinator
 	private int _startSize;
 	private bool _moraleReported;
 
+	private int? _leader;
+
 	public SquadCoordinator(SquadTuning? tuning = null) => _t = tuning ?? new SquadTuning();
 
-	/// <summary>The first to join; if it dies the squad's nerve may break.</summary>
-	public int Leader => _members.Count > 0 ? _members[0] : -1;
+	public SquadTuning Tuning => _t;
+
+	/// <summary>
+	/// A gang (faction looks spec s1): spawned together around a named leader; nobody else joins it and its members join
+	/// no other squad. When the leader dies the followers break for certain.
+	/// </summary>
+	public bool Closed { get; init; }
+
+	/// <summary>The named leader, else the first to join; if it dies the squad's nerve may break.</summary>
+	public int Leader => _leader is { } l && _members.Contains(l) ? l : _members.Count > 0 ? _members[0] : -1;
+
+	public void MakeLeader(int id) => _leader = id;
+
+	public bool LeaderDown => _deaths.Any(d => d.Id == Leader);
 	public IReadOnlyList<int> Members => _members;
 
 	/// <summary>Members still alive.</summary>
@@ -84,6 +102,9 @@ public sealed class SquadCoordinator
 		_roles.Remove(id);
 		if (_mover == id)
 			_mover = -1;
+		// a gang breaks the moment its leader falls, in a fight or not (morale is otherwise checked as the squad fights)
+		if (Closed && id == Leader)
+			CheckMorale();
 	}
 
 	/// <summary>Removes a member that left without dying (fled and despawned).</summary>
@@ -205,7 +226,7 @@ public sealed class SquadCoordinator
 	{
 		if (_moraleReported || _members.Count < 2)
 			return;
-		var leaderDown = _deaths.Any(d => d.Id == Leader);
+		var leaderDown = LeaderDown;
 		var recent = _deaths.Count(d => _clock - d.At <= _t.MoraleWindowS);
 		if (leaderDown || recent > _startSize * _t.MoraleLossFraction)
 		{

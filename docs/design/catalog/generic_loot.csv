@@ -34,5 +34,5 @@ flashlight_bulbs,Flashlight bulbs (pack),Electronics,Any,1x1,0.05,300,Common,"Bo
 gas_mask_filter,Gas mask filter,Military surplus,Any,1x1,0.3,700,Common,"Barracks, bunker",,Allied QM; Soviet QM,Slice,
 spent_brass,Spent brass (bag),Military surplus,Any,1x1,1,350,Common,Firing positions,,Engineer,Slice,
 western_porn_magazine,Western porn magazine,Barter goods,West,1x2,0.2,900,Uncommon,"Barracks, booths",,Smuggler,Post-slice,Barter only
-vodka_bottle,Vodka bottle,Barter goods,East,1x2,0.9,800,Common,"Barracks, bandit camps",,Smuggler,Slice,Barter only (not drinkable)
+vodka_bottle,Vodka bottle,Barter goods,East,1x2,0.9,800,Common,"Barracks, Plünderer camps",,Smuggler,Slice,Barter only (not drinkable)
 pre_war_banknote_bundle,Pre-war banknote bundle,Valuable,Any,1x1,0.1,600,Uncommon,"Stashes, desks",,Smuggler,Post-slice,"Worthless currency, collector value"

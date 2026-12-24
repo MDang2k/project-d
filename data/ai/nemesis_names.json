@@ -1,4 +1,4 @@
-// Name lists for nemeses (M8c). Each faction id has first names, last names and nicknames; add freely.
+// Name lists for nemeses (M8c). Each faction id (and an actor id where a rank has its own, bandenfuehrer) has first names, last names and nicknames; add freely.
 {
   "allied_pmc": {
     "first": [
@@ -72,7 +72,7 @@
       "Comrade Death"
     ]
   },
-  "bandits": {
+  "bandenfuehrer": {
     "first": [
       "Karl",
       "Jan",

@@ -26,8 +26,9 @@ public sealed record NemesisKill(int Raid, string MapId, float X, float Z, strin
 public sealed class Nemesis
 {
 	public Nemesis(string id, string name, string nickname, Faction faction, string mapId, float x, float z, int raidCreated,
-		bool friendlyOrigin, CharacterInventory gear)
+		bool friendlyOrigin, CharacterInventory gear, string? actorId = null)
 	{
+		ActorId = string.IsNullOrEmpty(actorId) ? Factions.Of(faction).DefaultActor : actorId;
 		Id = id;
 		Name = name;
 		Nickname = nickname;
@@ -44,6 +45,8 @@ public sealed class Nemesis
 	public string Name { get; }
 	public string Nickname { get; }
 	public Faction Faction { get; }
+	/// <summary>The actor it comes back as (the killer's own: a Bandenführer returns as one, faction looks spec s1).</summary>
+	public string ActorId { get; }
 	public string MapId { get; }
 	/// <summary>Where it waits: the position of its latest kill.</summary>
 	public float X { get; set; }
@@ -113,7 +116,7 @@ public sealed class NemesisRoster
 	/// made, and a fourth on the map retires the oldest, whose gear is gone.
 	/// </summary>
 	public NemesisKillResult RegisterKill(string? existingId, Faction killer, bool friendlyOrigin, NemesisKill kill,
-		IEnumerable<LostItem> lost, NemesisNames names, Func<ItemSpec, int> armorTier, Random rng)
+		IEnumerable<LostItem> lost, NemesisNames names, Func<ItemSpec, int> armorTier, Random rng, string? killerActor = null)
 	{
 		var items = lost.ToList();
 		if (existingId is not null && Find(existingId) is { } known)
@@ -126,9 +129,9 @@ public sealed class NemesisRoster
 			return new NemesisKillResult(known, false, null, noRoom);
 		}
 
-		var (name, nickname) = names.Generate(killer, rng);
+		var (name, nickname) = names.Generate(killer, rng, killerActor);
 		var created = new Nemesis($"n{_nextId++}", name, nickname, killer, kill.MapId, kill.X, kill.Z, kill.Raid, friendlyOrigin,
-			new CharacterInventory());
+			new CharacterInventory(), killerActor);
 		var lacking = NemesisGear.Equip(created.Gear, items, armorTier);
 		created.Kills.Add(kill);
 		Nemesis? retired = null;

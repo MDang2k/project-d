@@ -8,7 +8,7 @@ evacuation_order_1965,"Evacuation order, 1965",Lore,0,Journal,Trench,No,Yes,Slic
 minefield_map,Minefield map (Border Strip),Lore,0,Journal: safe lanes through the Border Strip minefields,Border Strip (Soviet side),No,Yes,Slice,Border Strip spec s5: the journal shows the safe lanes; the mines on them stay
 contractor_briefing,Contractor briefing (Allied),Lore,0,Journal,Allied PMC bodies,No,Yes,Post-slice,
 contractor_briefing,Contractor briefing (Soviet),Lore,0,Journal,Soviet PMC bodies,No,Yes,Post-slice,
-smuggler_s_route_map,Smuggler's route map,StashLocation,0,Smuggler cache (later map),Bandit camp,No,Yes,Post-slice,
+smuggler_s_route_map,Smuggler's route map,StashLocation,0,Smuggler cache (later map),Plünderer camp,No,Yes,Post-slice,
 bandit_ledger,Bandit ledger,Lore,0,Journal; unlocks a Smuggler quest,Boss body,No,Yes,Post-slice,
 lab_note_k_lteprobe,Lab note Kälteprobe,LabNote,3,Lore on frosting effects,Bunker labs,No,Yes,Post-slice,
 lab_note_resonanz,Lab note Resonanz,LabNote,4,Story mission unlock,Bunker labs,No,Yes,Post-slice,

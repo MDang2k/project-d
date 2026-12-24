@@ -11,7 +11,7 @@ namespace ProjectD;
 /// </summary>
 public partial class AiRange : Node3D
 {
-	private static readonly string[] PresetIds = { "looter", "bandit", "allied_pmc", "soviet_pmc" };
+	private static readonly string[] PresetIds = { "bandenfuehrer", "allied_pmc", "allied_pmc", "soviet_pmc" };
 	private static readonly Vector3 SpawnPoint = new(0f, 0.1f, 0f);
 
 	private Player _player = null!;
@@ -31,18 +31,18 @@ public partial class AiRange : Node3D
 		_player.Position = SpawnPoint;
 		AddChild(_player);
 
-		// Dev: --only=bandit keeps a single AI so one faction's senses can be measured alone.
+		// Dev: --only=allied_pmc keeps a single AI so one faction's senses can be measured alone.
 		var only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..];
 		var standStill = OS.GetCmdlineUserArgs().Contains("--stand");
 		var standSolo = OS.GetCmdlineUserArgs().Contains("--solo");
-		// Two firefights set up ~55 m apart: looter vs bandit at z -30, allied vs soviet PMC at z -90.
+		// Two firefights set up ~55 m apart: a Plünderer gang vs Allied PMC at z -30, allied vs soviet PMC at z -90.
 		// Each side patrols toward the other so they meet around the cover in the middle.
 		var spots = new[]
 		{
 			(new Vector3(-30f, 0.1f, -30f), 1f), (new Vector3(25f, 0.1f, -30f), -1f),
 			(new Vector3(-30f, 0.1f, -90f), 1f), (new Vector3(25f, 0.1f, -90f), -1f),
 		};
-		var order = new[] { 0, 1, 2, 3 }; // preset ids: looter, bandit, allied_pmc, soviet_pmc
+		var order = new[] { 0, 1, 2, 3 }; // preset ids: gang leader, allied_pmc, allied_pmc, soviet_pmc
 		for (var i = 0; i < PresetIds.Length; i++)
 		{
 			var id = PresetIds[order[i]];
@@ -55,8 +55,8 @@ public partial class AiRange : Node3D
 				: new[] { c, c + forward, c + forward + new Vector3(0f, 0f, -8f), c + new Vector3(0f, 0f, -8f) };
 			var yaw = toward > 0f ? -90f : 90f;
 			SpawnAi(id, c, yaw, patrol);
-			// A partner standing close by so pairs can flank together.
-			if (!standSolo)
+			// A partner standing close by so pairs can flank together (a gang brings its own).
+			if (!standSolo && !LeadsGang(id))
 				SpawnAi(id, c + new Vector3(0f, 0f, 3f), yaw, patrol, "_2");
 		}
 
@@ -70,8 +70,17 @@ public partial class AiRange : Node3D
 		ApplyDevArgs();
 	}
 
+	private static bool LeadsGang(string presetId)
+		=> ActorDb.Catalog.Has(presetId) && GangSpec.Parse(ActorDb.Catalog.Get(presetId).Text("gang")) is not null;
+
 	private void SpawnAi(string presetId, Vector3 position, float yawDeg, Vector3[] patrol, string suffix = "")
 	{
+		if (LeadsGang(presetId))
+		{
+			foreach (var member in AiSpawner.SpawnGang(this, presetId, presetId + suffix, position, patrol, _debug))
+				member.RotationDegrees = new Vector3(0f, yawDeg, 0f);
+			return;
+		}
 		var ai = new AiHuman
 		{
 			Name = presetId + suffix,
@@ -338,6 +347,13 @@ public partial class AiRange : Node3D
 			_player.DebugForceTrigger = false;
 		}
 		var userArgs = OS.GetCmdlineUserArgs();
+		if (userArgs.Contains("--killleader"))
+		{
+			// Dev: kills every gang leader after a moment, to watch the followers break (faction looks spec s7).
+			await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+			foreach (var ai in GetTree().GetNodesInGroup("perceivables").OfType<AiHuman>().Where(a => a.GangLeader).ToList())
+				ai.Health.Body.TakeDamage(BodyPart.Head, 9999f);
+		}
 		if (userArgs.Contains("--killall"))
 		{
 			await ToSignal(GetTree().CreateTimer(0.8), SceneTreeTimer.SignalName.Timeout);

@@ -41,7 +41,7 @@ public class QuestTests
 		var (profile, log, _) = Setup();
 		var cat = One(q);
 		Activate(cat, log, profile);
-		QuestEngine.OnEvent(cat, log, new KilledEvent(Faction.Bandits, WeaponClass.Pistol, "map1"));
+		QuestEngine.OnEvent(cat, log, new KilledEvent(Faction.Deserters, WeaponClass.Pistol, "map1"));
 		QuestEngine.OnEvent(cat, log, new KilledEvent(Faction.Looters, WeaponClass.Primary, "map1"));
 		QuestEngine.OnEvent(cat, log, new KilledEvent(Faction.Looters, WeaponClass.Pistol, "map2"));
 		Assert.Equal(0, log.Entry(q).Progress[0]);
@@ -205,7 +205,7 @@ public class QuestTests
 			new RewardSpec(RewardKind.UnlockTrader, TraderId: QuestEngine.OppositeQuartermaster),
 			new RewardSpec(RewardKind.Money, 1500),
 			new RewardSpec(RewardKind.Item, 1, "vest"),
-			new RewardSpec(RewardKind.Reputation, 5, Target: "bandits"),
+			new RewardSpec(RewardKind.Reputation, 5, Target: "looters"),
 		});
 		var (profile, log, character) = Setup(PlayerSide.Allied);
 		profile.Trader("engineer").Level = 3;
@@ -217,7 +217,7 @@ public class QuestTests
 		Assert.Equal(3, profile.Trader("engineer").Level); // not lowered
 		Assert.Contains("soviet_qm", profile.UnlockedTraders);
 		Assert.Equal(2, log.Pending.Count);
-		Assert.Equal(5, profile.Reputation.Hundredths("bandits")); // through the clamped book, not the detached test log
+		Assert.Equal(5, profile.Reputation.Hundredths("looters")); // through the clamped book, not the detached test log
 		var delivered = QuestEngine.DeliverPending(log, profile, Make);
 		Assert.Equal(2, delivered.Count);
 		Assert.Empty(log.Pending);
@@ -285,14 +285,14 @@ public class SaveV5Tests
 		profile.Stash.TryPlaceAnywhere(found);
 		profile.UnlockTrader("soviet_qm");
 		profile.Quests.AddPending(new PendingReward("vest", 1));
-		profile.Quests.AddReputation("bandits", 3);
+		profile.Quests.AddReputation("looters", 3);
 		var json = SaveSerializer.ToJson(new RunProgress(), profile, null, false);
 		var loaded = new GameProfile();
 		SaveSerializer.Read(json, new RunProgress(), loaded, id => id == "bandage" ? spec : null, new List<string>());
 		Assert.True(loaded.Stash.Items.First().FoundInRaid);
 		Assert.Contains("soviet_qm", loaded.UnlockedTraders);
 		Assert.Single(loaded.Quests.Pending);
-		Assert.Equal(3, loaded.Quests.Reputation["bandits"]);
+		Assert.Equal(3, loaded.Quests.Reputation["looters"]);
 	}
 
 	[Fact]

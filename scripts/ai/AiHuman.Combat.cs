@@ -311,7 +311,7 @@ public partial class AiHuman
 		return plan;
 	}
 
-	private Temperament Temperament => new(S(Stats.Tactics.Aggression), 1f - S(Stats.Tactics.Courage), S(Stats.Temper.Panic));
+	private Temperament Temperament => new(S(Stats.Tactics.Aggression), 1f - Courage, S(Stats.Temper.Panic));
 
 	/// <summary>
 	/// The utility layer: every 0.25 s, or at once when a state ends, score the actions and, if the best one is not

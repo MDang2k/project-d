@@ -82,7 +82,7 @@ public partial class HubScreen : CanvasLayer
 	private void DevNemesis(string factionName)
 	{
 		if (!System.Enum.TryParse<Faction>(factionName, true, out var faction))
-			faction = Faction.Bandits;
+			faction = Faction.Looters;
 		var gear = new CharacterInventory();
 		gear.TryEquip(ItemDb.Create("fal_type")!, EquipSlot.Primary);
 		gear.TryEquip(ItemDb.Create("prototype_vest_t4")!, EquipSlot.Vest);

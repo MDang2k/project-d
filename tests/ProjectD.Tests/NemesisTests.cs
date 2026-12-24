@@ -259,7 +259,7 @@ public class NemesisTests
 	public void IdsKeepCountingUpAfterALoad()
 	{
 		var roster = new NemesisRoster();
-		roster.Add(new Nemesis("n7", "A", "B", Faction.Bandits, "map1", 0, 0, 1, false, new CharacterInventory()));
+		roster.Add(new Nemesis("n7", "A", "B", Faction.Looters, "map1", 0, 0, 1, false, new CharacterInventory()));
 		Assert.Equal("n8", Register(roster).Nemesis.Id);
 	}
 
@@ -304,8 +304,9 @@ public class NemesisTests
 	[Fact]
 	public void NamesFallBackToLootersThenToAPlainLabel()
 	{
-		Assert.Equal(("Hans Becker", "Rattle"), Names().Generate(Faction.Bandits, new Random(1)));
-		Assert.Equal(("Unknown", "the Survivor"), NemesisNames.Parse("{}").Generate(Faction.Bandits, new Random(1)));
+		Assert.Equal(("Hans Becker", "Rattle"), Names().Generate(Faction.Looters, new Random(1), "bandenfuehrer")); // the rank's own lists
+		Assert.Equal(Names().Generate(Faction.Looters, new Random(1)), Names().Generate(Faction.Looters, new Random(1), "nobody")); // else the faction's
+		Assert.Equal(("Unknown", "the Survivor"), NemesisNames.Parse("{}").Generate(Faction.Looters, new Random(1)));
 		Assert.Equal(("Unknown Unnamed", "the Survivor"), NemesisNames.Parse("""{ "looters": {} }""").Generate(Faction.Looters, new Random(1)));
 	}
 
@@ -316,7 +317,7 @@ public class NemesisTests
 		while (dir != null && !File.Exists(Path.Combine(dir, "Project D.csproj")))
 			dir = Path.GetDirectoryName(dir);
 		var names = NemesisNames.Parse(File.ReadAllText(Path.Combine(dir!, "data/ai/nemesis_names.json")));
-		foreach (var faction in new[] { Faction.AlliedPmc, Faction.SovietPmc, Faction.Bandits, Faction.Looters, Faction.Deserters })
+		foreach (var faction in new[] { Faction.AlliedPmc, Faction.SovietPmc, Faction.Looters, Faction.Deserters })
 		{
 			var lists = names.Lists(Factions.Of(faction).NameListKey);
 			Assert.True(lists.First.Count >= 6 && lists.Last.Count >= 6 && lists.Nicknames.Count >= 5, faction.ToString());

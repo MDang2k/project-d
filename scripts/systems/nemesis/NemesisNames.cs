@@ -9,8 +9,8 @@ namespace ProjectD;
 public sealed record NameLists(IReadOnlyList<string> First, IReadOnlyList<string> Last, IReadOnlyList<string> Nicknames);
 
 /// <summary>
-/// The name lists of data/ai/nemesis_names.json, one per faction id (allied_pmc, soviet_pmc, bandits, looters,
-/// deserters). Generates a name and a nickname for a new nemesis. Pure logic.
+/// The name lists of data/ai/nemesis_names.json, one per faction id (allied_pmc, soviet_pmc, looters, deserters), and
+/// per actor where a rank of a faction has its own (bandenfuehrer). Generates a name and a nickname for a new nemesis. Pure logic.
 /// </summary>
 public sealed class NemesisNames
 {
@@ -39,10 +39,14 @@ public sealed class NemesisNames
 
 	public NameLists Lists(string factionKey) => _lists[factionKey];
 
-	/// <summary>A name and a nickname for a faction; falls back to the looters' lists, then to a plain label, so it never throws.</summary>
-	public (string Name, string Nickname) Generate(Faction faction, Random rng)
+	/// <summary>
+	/// A name and a nickname: the actor's own lists when it has them, else the faction's; falls back to the looters'
+	/// lists, then to a plain label, so it never throws.
+	/// </summary>
+	public (string Name, string Nickname) Generate(Faction faction, Random rng, string? actorId = null)
 	{
-		var lists = _lists.GetValueOrDefault(ProjectD.Factions.Of(faction).NameListKey) ?? _lists.GetValueOrDefault("looters");
+		var lists = (actorId is null ? null : _lists.GetValueOrDefault(actorId))
+			?? _lists.GetValueOrDefault(ProjectD.Factions.Of(faction).NameListKey) ?? _lists.GetValueOrDefault("looters");
 		if (lists is null)
 			return ("Unknown", "the Survivor");
 		string Pick(IReadOnlyList<string> l, string fallback) => l.Count == 0 ? fallback : l[rng.Next(l.Count)];

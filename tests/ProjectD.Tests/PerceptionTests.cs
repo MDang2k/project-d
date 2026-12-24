@@ -172,9 +172,9 @@ public class FactionRelationsTests
 {
 	[Theory]
 	[InlineData(Faction.Looters, Faction.Looters, false)]
-	[InlineData(Faction.Looters, Faction.Bandits, true)]
-	[InlineData(Faction.Bandits, Faction.Bandits, false)]
-	[InlineData(Faction.Bandits, Faction.AlliedPmc, true)]
+	[InlineData(Faction.Looters, Faction.Deserters, true)]
+	[InlineData(Faction.Deserters, Faction.Deserters, false)]
+	[InlineData(Faction.Looters, Faction.AlliedPmc, true)]
 	[InlineData(Faction.AlliedPmc, Faction.AlliedPmc, false)]
 	[InlineData(Faction.AlliedPmc, Faction.SovietPmc, true)]
 	[InlineData(Faction.SovietPmc, Faction.Looters, true)]

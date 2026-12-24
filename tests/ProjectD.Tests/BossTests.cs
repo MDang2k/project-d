@@ -47,7 +47,7 @@ public class BossTests
 	[Fact]
 	public void DesertersAreHostileToEveryoneElseAndFriendlyToTheirOwn()
 	{
-		foreach (var other in new[] { Faction.Looters, Faction.Bandits, Faction.AlliedPmc, Faction.SovietPmc })
+		foreach (var other in new[] { Faction.Looters, Faction.AlliedPmc, Faction.SovietPmc })
 		{
 			Assert.True(Factions.IsHostileByDefault(Faction.Deserters, other), other.ToString());
 			Assert.True(Factions.IsHostileByDefault(other, Faction.Deserters), other.ToString());

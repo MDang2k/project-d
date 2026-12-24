@@ -2,7 +2,7 @@
 
 Date: 2026-11-21
 
-Status: approved design; the Plünderer, Bandenführer, PMC and garrison holdout models are made (section 5 "As built"); of the code only the PMC wardrobes (section 6 step 2, in part). Merges the looter and bandit factions into one faction, the **Plünderer**, led by elite **Bandenführer**, and specifies how every human faction and the Hollowed look, at the level of the player outfit table (`docs/superpowers/specs/factions/character-visuals-design.md` section 1). Decisions from the brainstorm on 2026-11-19 to 2026-11-21. Numbers marked **(tune)**. Choices not stated by the designer are marked **(Claude's call)**.
+Status: approved design; the Plünderer, Bandenführer, PMC and garrison holdout models are made (section 5 "As built"); the code for the merge, the gangs and the PMC and Plünderer wardrobes is built (section 6, "as built" notes). Merges the looter and bandit factions into one faction, the **Plünderer**, led by elite **Bandenführer**, and specifies how every human faction and the Hollowed look, at the level of the player outfit table (`docs/superpowers/specs/factions/character-visuals-design.md` section 1). Decisions from the brainstorm on 2026-11-19 to 2026-11-21. Numbers marked **(tune)**. Choices not stated by the designer are marked **(Claude's call)**.
 
 ## Intent
 
@@ -196,6 +196,15 @@ The build session edits `docs/design/item_catalog.xlsx` for these rows only, re-
 2. `OutfitRoll` and the data-driven `AiBodyVisual` on the box body, with the fallback to today's body; the first wardrobe is the Allied and Soviet riflemen (the player outfits, already built), then each faction as its pieces arrive.
 3. Models in the order of section 5; each faction's wardrobe data added as its pieces arrive.
 
+- **Step 1 and the Plünderer half of step 2 as built (2026-12-24):**
+  - `Faction.Bandits` is gone; the `bandits` standing and Bandits nemeses move to `looters` in save **v13** (a nemesis now saves its actor, so a Bandenführer killer returns as one). The faction table gives Looters the reputation id `looters`, shown as "Plünderer".
+  - The Actors sheet's `bandit` row is now `bandenfuehrer` (Faction Looters, `squad.flees_on_break` 0) with a new **Gang** column, `looter:1-3`, which any spawner reads through `GangSpec`. `AiSpawner.SpawnGang` spawns the leader and followers into one closed `SquadCoordinator` with the leader named; the raid population and gang waves use it (a wave entry's count is the whole gang's size).
+  - When the leader dies the gang breaks at once, in a fight or not, and every follower with `squad.flees_on_break` runs without the panic roll. Followers within 30 m of their living leader get +0.2 courage (`SquadTuning.GangLeaderRadiusM`, `GangCourageBonus`).
+  - Kill objectives take an actor filter (`ObjectiveSpec.ActorId`); `q03_bandits` is "Break a gang" (5 Bandenführer).
+  - The old actor id `bandit` still resolves to `bandenfuehrer` (`ActorCatalog.Current`), because the map layouts and generated scenes still name it; drop the alias when they are regenerated.
+  - `wardrobes.json` has a `mixes` section: one weighted option per slot, an empty piece for bare. Plünderer and Bandenführer roll there; the marker slot has one option, so it is always worn; gas masks 10%.
+  - Catalog (builder's choices): the Bandits rows of Faction Loadouts became the loadout group **Bandenführer** (not numbered tiers of Looters, which would clash with spawn tiers); the `bandenfuehrer` actor links to it but keeps its own gear cells, which win, so its gear is unchanged today. The Bosses rows vogt, vogt_escort, kral and kral_guard moved to Looters; "where found" and origin wording says Plünderer or Bandenführer.
+  - Not done: posture, tints, shared faces, captured armour meshes on the Bandenführer, followers going back to scavenging alone after they flee (they leave the map as before), and the border strip wave entries (they still name `bandit`, through the alias).
 - **Step 2 for the PMCs as built (2026-11-27):** `data/actors/wardrobes.json` lists each PMC's outfits by behaviour type (operator: rifleman and marksman 4 to 1; infiltrator: assault; rat: flanker); `OutfitWardrobes` (pure, tested) rolls one and `AiBodyVisual.BuildFromWardrobe` dresses `boxes_body_soviet.glb`, falling back to the older body or capsule. The Actors sheet's PMC archetypes are now operator 55 / infiltrator 25 / rat 20. Not yet: headwear replaced by a loadout helmet (no helmet mesh on bots), tints, faces, and every other faction. Steps 0 and 1 are still to do.
 
 ## 7. Tests and playtest

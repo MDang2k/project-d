@@ -37,10 +37,9 @@ public class FactionRulesTests
 	}
 
 	[Fact]
-	public void ReputationIsTrackedForBothPmcSidesAndTheBandits()
+	public void ReputationIsTrackedForBothPmcSidesAndThePluenderer()
 	{
-		Assert.Equal(new[] { "allied_pmc", "soviet_pmc", "bandits" }, ReputationSummary.Factions);
-		Assert.Null(Factions.Of(Faction.Looters).ReputationId);
+		Assert.Equal(new[] { "allied_pmc", "soviet_pmc", "looters" }, ReputationSummary.Factions);
 		Assert.Null(Factions.Of(Faction.Deserters).ReputationId);
 	}
 
@@ -68,7 +67,7 @@ public class FactionRulesTests
 
 	[Theory]
 	[InlineData("looter", true, true)]
-	[InlineData("bandit", true, true)]
+	[InlineData("bandenfuehrer", false, true)] // the gang leader holds (faction looks spec s1)
 	[InlineData("allied_pmc", false, false)]
 	[InlineData("soviet_pmc", false, false)]
 	[InlineData("harker_squad", false, false)]
@@ -159,8 +158,8 @@ public class FactionRulesTests
 	[Fact]
 	public void AVersion10EnumNameLoadsAsItsFaction()
 	{
-		var loaded = Load(NemesisJson("Bandits"));
-		Assert.Equal(Faction.Bandits, loaded.Profile.Nemeses.All.Single().Faction);
+		var loaded = Load(NemesisJson("SovietPmc"));
+		Assert.Equal(Faction.SovietPmc, loaded.Profile.Nemeses.All.Single().Faction);
 		Assert.DoesNotContain(loaded.Warnings, w => w.Contains("faction"));
 	}
 
@@ -170,7 +169,7 @@ public class FactionRulesTests
 		var loaded = Load(NemesisJson("AlliedPmc"));
 		var written = JsonNode.Parse(SaveSerializer.ToJson(loaded.Run, loaded.Profile, loaded.Run.Inventory, false))!;
 		Assert.Equal("allied_pmc", written["nemeses"]![0]!["faction"]!.GetValue<string>());
-		Assert.Equal(12, written["version"]!.GetValue<int>());
+		Assert.Equal(SaveSerializer.CurrentVersion, written["version"]!.GetValue<int>());
 	}
 
 	[Fact]

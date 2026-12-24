@@ -1,6 +1,6 @@
 Id,Name,Type,Opens / role,Source,Single use,Insurable,Grid (WxH),Base value,Phase,Notes
-officer_s_strongbox_key,Officer's strongbox key,Key,"Strongbox, barracks top floor (map 1)",Bandit chief (boss),Yes,No,1x1,20000,Slice,8f
-armory_locker_key,Armory locker key,Key,"Weapon locker, checkpoint","Rare loot, bandit bodies",Yes,No,1x1,12000,Post-slice,
+officer_s_strongbox_key,Officer's strongbox key,Key,"Strongbox, barracks top floor (map 1)",Plünderer chief (boss),Yes,No,1x1,20000,Slice,8f
+armory_locker_key,Armory locker key,Key,"Weapon locker, checkpoint","Rare loot, Bandenführer bodies",Yes,No,1x1,12000,Post-slice,
 depot_office_key,Depot office key,Key,Depot office desk,Depot loot,Yes,No,1x1,8000,Post-slice,
 radio_room_key,Radio room key,Key,Tower radio cabinet,Tower loot,Yes,No,1x1,8000,Post-slice,
 lab_keycard,Lab keycard (red),Keycard,Lab level door (later map),Lab boss,Yes,No,1x1,40000,Post-slice,

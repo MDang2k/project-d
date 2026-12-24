@@ -209,16 +209,8 @@ public partial class RaidLevel : Node3D
 				var spot = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * point.PatrolRadius;
 				loop[i] = Snap(map, spot);
 			}
-			var ai = new AiHuman
-			{
-				Name = $"{point.PresetId}_{++n}",
-				Actor = ActorDb.Create(point.PresetId),
-				PatrolPoints = loop,
-				Position = centre + Vector3.Up * 0.1f,
-				Rotation = new Vector3(0f, GD.Randf() * Mathf.Tau, 0f),
-			};
-			AddChild(ai);
-			ai.ShowDebug = ShowAiDebug;
+			// a gang leader's point spawns the whole gang around it (faction looks spec s1)
+			AiSpawner.SpawnGang(this, point.PresetId, $"{point.PresetId}_{++n}", centre, loop, ShowAiDebug);
 		}
 	}
 

@@ -107,6 +107,7 @@ public static class QuestEngine
 					case (ObjectiveKind.Eliminate, KilledEvent k)
 						when entry.Progress[i] < o.Count
 							&& (o.Faction is null || o.Faction == k.Faction)
+							&& (o.ActorId is null || o.ActorId == k.ActorId)
 							&& (o.WeaponClass is null || o.WeaponClass == k.WeaponClass)
 							&& (o.MapId is null || o.MapId == k.MapId):
 						entry.Progress[i]++;

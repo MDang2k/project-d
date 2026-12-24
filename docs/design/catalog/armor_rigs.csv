@@ -5,7 +5,7 @@ prototype_vest_t4,Prototype vest T4,Experimental ceramic,Body armor,4,70,"Thorax
 splinter_protection_vest,Splinter protection vest,Bundeswehr,Body armor,1,45,"Thorax, stomach",,West,3x3,4,14000,Common,Allied QM,Post-slice,
 combat_body_armour,Combat body armour,British 1960s,Body armor,1,40,Thorax,,West,3x3,3.4,12000,Common,Allied QM,Post-slice,
 titanium_plate_vest,Titanium plate vest,Soviet 6B1,Body armor,3,60,Thorax,,East,3x3,5.6,45000,Uncommon,Soviet QM,Post-slice,
-steel_bib,Steel bib,Bandit-made,Body armor,2,35,Thorax,,Bandit,3x3,7,9000,Common,Smuggler,Post-slice,"Improvised, heavy"
+steel_bib,Steel bib,Plünderer-made,Body armor,2,35,Thorax,,Plünderer,3x3,7,9000,Common,Smuggler,Post-slice,"Improvised, heavy"
 aircrew_ceramic_chest_plate,Aircrew ceramic chest plate,US chicken plate,Body armor,4,50,Thorax (front only),,West,3x3,8.2,70000,Rare,Smuggler,Post-slice,
 ewigstein_composite_vest,Ewigstein-composite vest,Alt-history,Body armor,5,80,"Thorax, stomach, arms",,Late,3x3,6,0,Unique,,Late,
 steel_helmet_t1,Steel helmet T1,M1 / M56,Helmet,1,30,Head,,West,2x2,1.4,6000,Common,Allied QM; Soviet QM,Slice,Exists
@@ -23,4 +23,4 @@ bundeswehr_webbing,Bundeswehr webbing,Koppeltragegestell,Chest rig,,,,"2x 1x2, 2
 58_pattern_webbing,58 pattern webbing,British,Chest rig,,,,"2x 2x2, 2x 1x2",West,3x3,1.5,8500,Uncommon,Allied QM,Post-slice,
 ammo_bandoleer,Ammo bandoleer,Cloth bandoleer,Chest rig,,,,6x 1x1 (ammo only),Any,2x2,0.3,2500,Common,Engineer,Post-slice,Accepts ammo only
 mg_gunner_pouch_set,MG gunner pouch set,,Chest rig,,,,2x 2x2 (belts),Any,3x2,1,6000,Uncommon,Engineer,Post-slice,Holds belts
-armored_rig,Armored rig,Rig with steel insert,Chest rig + armor,1,30,Thorax,4x 1x2,Bandit,3x3,4,15000,Uncommon,Smuggler,Post-slice,Takes the vest slot too
+armored_rig,Armored rig,Rig with steel insert,Chest rig + armor,1,30,Thorax,4x 1x2,Plünderer,3x3,4,15000,Uncommon,Smuggler,Post-slice,Takes the vest slot too

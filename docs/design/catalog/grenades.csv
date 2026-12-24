@@ -10,7 +10,7 @@ smoke_grenade_west,Smoke grenade (West),M18 colored,Smoke,West,2,0,None,0.54,250
 tear_gas_grenade,Tear gas grenade,CS police,Gas,West,2,0,None,0.4,3000,Smuggler,Post-slice,Sway and blur in cloud
 stun_grenade_prototype,Stun grenade prototype,Alt-history flashbang,Stun,Proto,1.5,5,None,0.35,8000,Smuggler,Post-slice,Blind and deafen
 signal_flare,Signal flare,,Utility,Any,,,None,0.3,800,Engineer,Post-slice,Also on Keys & Special
-molotov_cocktail,Molotov cocktail,,Incendiary,Bandit,Impact,3,None,0.8,1500,Smuggler,Post-slice,Needs burning status
+molotov_cocktail,Molotov cocktail,,Incendiary,Plünderer,Impact,3,None,0.8,1500,Smuggler,Post-slice,Needs burning status
 thermite_grenade,Thermite grenade,AN-M14,Incendiary,West,2,1,None,0.9,7000,Engineer,Post-slice,Could burn locks: undecided (weakens keys)
 throwable_bottle_or_rock,Throwable bottle or rock,,Distraction,Any,Impact,0,None,0.3,0,,Post-slice,Noise where it lands
 underbarrel_grenade_launcher,Underbarrel grenade launcher,XM148,Launcher part,West,,,,1.4,40000,Allied QM,Post-slice,Weapon part; AR family
