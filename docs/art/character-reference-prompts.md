@@ -25,9 +25,11 @@ Date: 2026-12-22, style updated 2026-12-24 to the approved boxy Vogt. For the de
 
 ## Status
 
-All eleven bosses, Albrecht and the eight Allied and Soviet PMC soldiers are done (2026-12-24): the sheets are saved, and the models are built and rigged. None of them is in a raid yet. Still to do: the other faction soldiers, the Hollowed and the mission characters. The soldiers' pixel-art outfits stay in the game until the new models are put in.
+All eleven bosses, Albrecht, the eight Allied and Soviet PMC soldiers, the three looters, the Bandenführer, the four holdouts and the deserter are done (2026-12-24): the sheets are saved, and the models are built and rigged. None of them is in a raid yet. Still to do: the Abteilung Ewig soldier, the lab guard, the Hollowed and the mission characters. The soldiers' pixel-art outfits stay in the game until the new models are put in.
 
-Done means: the sheet is saved and the model is in `assets/models/characters/` (`boss_<name>.glb`, `story_albrecht.glb`, `soldier_<side>_<role>.glb`; Vogt is `boss_vogt_boxy.glb`), with its Blender source in `assets/source/characters/`. When a character is finished, add "(done)" to its heading and update this section.
+Done means: the sheet is saved and the model is in `assets/models/characters/` (`boss_<name>.glb`, `story_albrecht.glb`, `soldier_<side>_<role>.glb`, `soldier_<name>.glb` for the looters, their leader, the holdouts and the deserter; Vogt is `boss_vogt_boxy.glb`), with its Blender source in `assets/source/characters/`. When a character is finished, add "(done)" to its heading and update this section.
+
+Wearable pieces cut from these characters are in `assets/models/gear/` (`gear_<piece>.glb`): duffel sack, gas mask bag, gas mask, sunglasses, helmet with torn cover, olive helmet, flak vest, padded vest, chest rig, brown and black flat cap, knit cap. Each is skinned to the shared 19-bone skeleton, so it follows any character body. Vests, rig, bags, mask and glasses fit as they are; helmets and caps need a head with hair flattened for a hat (full hair pokes through). The two helmets and the two vests are what the steel helmet and flak vest items (T1 and T2) look like when worn, and the game fits them to the older bodies by itself (`scripts/items/WornGear.cs`). The other pieces are models only: no item in the game uses them yet.
 
 Vogt's prompts describe him as built. The others are kept as they were used, so these points differ:
 
@@ -544,7 +546,7 @@ Parts to draw: BERET (plain mid-blue, no badge; front, side, top); STRIPED UNDER
 
 **Plünderer (looters) and Bandenführer**
 
-### `char_looter_work`: Plünderer in a work jacket (follower)
+### `char_looter_work`: Plünderer in a work jacket (follower) (done)
 
 **Sheet A: turnaround**
 ```
@@ -568,7 +570,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: DUFFEL SACK (khaki cloth sack with its rope strap; front, side, back); FLAT CAP (front, side, top); JACKET (the blue work jacket laid flat, front and back, without the sack); TROUSERS (grey with knee patch, front and back); BOOTS (one brown work boot).
 ```
 
-### `char_looter_cord`: Plünderer in a corduroy coat (follower)
+### `char_looter_cord`: Plünderer in a corduroy coat (follower) (done)
 
 **Sheet A: turnaround**
 ```
@@ -592,7 +594,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: SCARF (dull red; worn shape front and side, and unwrapped); KNITTED CAP (dark blue; front, side, top); COAT (the corduroy coat laid flat, front and back); JEANS (front and back); GLOVES (one grey wool mitten glove, back and palm); RUBBER BOOTS (one tall dark green boot, front and side).
 ```
 
-### `char_looter_parka`: Plünderer in a parka with gas mask (rare follower)
+### `char_looter_parka`: Plünderer in a parka with gas mask (rare follower) (done)
 
 **Sheet A: turnaround**
 ```
@@ -616,7 +618,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: GAS MASK (front, side, back with its straps); PARKA (the olive parka laid flat, front and back); TROUSERS (brown corduroy, front and back).
 ```
 
-### `char_bandenfuehrer`: Bandenführer (Plünderer leader, elite)
+### `char_bandenfuehrer`: Bandenführer (Plünderer leader, elite) (done)
 
 **Sheet A: turnaround**
 ```
@@ -642,7 +644,7 @@ Parts to draw: NECKERCHIEF (ochre; front, side, back); SUNGLASSES (front, side, 
 
 **Garrison holdouts**
 
-### `char_holdout_shirt`: Garrison holdout in a patched field shirt (basic soldier, full kit)
+### `char_holdout_shirt`: Garrison holdout in a patched field shirt (basic soldier, full kit) (done)
 
 **Sheet A: turnaround**
 ```
@@ -666,7 +668,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: HELMET (old round pot helmet with torn cover, smooth dome; front, side, top); GAS-MASK BAG (canvas bag with its strap; front, side, back); BELT AND STRAPS (canvas; front and back) with one AMMUNITION POUCH; FLAK VEST (old faded olive sleeveless vest, not worn on sheet A; front, side, back); FIELD SHIRT (laid flat, front and back, with its patches); TROUSERS (faded olive with knee patches, front and back); BOOTS (one worn black boot); GARRISON PATCH (the white tower on a dark green square, enlarged).
 ```
 
-### `char_holdout_torn`: Garrison holdout with torn-off sleeves
+### `char_holdout_torn`: Garrison holdout with torn-off sleeves (done)
 
 **Sheet A: turnaround**
 ```
@@ -690,7 +692,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: TORN SHIRT (laid flat, front and back); CUT-OFF GLOVE (grey wool, back and palm); GREY TROUSERS (with brown knee patches, front and back).
 ```
 
-### `char_holdout_poncho`: Garrison holdout in a blanket poncho
+### `char_holdout_poncho`: Garrison holdout in a blanket poncho (done)
 
 **Sheet A: turnaround**
 ```
@@ -714,7 +716,7 @@ Orthographic PARTS sheet for the SAME character as the attached image (attach th
 Parts to draw: PONCHO (laid flat as one piece with the neck slit; and hanging, front, side, back).
 ```
 
-### `char_holdout_sweater`: Garrison holdout in a wool sweater
+### `char_holdout_sweater`: Garrison holdout in a wool sweater (done)
 
 **Sheet A: turnaround**
 ```
@@ -740,7 +742,7 @@ Parts to draw: SWEATER (laid flat, front and back, with collar, cuffs and hem).
 
 **Deserters**
 
-### `char_deserter`: Deserter (Harker's squad)
+### `char_deserter`: Deserter (Harker's squad) (done)
 
 **Sheet A: turnaround**
 ```
