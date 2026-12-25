@@ -665,9 +665,11 @@ public partial class Player : CharacterBody3D, IPerceivable
 		if (area?.Health is { } target)
 		{
 			var wasAlive = !target.IsDead;
+			target.Incoming = new HitForce(area.Part, -_camera.GlobalBasis.Z, area.GlobalPosition, Melee: true);
 			var result = spec.IgnoresArmor
 				? target.ReceiveUnarmoredDamage(area.Part, spec.Damage)
 				: target.ReceiveDamage(area.Part, spec.Damage, spec.PenetrationTier);
+			target.Incoming = null;
 			var key = !result.ArmorHit ? "msg.melee.hit" : result.Penetrated ? "msg.melee.hit_armor" : "msg.melee.hit_stopped";
 			WeaponMessage?.Invoke(GameText.Get(key, area.Part, result.Damage.ToString("0.#")));
 			MeleeHit?.Invoke(result);

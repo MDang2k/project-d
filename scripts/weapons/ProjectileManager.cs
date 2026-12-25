@@ -173,7 +173,8 @@ public partial class ProjectileManager : Node3D
 				var ammoHere = b.Fragment
 					? b.Ammo with { Damage = b.Ammo.Damage * FragmentBurst.DamageScale(b.Origin.DistanceTo(pos), b.MaxRangeM, b.MinScale) }
 					: b.Ammo;
-				var result = area?.ReceiveBullet(ammoHere);
+				var result = area?.ReceiveBullet(ammoHere, b.State.Velocity, pos);
+				RagdollBody.BulletHit(collider, b.State.Velocity, pos);
 				if (wasAlive && area?.Health is { } struck)
 					Hit?.Invoke(struck, struck.IsDead, b.Shooter);
 				if (wasAlive && area?.Health is { IsDead: true } victim)

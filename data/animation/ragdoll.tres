@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RagdollConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/RagdollConfig.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+BulletFactor = 0.06
+BodyHitFactor = 0.02
+MeleeImpulse = 35.0
+MaxKick = 5.0
+KneeBuckle = 3.5
+Topple = 3.0
+SettleSpeed = 0.1
+SettleS = 0.5
+TimeoutS = 4.0
+ProppedM = 0.5
+MaxNudges = 2
+MaxBodies = 30
+MaxActive = 6
+FadeS = 0.5
+HipsKg = 14.0
+SpineKg = 10.0
+ChestKg = 22.0
+HeadKg = 6.0
+ArmKg = 2.5
+ForearmKg = 2.0
+ThighKg = 8.0
+ShinKg = 5.0
+SpineSwingDeg = 22.0
+NeckSwingDeg = 40.0
+ShoulderSwingDeg = 80.0
+HipSwingDeg = 60.0
+ElbowDeg = 140.0
+KneeDeg = 135.0
+AngularDamp = 2.5
+Friction = 0.6

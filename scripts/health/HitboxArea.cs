@@ -17,7 +17,16 @@ public partial class HitboxArea : Area3D
 		AddToGroup("hitboxes");
 	}
 
-	public HitResult? ReceiveBullet(AmmoType ammo) => Health?.ReceiveHit(Part, ammo);
+	/// <param name="velocity">Bullet velocity at the hit, m/s; it pushes the body when the hit kills.</param>
+	public HitResult? ReceiveBullet(AmmoType ammo, Vector3 velocity, Vector3 at)
+	{
+		if (Health is not { } health)
+			return null;
+		health.Incoming = new HitForce(Part, velocity, at);
+		var result = health.ReceiveHit(Part, ammo);
+		health.Incoming = null;
+		return result;
+	}
 }
 
 /// <summary>

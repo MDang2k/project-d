@@ -2,7 +2,7 @@
 
 Date: 2026-11-12
 
-Status: approved design, not implemented. The "death and ragdoll" item the animation spec left open (`docs/superpowers/specs/animation/animation-system-design.md`, non-goals and open items). How characters die, what the player sees at their own death, and how bodies stay on the map for looting. Decisions from the brainstorm on 2026-11-12. Numbers marked **(tune)**. Choices not stated by the designer are marked **(Claude's call)**.
+Status: **build order steps 1 and 2 built 2026-12-25, playtest pending** (see "As built" at the end); the player's death (step 3), grenade pushes and the Hollowed (step 4) are not. The "death and ragdoll" item the animation spec left open (`docs/superpowers/specs/animation/animation-system-design.md`, non-goals and open items). How characters die, what the player sees at their own death, and how bodies stay on the map for looting. Decisions from the brainstorm on 2026-11-12. Numbers marked **(tune)**. Choices not stated by the designer are marked **(Claude's call)**.
 
 ## Intent
 
@@ -99,3 +99,19 @@ Status: approved design, not implemented. The "death and ragdoll" item the anima
 
 - Joint limits and masses tuned on the real body model.
 - Stored fallback poses (a few) authored on the rig.
+
+## As built (steps 1 and 2, 2026-12-25)
+
+Code: `RagdollBody` (the falling copy of a dead character), `RagdollShapes` (boxes measured from the meshes), `BodyManager` (cap, active limit), rules in `scripts/systems/ragdoll/`, numbers in `data/animation/ragdoll.tres`. Tests: `RagdollTests`, `tests/test_ragdoll.gd`.
+
+Builder's choices, different from the text above:
+
+- **Plain rigid bodies and server joints instead of `PhysicalBoneSimulator3D`:** the joint frames are given from the rest pose, so a knee keeps its real limits when the character dies crouched. Jolt handles the cone and hinge limits well.
+- **Every bot with a character model ragdolls**, not only looters and PMCs. The placeholder capsule tips over and stays lying as a capsule.
+- **The legs give way at death** (`KneeBuckle`) and a body nothing pushed tips over (`Topple`). A body that stops with its chest or neck more than 0.5 m over the ground (`ProppedM`) is nudged on, twice at most, so a fall can last longer than 4 s. Measured over 216 falls: without all this about 1 in 7 froze folded over straight legs or sitting, now about 1 in 35 is left sitting or half raised.
+- **A body's own pieces pass through each other**; only the joint limits keep the shape.
+- **Three stored poses:** on the back, face down, on the side. Sitting against cover is not built.
+- **A body can be searched at once**, also while it still falls; the search does not wait for it to settle.
+- **The dropped weapon** disappears when the real one is taken from the body. Worn helmets, vests and packs stay drawn after they are looted.
+- **A dead bot's own node is hidden and has no collision** (in a raid it used to stay standing beside its box).
+- The killing hit is `HealthComponent.Incoming`, set only while the damage is dealt. It has the part, velocity and point; the attacker and weapon for the kill line come with step 3.

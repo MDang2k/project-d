@@ -62,6 +62,10 @@ public partial class HealthComponent : Node
 	public event Action<HitResult>? EnemyHitTaken;
 	public event Action<BodyPart>? LimbDestroyed;
 	public event Action<BodyPart>? Died;
+
+	/// <summary>The blow landing right now, set only while its damage is dealt: a <see cref="Died"/> listener reads what killed.</summary>
+	public HitForce? Incoming { get; set; }
+
 	public event Action<MedicalSpec, bool>? MedicalFinished;
 	public event Action<ConsumableSpec>? ConsumableFinished;
 

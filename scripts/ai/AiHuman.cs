@@ -508,8 +508,28 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 		_lootTarget?.Model.StopSearch();
 		_lootTarget = null;
 		SyncGearWithWeapon();
-		CorpseSpawner.SpawnBody(GetParent(), GlobalPosition, Gear);
+		var held = Gear.EquippedItems.Select(kv => kv.Value).FirstOrDefault(i => i.Spec.Id == Weapon?.Data.Id);
+		CorpseSpawner.SpawnBody(GetParent(), Gear, RagdollBody.Of(_bodyMesh!, Weapon, held, Velocity, PerceivedStance, Health.Incoming));
 		Gear = new CharacterInventory(); // the body owns the gear now
+		SetPresent(false);
+	}
+
+	private uint _hitboxLayer;
+
+	/// <summary>Takes the character out of the world while its body lies there: not seen, not hit, not in the way.</summary>
+	private void SetPresent(bool present)
+	{
+		_bodyMesh!.Visible = present;
+		if (Weapon is not null)
+			Weapon.Visible = present;
+		CollisionLayer = present ? 1u << 3 : 0u;
+		foreach (var box in _hitboxes)
+		{
+			if (!present)
+				_hitboxLayer = box.CollisionLayer;
+			box.CollisionLayer = present ? _hitboxLayer : 0u;
+		}
+		_rig?.SetActive(present);
 	}
 
 	/// <summary>Nearest untouched body within reach, when this AI scavenges.</summary>
@@ -567,6 +587,7 @@ public partial class AiHuman : CharacterBody3D, IPerceivable
 	private void Respawn()
 	{
 		BuildGear();
+		SetPresent(true);
 		_rig?.ShowWornGear(Gear);
 		Health.Reset();
 		Perception.Reset();
