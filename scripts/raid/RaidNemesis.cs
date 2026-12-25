@@ -13,7 +13,8 @@ public partial class RaidNemesis : Node
 {
 	private const string NamesPath = "res://data/ai/nemesis_names.json";
 
-	private sealed record Attacker(Faction Faction, string? NemesisId, string ActorId, AiHuman Ai);
+	/// <summary>An AI that hit the player, with its last hit.</summary>
+	private sealed record Attacker(Faction Faction, string? NemesisId, string ActorId, string? WeaponId, bool Grenade, BodyPart? Part, float DistanceM);
 
 	private static NemesisNames? _names;
 
@@ -24,7 +25,6 @@ public partial class RaidNemesis : Node
 	private string _mapId = "";
 	private long? _killingBlow;
 	private Vector3 _deathPosition;
-	private BodyPart? _deathPart;
 	private RaidConfig _cfg = null!;
 	private AiHuman? _live;
 
@@ -40,11 +40,7 @@ public partial class RaidNemesis : Node
 		projectiles.Killed += OnKilled;
 		player.MeleeKilled += victim => OnNemesisDied(victim, "the player");
 		SpawnFromRoster();
-		player.Health.Died += part =>
-		{
-			_deathPosition = player.GlobalPosition;
-			_deathPart = part;
-		};
+		player.Health.Died += _ => _deathPosition = player.GlobalPosition;
 		if (OS.GetCmdlineUserArgs().Contains("--nemkill"))
 			DevKill();
 	}
@@ -56,7 +52,8 @@ public partial class RaidNemesis : Node
 		if (!ReferenceEquals(victim, _player.Health) || FindAi(shooter) is not { } ai)
 			return;
 		var id = (long)ai.GetInstanceId();
-		_attackers[id] = new Attacker(ai.Faction, ai.NemesisId, ai.ActorId, ai);
+		_attackers[id] = new Attacker(ai.Faction, ai.NemesisId, ai.ActorId, ai.Weapon?.Data.Id, victim.Cause == DamageCause.Grenade,
+			victim.LastHit?.Part, ai.GlobalPosition.DistanceTo(_player.GlobalPosition));
 		_attribution.RecordHit(id, Now);
 		if (killed)
 			_killingBlow = id;
@@ -77,8 +74,8 @@ public partial class RaidNemesis : Node
 			return null;
 		var place = NemesisSummary.NearestLandmark(_deathPosition.X, _deathPosition.Z,
 			GetTree().GetNodesInGroup("map_landmarks").OfType<MapLandmark>().Select(l => l.ToLandmark())) ?? "";
-		float? distance = IsInstanceValid(killer.Ai) ? killer.Ai.GlobalPosition.DistanceTo(_deathPosition) : null;
-		return new KillerInfo(killer.Faction, killer.NemesisId, place, _deathPosition.X, _deathPosition.Z, _deathPart, distance, killer.ActorId);
+		return new KillerInfo(killer.Faction, killer.NemesisId, place, _deathPosition.X, _deathPosition.Z, killer.Part, killer.DistanceM,
+			killer.ActorId, killer.WeaponId, killer.Grenade);
 	}
 
 	/// <summary>The nemesis made or grown by a death, for the log.</summary>
@@ -212,7 +209,6 @@ public partial class RaidNemesis : Node
 		if (ai is null)
 			return;
 		GD.Print($"NEMESIS dev: {ai.Name} ({ai.Faction}) kills the player");
-		OnHit(_player.Health, true, ai.GetRid());
-		_player.Health.Body.TakeDamage(BodyPart.Head, 9999f);
+		_player.DebugDie(ai.GlobalPosition + Vector3.Up * 1.4f, ai.GetRid());
 	}
 }

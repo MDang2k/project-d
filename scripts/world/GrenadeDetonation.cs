@@ -41,7 +41,7 @@ public static class GrenadeDetonation
 			var exclude = new Array<Rid>();
 			if (ignoreBody is { } own)
 				exclude.Add(own);
-			var ammo = new AmmoType("grenade_fragment", spec.FragmentDamage, spec.FragmentTier, FragmentSpeed);
+			var ammo = new AmmoType(FragmentBurst.AmmoId, spec.FragmentDamage, spec.FragmentTier, FragmentSpeed);
 			foreach (var dir in FragmentBurst.Directions(spec.Fragments, rng))
 				projectiles.SpawnFragment(ammo, position + dir * 0.12f, dir, thrower, exclude, spec.FragmentRangeM, spec.FragmentMinScale);
 			if (spec.Fragments > 0)
@@ -69,7 +69,8 @@ public static class GrenadeDetonation
 			if (hits.Count == 0)
 				continue;
 			var wasAlive = !health.IsDead;
-			health.ReceiveExplosion(hits);
+			var middle = node.GlobalPosition + Vector3.Up;
+			health.ReceiveExplosion(hits, middle - position, middle);
 			projectiles?.ReportExplosionHit(health, wasAlive, thrower);
 		}
 

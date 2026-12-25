@@ -179,11 +179,16 @@ public partial class AiRange : Node3D
 				_player.CycleDebugView();
 				break;
 			case Key.Backspace:
-				_player.Position = SpawnPoint;
-				_player.Velocity = Vector3.Zero;
-				_player.Health.Reset();
+				RespawnPlayer();
 				break;
 		}
+	}
+
+	private void RespawnPlayer()
+	{
+		_player.Position = SpawnPoint;
+		_player.Velocity = Vector3.Zero;
+		_player.Health.Reset();
 	}
 
 	private readonly System.Collections.Generic.Dictionary<AiHuman, string> _trace = new();
@@ -192,6 +197,8 @@ public partial class AiRange : Node3D
 	public override void _Process(double delta)
 	{
 		RefreshMenu();
+		if (_player.IsDead && !_player.ShowingDeath)
+			RespawnPlayer(); // no result screen here: the death camera has faded out
 		if (_traceOn)
 		{
 			foreach (var ai in GetTree().GetNodesInGroup("perceivables").OfType<AiHuman>())
@@ -353,6 +360,13 @@ public partial class AiRange : Node3D
 			await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
 			foreach (var ai in GetTree().GetNodesInGroup("perceivables").OfType<AiHuman>().Where(a => a.GangLeader).ToList())
 				ai.Health.Body.TakeDamage(BodyPart.Head, 9999f);
+		}
+		if (userArgs.FirstOrDefault(a => a.StartsWith("--killme="))?["--killme=".Length..].Split(',') is { Length: 2 } side
+			&& float.TryParse(side[0], out var sx) && float.TryParse(side[1], out var sz))
+		{
+			// Dev (--killme=x,z): shoots the player dead from that side, to watch the death camera.
+			await ToSignal(GetTree().CreateTimer(0.8), SceneTreeTimer.SignalName.Timeout);
+			_player.DebugDie(_player.GlobalPosition + new Vector3(sx, 1.4f, sz), _player.GetRid());
 		}
 		if (userArgs.Contains("--killall"))
 		{

@@ -17,10 +17,10 @@ public partial class RaidResultScreen : CanvasLayer
 	public static RaidResultScreen Show(Node parent, RaidOutcome outcome, float elapsedS,
 		IReadOnlyList<ItemInstance> lost, IReadOnlyList<ItemInstance> kept, RunProgress run,
 		InsuranceRaidResult? insurance = null, SkillBook? skills = null, NemesisKillResult? nemesis = null,
-		IReadOnlyList<string>? knowledge = null)
+		IReadOnlyList<string>? knowledge = null, string? killLine = null)
 	{
 		var screen = new RaidResultScreen { Layer = 100, ProcessMode = Node.ProcessModeEnum.Always };
-		screen.Build(outcome, elapsedS, lost, kept, run, insurance, skills, nemesis, knowledge);
+		screen.Build(outcome, elapsedS, lost, kept, run, insurance, skills, nemesis, knowledge, killLine);
 		parent.AddChild(screen);
 		parent.GetTree().Paused = true;
 		Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -46,7 +46,7 @@ public partial class RaidResultScreen : CanvasLayer
 	}
 
 	private void Build(RaidOutcome outcome, float elapsedS, IReadOnlyList<ItemInstance> lost,
-		IReadOnlyList<ItemInstance> kept, RunProgress run, InsuranceRaidResult? insurance, SkillBook? skills, NemesisKillResult? nemesis, IReadOnlyList<string>? knowledge)
+		IReadOnlyList<ItemInstance> kept, RunProgress run, InsuranceRaidResult? insurance, SkillBook? skills, NemesisKillResult? nemesis, IReadOnlyList<string>? knowledge, string? killLine)
 	{
 		var key = outcome switch
 		{
@@ -78,6 +78,13 @@ public partial class RaidResultScreen : CanvasLayer
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 		});
 
+		if (killLine is not null)
+			box.AddChild(new Label
+			{
+				Text = killLine,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			});
 		if (outcome == RaidOutcome.Killed && nemesis is not null)
 		{
 			var killer = new Label

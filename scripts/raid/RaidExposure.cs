@@ -98,10 +98,7 @@ void fragment() {
 		model.Update(dt, EwigsteinRules.UnshieldedShards(_player.Inventory.Inventory), deposits);
 		// HP loss is not hit damage: straight to the body, so Vitality's scaling never applies (spec s2).
 		if (model.HpLossPerS > 0f)
-		{
-			_player.Health.Body.TakeDamage(BodyPart.Thorax, model.HpLossPerS * dt * 0.5f);
-			_player.Health.Body.TakeDamage(BodyPart.Stomach, model.HpLossPerS * dt * 0.5f);
-		}
+			_player.Health.Drain(model.HpLossPerS * dt, DamageCause.Exposure);
 		if (_report && ++_frames % 60 == 0)
 			GD.Print($"EXPOSURE level={model.Level:F1} rate={model.SourceRate:F2} sway={model.SwayMultiplier:F2} distorted={model.Distorted} hploss={model.HpLossPerS} hp={_player.Health.Body.TotalHp:F1}");
 		var strength = model.Distorted ? Mathf.Clamp((model.Level - 50f) / 50f, 0.2f, 1f) : 0f;

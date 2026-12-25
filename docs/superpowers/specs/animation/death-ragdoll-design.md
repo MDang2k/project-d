@@ -2,7 +2,7 @@
 
 Date: 2026-11-12
 
-Status: **build order steps 1 and 2 built 2026-12-25, playtest pending** (see "As built" at the end); the player's death (step 3), grenade pushes and the Hollowed (step 4) are not. The "death and ragdoll" item the animation spec left open (`docs/superpowers/specs/animation/animation-system-design.md`, non-goals and open items). How characters die, what the player sees at their own death, and how bodies stay on the map for looting. Decisions from the brainstorm on 2026-11-12. Numbers marked **(tune)**. Choices not stated by the designer are marked **(Claude's call)**.
+Status: **build order steps 1 to 3 built 2026-12-25, playtest of step 3 pending** (see "As built" at the end); grenade pushes and the Hollowed (step 4) are not. The "death and ragdoll" item the animation spec left open (`docs/superpowers/specs/animation/animation-system-design.md`, non-goals and open items). How characters die, what the player sees at their own death, and how bodies stay on the map for looting. Decisions from the brainstorm on 2026-11-12. Numbers marked **(tune)**. Choices not stated by the designer are marked **(Claude's call)**.
 
 ## Intent
 
@@ -114,4 +114,17 @@ Builder's choices, different from the text above:
 - **A body can be searched at once**, also while it still falls; the search does not wait for it to settle.
 - **The dropped weapon** disappears when the real one is taken from the body. Worn helmets, vests and packs stay drawn after they are looted.
 - **A dead bot's own node is hidden and has no collision** (in a raid it used to stay standing beside its box).
-- The killing hit is `HealthComponent.Incoming`, set only while the damage is dealt. It has the part, velocity and point; the attacker and weapon for the kill line come with step 3.
+- The killing hit is `HealthComponent.Incoming`, set only while the damage is dealt. It has the part, velocity and point.
+
+### Step 3, the player's death (2026-12-25)
+
+Code: `Player.Death.cs`, `DeathCam`, rules in `DeathCamPath` and `KillLine`, numbers under "Death camera" in `ragdoll.tres`. Tests: `DeathCamTests`, `KillLineTests`. Dev: `--killme=x,z` in the AI range, `--nemkill` in a raid; both fire a real bullet.
+
+- **Behind the body, or the next clear side:** when a wall is behind, the camera tries 50, 100 and 180 degrees round the body and takes the first clear way, else the longest.
+- **It turns on the spot** and ends looking 12 degrees down. A death with no killing hit (bled out, a mine, exposure) keeps looking at the body.
+- **Skipping works after the first 0.8 s**, so a player who dies shooting does not skip by accident.
+- **The heartbeat slows down** and stops at the fade. It is synthesized (`tools/make_sfx.py`).
+- **The kill line's part, weapon and distance are those of the killer's last hit**, also when the player bled out later. Under 10 m it says so.
+- **`HealthComponent.Cause`** names what dealt the latest damage, `LastHit` the last blow.
+- **The raid now ends at the end of the physics step of the death**, not inside the damage. Before, the raid settled before it was known who fired: a death in one shot made no nemesis, and the others were placed at the middle of the map.
+- **In the AI range** the player respawns by themselves after the fade.

@@ -34,7 +34,13 @@ public partial class RaidManager : Node
 		player.Health.Died += OnPlayerDied;
 	}
 
-	private void OnPlayerDied(BodyPart _) => _session?.PlayerDied();
+	/// <summary>
+	/// The raid ends at the end of this step, not inside the damage: only then is it known who fired (<see cref="ProjectileManager.Hit"/>
+	/// comes after the damage) and where the player fell.
+	/// </summary>
+	private void OnPlayerDied(BodyPart _) => CallDeferred(nameof(EndByDeath));
+
+	private void EndByDeath() => _session?.PlayerDied();
 
 	private void OnEnded(RaidOutcome outcome)
 	{
@@ -46,7 +52,7 @@ public partial class RaidManager : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (_session is not { IsActive: true } session || _player is null)
+		if (_session is not { IsActive: true } session || _player is null or { IsDead: true })
 			return;
 		string? zoneId = null;
 		var pos = _player.GlobalPosition;

@@ -309,6 +309,10 @@ def hurt():
     return add(thud(75, 0.1, 0.35, 21, 0.1, 0.9), scale(mul(lowpass(noise(int(SR * 0.35), random.Random(22)), 0.3), env_exp(int(SR * 0.35), 0.05)), 0.6))
 
 
+def heartbeat():
+    return add(thud(52, 0.07, 0.6, 71, 0.05, 0.25), delay(scale(thud(44, 0.09, 0.4, 72, 0.05, 0.25), 0.7), 0.22, 1.0, int(SR * 0.7)))
+
+
 def extract_tick():
     return tone(int(SR * 0.08), 760, 0.02)
 
@@ -407,6 +411,7 @@ def main():
     save("flare_fire", flare_fire())
     save("heli_land", heli_land(), peak=0.8)
     save("hurt", hurt())
+    save("heartbeat", heartbeat(), peak=0.9)
     save("extract_tick", extract_tick(), peak=0.5)
     save("extract_done", extract_done(), peak=0.6)
     save("wind_loop", wind_loop(), peak=0.6)

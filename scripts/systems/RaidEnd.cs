@@ -6,16 +6,17 @@ namespace ProjectD;
 
 /// <summary>
 /// Who killed the player (raid end spec s2): one record for the nemesis and the kill line, so the two always agree.
-/// Null when nobody is to blame (bleed-out with no attributed attacker, MIA, crash recovery). The weapon and the cause of
-/// the last damage arrive with the death and ragdoll spec, which records the killing hit.
+/// Null when nobody is to blame (bleed-out with no attributed attacker, MIA, crash recovery).
 /// </summary>
 /// <param name="NemesisId">The killer's nemesis id when a nemesis killed the player.</param>
 /// <param name="Place">The nearest landmark to where the player died, or "".</param>
 /// <param name="X">Where the player died (map metres).</param>
-/// <param name="BodyPart">The body part whose loss killed the player.</param>
-/// <param name="DistanceM">From the killer to the player at the death.</param>
+/// <param name="BodyPart">Where the killer's last hit landed.</param>
+/// <param name="DistanceM">From the killer to the player at that hit.</param>
+/// <param name="WeaponId">The weapon the killer held at that hit.</param>
+/// <param name="Grenade">That hit was a grenade, not the weapon.</param>
 public sealed record KillerInfo(Faction Faction, string? NemesisId, string Place, float X, float Z, BodyPart? BodyPart = null,
-	float? DistanceM = null, string? ActorId = null);
+	float? DistanceM = null, string? ActorId = null, string? WeaponId = null, bool Grenade = false);
 
 /// <summary>The facts a raid node gathers for <see cref="RaidEnd.Settle"/>; the rules need nothing else.</summary>
 /// <param name="Carried">The character's gear at the end; it is changed in place and becomes the run's inventory.</param>

@@ -64,7 +64,31 @@ public partial class HealthComponent : Node
 	public event Action<BodyPart>? Died;
 
 	/// <summary>The blow landing right now, set only while its damage is dealt: a <see cref="Died"/> listener reads what killed.</summary>
-	public HitForce? Incoming { get; set; }
+	public HitForce? Incoming
+	{
+		get => _incoming;
+		set
+		{
+			_incoming = value;
+			if (value is not null && !IsDead)
+				LastHit = value;
+		}
+	}
+
+	private HitForce? _incoming;
+
+	/// <summary>The last blow taken alive, kept after it landed (the death camera and the kill line read it).</summary>
+	public HitForce? LastHit { get; private set; }
+
+	/// <summary>What dealt the latest damage; once dead, what the character died of.</summary>
+	public DamageCause Cause { get; private set; }
+
+	/// <summary>Names the cause of the damage about to be dealt.</summary>
+	private void Blame(DamageCause cause)
+	{
+		if (!IsDead)
+			Cause = cause;
+	}
 
 	public event Action<MedicalSpec, bool>? MedicalFinished;
 	public event Action<ConsumableSpec>? ConsumableFinished;
@@ -135,9 +159,11 @@ public partial class HealthComponent : Node
 	{
 		EnsureState();
 		_medical!.Update((float)delta);
+		Blame(DamageCause.Bleeding);
 		_effects!.Update((float)delta, Body);
 		if (_burn.IsBurning && !Body.IsDead)
 		{
+			Blame(DamageCause.Fire);
 			foreach (var (part, damage) in _burn.Update((float)delta))
 				Body.TakeDamage(part, damage);
 			_effects.AddPain(8f * (float)delta);
@@ -146,14 +172,20 @@ public partial class HealthComponent : Node
 		var injured = _effects.Fractures.Count > 0 || _effects.BleedingParts.Any();
 		var starvation = _vitals!.Update((float)delta, new VitalsActivity(Sprinting, HeavyLoad, injured));
 		if (starvation > 0f && !Body.IsDead)
-		{
-			Body.TakeDamage(BodyPart.Thorax, starvation * (float)delta * 0.5f);
-			Body.TakeDamage(BodyPart.Stomach, starvation * (float)delta * 0.5f);
-		}
+			Drain(starvation * (float)delta, DamageCause.Starvation);
+	}
+
+	/// <summary>Slow loss that is no hit (hunger, exposure): straight off the torso, no armor and no skill scaling.</summary>
+	public void Drain(float hp, DamageCause cause)
+	{
+		Blame(cause);
+		Body.TakeDamage(BodyPart.Thorax, hp * 0.5f);
+		Body.TakeDamage(BodyPart.Stomach, hp * 0.5f);
 	}
 
 	public HitResult ReceiveHit(BodyPart part, AmmoType ammo)
 	{
+		Blame(ammo.Id == FragmentBurst.AmmoId ? DamageCause.Grenade : DamageCause.Hit);
 		var result = DamageResolver.Resolve(ammo, part, Armor, Cfg.ToDamageTuning());
 		var applied = Apply(Scaled(result));
 		EnemyHitTaken?.Invoke(applied);
@@ -163,14 +195,16 @@ public partial class HealthComponent : Node
 	/// <summary>Damage that skips armor completely (melee): full damage to the part, armor untouched.</summary>
 	public HitResult ReceiveUnarmoredDamage(BodyPart part, float damage)
 	{
+		Blame(DamageCause.Hit);
 		var applied = Apply(Scaled(DamageResolver.Unmitigated(part, damage)));
 		EnemyHitTaken?.Invoke(applied);
 		return applied;
 	}
 
 	/// <summary>Non-bullet damage that armor can still stop (falls). Penetration tier 1 means armor mostly stops it.</summary>
-	public HitResult ReceiveDamage(BodyPart part, float damage, int penetrationTier)
+	public HitResult ReceiveDamage(BodyPart part, float damage, int penetrationTier, DamageCause cause = DamageCause.Hit)
 	{
+		Blame(cause);
 		var result = DamageResolver.Resolve(damage, penetrationTier, part, Armor, Cfg.ToDamageTuning());
 		return Apply(Scaled(result));
 	}
@@ -186,7 +220,7 @@ public partial class HealthComponent : Node
 	{
 		foreach (var hit in plan.Hits)
 			if (!IsDead)
-				ReceiveDamage(hit.Part, hit.Damage, hit.PenetrationTier);
+				ReceiveDamage(hit.Part, hit.Damage, hit.PenetrationTier, DamageCause.Mine);
 		EnsureState();
 		_effects!.Inflict(plan.SteppedLeg, plan.Fracture, plan.HeavyBleed ? BleedLevel.Heavy : BleedLevel.None, Body);
 	}
@@ -196,8 +230,12 @@ public partial class HealthComponent : Node
 	/// usual bleed and fracture rolls. Listeners see one hit (the heaviest share carrying the total damage), not one per
 	/// share, and it counts as enemy damage like the fragments. Returns the damage dealt.
 	/// </summary>
-	public float ReceiveExplosion(IReadOnlyList<BlastHit> hits)
+	/// <param name="push">From the burst to the body.</param>
+	public float ReceiveExplosion(IReadOnlyList<BlastHit> hits, Vector3 push, Vector3 at)
 	{
+		Blame(DamageCause.Grenade);
+		if (!IsDead && hits.Count > 0)
+			LastHit = new HitForce(hits.MaxBy(h => h.Damage).Part, push, at); // ponytail: not Incoming, the blast throws no bodies until build step 4
 		var total = 0f;
 		HitResult? heaviest = null;
 		foreach (var hit in hits)

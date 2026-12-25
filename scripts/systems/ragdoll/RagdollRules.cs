@@ -37,6 +37,17 @@ public sealed record RagdollTuning
 	public int MaxActive { get; init; } = 6;
 	public float FadeS { get; init; } = 0.5f;
 
+	/// <summary>Where the player's death camera goes: this far behind the body and above the ground, metres.</summary>
+	public float CamBackM { get; init; } = 3f;
+	public float CamUpM { get; init; } = 2f;
+	/// <summary>Seconds to get there, then to turn toward where the hit came from, and the length of it all before the fade.</summary>
+	public float CamRaiseS { get; init; } = 0.8f;
+	public float CamTurnS { get; init; } = 2f;
+	public float CamTotalS { get; init; } = 3f;
+	public float CamFadeS { get; init; } = 0.6f;
+	/// <summary>How far down it still looks after the turn, degrees.</summary>
+	public float CamEndPitchDeg { get; init; } = -12f;
+
 	public float HipsKg { get; init; } = 14f;
 	public float SpineKg { get; init; } = 10f;
 	public float ChestKg { get; init; } = 22f;

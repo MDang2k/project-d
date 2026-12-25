@@ -58,6 +58,12 @@ public class TextKeyGuardTests
 	public void EveryFactionHasAName() => AllResolve(Enum.GetValues<Faction>().Select(GameText.FactionKey));
 
 	[Fact]
+	public void EveryPartOfTheKillLineHasText()
+		=> AllResolve(Enum.GetValues<Faction>().Select(GameText.FactionMemberKey)
+			.Concat(Enum.GetValues<BodyPart>().Select(GameText.BodyPartKey))
+			.Concat(Enum.GetValues<DamageCause>().SelectMany(c => new[] { GameText.KilledAloneKey(c), GameText.KilledAfterKey(c) })));
+
+	[Fact]
 	public void EveryActorAQuestNamesHasAName() => AllResolve(QuestField("ActorId").Select(GameText.ActorKey));
 
 	[Fact]

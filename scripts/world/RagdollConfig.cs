@@ -33,6 +33,15 @@ public partial class RagdollConfig : Resource
 	[Export] public int MaxActive { get; set; } = D.MaxActive;
 	[Export] public float FadeS { get; set; } = D.FadeS;
 
+	[ExportGroup("Death camera")]
+	[Export] public float CamBackM { get; set; } = D.CamBackM;
+	[Export] public float CamUpM { get; set; } = D.CamUpM;
+	[Export] public float CamRaiseS { get; set; } = D.CamRaiseS;
+	[Export] public float CamTurnS { get; set; } = D.CamTurnS;
+	[Export] public float CamTotalS { get; set; } = D.CamTotalS;
+	[Export] public float CamFadeS { get; set; } = D.CamFadeS;
+	[Export] public float CamEndPitchDeg { get; set; } = D.CamEndPitchDeg;
+
 	[ExportGroup("Mass")]
 	[Export] public float HipsKg { get; set; } = D.HipsKg;
 	[Export] public float SpineKg { get; set; } = D.SpineKg;
@@ -61,6 +70,7 @@ public partial class RagdollConfig : Resource
 		BulletFactor = BulletFactor, BodyHitFactor = BodyHitFactor, MeleeImpulse = MeleeImpulse, MaxKick = MaxKick, KneeBuckle = KneeBuckle, Topple = Topple,
 		SettleSpeed = SettleSpeed, SettleS = SettleS, TimeoutS = TimeoutS, ProppedM = ProppedM, MaxNudges = MaxNudges,
 		MaxBodies = MaxBodies, MaxActive = MaxActive, FadeS = FadeS,
+		CamBackM = CamBackM, CamUpM = CamUpM, CamRaiseS = CamRaiseS, CamTurnS = CamTurnS, CamTotalS = CamTotalS, CamFadeS = CamFadeS, CamEndPitchDeg = CamEndPitchDeg,
 		HipsKg = HipsKg, SpineKg = SpineKg, ChestKg = ChestKg, HeadKg = HeadKg,
 		ArmKg = ArmKg, ForearmKg = ForearmKg, ThighKg = ThighKg, ShinKg = ShinKg,
 		SpineSwingDeg = SpineSwingDeg, NeckSwingDeg = NeckSwingDeg, ShoulderSwingDeg = ShoulderSwingDeg, HipSwingDeg = HipSwingDeg,

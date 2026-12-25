@@ -210,6 +210,13 @@ public partial class InventoryScreen : CanvasLayer
 			Rebuild();
 	}
 
+	/// <summary>Closes the inventory when it is open.</summary>
+	public void CloseAll()
+	{
+		if (IsOpen)
+			Close();
+	}
+
 	private void Close()
 	{
 		_strip.Visible = false;

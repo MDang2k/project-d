@@ -301,6 +301,7 @@ public partial class Player : CharacterBody3D, IPerceivable
 		if (Weapon is null && StartWeapon is not null && Inventory.Inventory.InSlot(ActiveSlot) is null)
 			EquipWeapon(StartWeapon);
 		HookGrenadeEvents();
+		Health.Died += _ => OnDied();
 		StartGrenadeDev();
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
@@ -423,26 +424,6 @@ public partial class Player : CharacterBody3D, IPerceivable
 		_skills.Update((float)GetPhysicsProcessDeltaTime(), IsSprinting && !h.IsDead, new Vector2(Velocity.X, Velocity.Z).Length(), TotalCarriedKg);
 		_penalties = h.Effects.ComputePenalties(h.Body);
 		_pain.SetStrength(h.IsDead ? 0f : _penalties.PainStrength);
-	}
-
-	/// <summary>Dead: no input, the body settles low and the weapon is dropped from use.</summary>
-	private void StepDeath(float delta)
-	{
-		IsSprinting = false;
-		if (Weapon is { } w)
-		{
-			w.CanFire = false;
-			w.TriggerHeld = false;
-		}
-		var v = Velocity;
-		v.X = Mathf.MoveToward(v.X, 0f, 12f * delta);
-		v.Z = Mathf.MoveToward(v.Z, 0f, 12f * delta);
-		if (!IsOnFloor())
-			v.Y -= _gravity * delta;
-		Velocity = v;
-		MoveAndSlide();
-		_eyeY = Mathf.MoveToward(_eyeY, 0.25f, _cfg.EyeHeightSpeed * delta);
-		UpdateRig(delta);
 	}
 
 	/// <summary>
@@ -1535,10 +1516,9 @@ public partial class Player : CharacterBody3D, IPerceivable
 		Tier = _weights.TierFor(TotalCarriedKg, StrengthBonusKg + (GameState.Instance?.Profile.SkillEffects.WeightBonusKg ?? 0f));
 		UpdateHealthLinks();
 		if (Health.IsDead)
-		{
-			StepDeath(delta);
 			return;
-		}
+		if (_deathCam is not null)
+			Revive();
 		if (_noclip)
 		{
 			NoclipStep(delta);
@@ -1670,11 +1650,7 @@ public partial class Player : CharacterBody3D, IPerceivable
 		{
 			_noclip = value;
 			_collision.Disabled = value;
-			foreach (var child in _hitboxRoot.GetChildren())
-			{
-				if (child is HitboxArea area)
-					area.CollisionLayer = value ? 0u : 1u << 4;
-			}
+			SetHitboxes(!value);
 			Velocity = Vector3.Zero;
 			_pivotModel.Reset(Mathf.RadToDeg(Rotation.Y));
 			if (!value)

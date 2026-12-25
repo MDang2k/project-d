@@ -92,8 +92,8 @@ void fragment() {
 		_flash.Color = new Color(1f, 1f, 1f, _flashS);
 	}
 
-	/// <summary>Deafness: a low-pass on the master bus and a ringing, for this many seconds.</summary>
-	public void Deafen(float seconds)
+	/// <summary>Deafness: a low-pass on the master bus and a ringing (not at the player's death), for this many seconds.</summary>
+	public void Deafen(float seconds, bool ring = true)
 	{
 		if (!IsNodeReady())
 			return; // added to the tree a frame after its first use
@@ -107,7 +107,15 @@ void fragment() {
 		}
 		_deafLeftS = Mathf.Max(_deafLeftS, seconds);
 		AudioServer.SetBusEffectEnabled(0, _lowPassIndex, true);
-		Sfx.Play2D(this, "ear_ring");
+		if (ring)
+			Sfx.Play2D(this, "ear_ring");
+	}
+
+	public void StopDeafness()
+	{
+		_deafLeftS = 0f;
+		if (_lowPass is not null)
+			AudioServer.SetBusEffectEnabled(0, _lowPassIndex, false);
 	}
 
 	/// <summary>Blur and tint for tear gas, 0 none to 1 thick; call every frame.</summary>

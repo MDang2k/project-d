@@ -75,6 +75,34 @@ public static class GameText
 		["raid.killed"] = "KILLED IN ACTION",
 		["raid.mia"] = "MISSING IN ACTION",
 		["raid.extracted.detail"] = "You made it out. Everything you carried is yours.",
+		["kill.grenade"] = "grenade",
+		["kill.close"] = "under 10 m",
+		["kill.distance"] = "about {0} m",
+		["faction.looters.one"] = "Plünderer",
+		["faction.allied_pmc.one"] = "Allied PMC",
+		["faction.soviet_pmc.one"] = "Soviet PMC",
+		["faction.deserters.one"] = "Deserter",
+		["bodypart.head"] = "head",
+		["bodypart.thorax"] = "thorax",
+		["bodypart.stomach"] = "stomach",
+		["bodypart.leftarm"] = "left arm",
+		["bodypart.rightarm"] = "right arm",
+		["bodypart.leftleg"] = "left leg",
+		["bodypart.rightleg"] = "right leg",
+		["kill.alone.hit"] = "Killed by a shot nobody can account for",
+		["kill.alone.grenade"] = "Killed by a grenade",
+		["kill.alone.mine"] = "Killed by a mine",
+		["kill.alone.fire"] = "Burned to death",
+		["kill.alone.bleeding"] = "Bled out",
+		["kill.alone.starvation"] = "Died of hunger and thirst",
+		["kill.alone.exposure"] = "Died of exposure to Ewigstein",
+		["kill.after.hit"] = "shot",
+		["kill.after.grenade"] = "grenade",
+		["kill.after.mine"] = "stepped on a mine",
+		["kill.after.fire"] = "burned to death",
+		["kill.after.bleeding"] = "bled out",
+		["kill.after.starvation"] = "died of hunger and thirst",
+		["kill.after.exposure"] = "died of exposure",
 		["raid.killed.detail"] = "You died. Everything is lost except what was in your secure container.",
 		["raid.mia.detail"] = "Time ran out. Everything is lost except what was in your secure container.",
 		["raid.new"] = "Return to hub",
@@ -374,6 +402,17 @@ public static class GameText
 	// Keys built from ids live only here, so one test can feed every id through them (TextKeyGuardTests).
 	public static string FactionKey(Faction faction) => Factions.Of(faction).TextKey;
 	public static string FactionName(Faction faction) => Get(FactionKey(faction));
+	public static string FactionMemberKey(Faction faction) => FactionKey(faction) + ".one";
+	/// <summary>One member of a faction: "Allied PMC".</summary>
+	public static string FactionMember(Faction faction) => Get(FactionMemberKey(faction));
+	public static string BodyPartKey(BodyPart part) => "bodypart." + part.ToString().ToLowerInvariant();
+	public static string BodyPartName(BodyPart part) => Get(BodyPartKey(part));
+	public static string KilledAloneKey(DamageCause cause) => "kill.alone." + cause.ToString().ToLowerInvariant();
+	/// <summary>What killed the player when nobody is to blame.</summary>
+	public static string KilledAlone(DamageCause cause) => Get(KilledAloneKey(cause));
+	public static string KilledAfterKey(DamageCause cause) => "kill.after." + cause.ToString().ToLowerInvariant();
+	/// <summary>What finished the player some time after the killer's hit.</summary>
+	public static string KilledAfter(DamageCause cause) => Get(KilledAfterKey(cause));
 	public static string ActorKey(string actorId) => "actor." + actorId;
 	public static string ActorName(string actorId) => Get(ActorKey(actorId));
 	public static string ZoneKey(string zoneId) => "zone." + zoneId;

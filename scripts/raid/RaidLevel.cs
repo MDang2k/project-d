@@ -125,10 +125,12 @@ public partial class RaidLevel : Node3D
 		var knowledgeLines = _knowledge.Lines(outcome, end.KnowledgeTranslated);
 		SaveManager.Instance?.EndRaid();
 		GD.Print($"RAID {outcome} lost={end.Lost.Count} runs={run.Raids} extracted={run.Extractions}");
-		// Let the death play out for a moment; everything else shows at once.
-		if (outcome == RaidOutcome.Killed)
-			await ToSignal(GetTree().CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
-		var screen = RaidResultScreen.Show(this, outcome, Raid.Session.ElapsedS, end.Lost, end.Kept, run, end.Insurance, profile.Skills, end.Nemesis, knowledgeLines);
+		var killLine = outcome == RaidOutcome.Killed ? KillLine.Of(input.Killer, Player.Health.Cause) : null;
+		if (killLine is not null)
+			GD.Print($"KILLED {killLine}");
+		while (Player.ShowingDeath) // the death camera plays out first; everything else shows at once
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+		var screen = RaidResultScreen.Show(this, outcome, Raid.Session.ElapsedS, end.Lost, end.Kept, run, end.Insurance, profile.Skills, end.Nemesis, knowledgeLines, killLine);
 		screen.NewRaidRequested += () => GetTree().ChangeSceneToFile("res://scenes/hub/hub.tscn");
 		if (OS.GetCmdlineUserArgs().Contains("--quitafterraid"))
 		{

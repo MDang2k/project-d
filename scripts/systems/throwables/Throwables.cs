@@ -170,6 +170,9 @@ public static class ThrowModel
 /// <summary>Fragment directions and damage falloff (throwables spec s3). Pure logic.</summary>
 public static class FragmentBurst
 {
+	/// <summary>Ammo id of a fragment, so a hit can tell it from a bullet.</summary>
+	public const string AmmoId = "grenade_fragment";
+
 	/// <summary>
 	/// A uniform sphere of directions, squashed toward the horizontal (people stand on the ground): the vertical part is
 	/// multiplied by <paramref name="verticalShare"/> before normalizing.
